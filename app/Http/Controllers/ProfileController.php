@@ -2,15 +2,35 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\ProfileUpdateRequest;
-use Illuminate\Http\RedirectResponse;
+use App\Models\User;
+use Illuminate\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Redirect;
-use Illuminate\View\View;
+use App\Http\Requests\ProfileUpdateRequest;
 
 class ProfileController extends Controller
 {
+    /**
+     * Display the user's profile form.
+     */
+    public function index(Request $request): View
+    {
+        $user = Auth::user();
+        return view('profile.profiles', compact('user'));
+    }
+
+    /**
+     * Display the user's profile form.
+     */
+    public function show(Request $request): View
+    {
+        $user = Auth::user();
+        return view('profile.profiles', compact('user'));
+    }
+
     /**
      * Display the user's profile form.
      */
@@ -19,6 +39,46 @@ class ProfileController extends Controller
         return view('profile.edit', [
             'user' => $request->user(),
         ]);
+    }
+
+    /**
+     * Update the user's profile address information.
+     */
+    public function contact(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'number' => ['required'],
+            'address' => ['required', 'string', 'max:200'],
+            'photo' => ['required', 'image', 'mimes:jpeg,png,jpg', 'max:5120'],
+        ]);
+
+        if ($request->number != Auth::user()->number) {
+            $request->validate([
+                'number' => ['unique:'.User::class],
+            ]);
+        }
+
+        if(Auth::user()->avatar != NULL){
+            if ($request->photo != Auth::user()->avatar) {
+                Storage::delete(Auth::user()->avatar);
+                
+                $picName = Auth::user()->id.time().'.'.$request->photo->extension();
+                $path = $request->photo->move('storage', $picName);
+            }else{
+                $path = $request->photo;
+            }
+        }else{
+            $picName = Auth::user()->id.time().'.'.$request->photo->extension();
+            $path = $request->photo->move('storage', $picName);
+        }
+
+        $request->user()->update([
+            'number' => $request->number,
+            'address' => $request->address,
+            'avatar' => $path,
+        ]);
+
+        return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
 
     /**
