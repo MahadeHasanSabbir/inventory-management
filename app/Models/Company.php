@@ -175,6 +175,22 @@ class Company extends Model implements HasCurrentTenantLabel, HasName
         return $this->hasMany(ProductVariant::class);
     }
 
+    /**
+     * @return HasMany<Warehouse, $this>
+     */
+    public function warehouses(): HasMany
+    {
+        return $this->hasMany(Warehouse::class);
+    }
+
+    /**
+     * Days ahead that batches count as "expiring soon" in alerts and reports.
+     */
+    public function expiryAlertDays(): int
+    {
+        return max(0, (int) $this->setting('inventory.expiry_alert_days', 30));
+    }
+
     public function isSuspended(): bool
     {
         return $this->suspended_at !== null;

@@ -6,6 +6,7 @@ use App\Enums\CompanyRole;
 use App\Filament\App\Concerns\CompanyFormFields;
 use App\Models\Company;
 use App\Models\User;
+use App\Models\Warehouse;
 use Filament\Pages\Tenancy\RegisterTenant;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Schema;
@@ -43,6 +44,9 @@ class RegisterCompany extends RegisterTenant
 
         $company = Company::query()->create($data);
         $company->addMember($user, CompanyRole::Owner);
+
+        // Every company starts with one warehouse, so stock can be recorded straight away.
+        Warehouse::ensureDefaultFor($company);
 
         $user->forceFill(['last_company_id' => $company->id])->save();
 

@@ -1,8 +1,15 @@
 <?php
 
 use App\Enums\CompanyRole;
+use App\Enums\TrackingMode;
+use App\Models\Batch;
 use App\Models\Company;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\StockLevel;
+use App\Models\Unit;
 use App\Models\User;
+use App\Models\Warehouse;
 use App\Support\Permissions\SyncPermissions;
 use App\Support\Tenancy\CurrentCompany;
 use Filament\Facades\Filament;
@@ -35,6 +42,39 @@ function companyWithMember(CompanyRole $role = CompanyRole::Owner, array $compan
     $company->addMember($user, $role);
 
     return [$company, $user];
+}
+
+/**
+ * Add a member with the given role to an existing company.
+ */
+function memberWith(Company $company, CompanyRole $role): User
+{
+    $user = User::factory()->create();
+    $company->addMember($user, $role);
+
+    return $user;
+}
+
+/**
+ * A stocked variant of a new product (in the current company).
+ *
+ * @param  array<string, mixed>  $variant
+ */
+function stockItem(TrackingMode $mode = TrackingMode::None, array $variant = [], bool $decimal = false): ProductVariant
+{
+    $unit = Unit::factory()->create(['allows_decimal' => $decimal]);
+
+    return ProductVariant::factory()
+        ->for(Product::factory()->tracking($mode)->state(['unit_id' => $unit->id]))
+        ->create(['cost' => '100', ...$variant]);
+}
+
+/**
+ * On-hand of one stock level row ("0.000" when there is none).
+ */
+function levelOf(ProductVariant $variant, Warehouse $warehouse, ?Batch $batch = null): string
+{
+    return (string) (StockLevel::query()->at($variant->id, $warehouse->id, $batch?->id)->value('on_hand') ?? '0.000');
 }
 
 /**

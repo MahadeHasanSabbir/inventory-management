@@ -33,7 +33,7 @@ it('rejects unsupported languages', function () {
 });
 
 it('has a Bangla translation for every English app string', function () {
-    $files = ['admin', 'catalog', 'company', 'currency', 'navigation', 'profile', 'roles', 'team', 'tenancy'];
+    $files = ['admin', 'catalog', 'company', 'currency', 'inventory', 'navigation', 'profile', 'roles', 'team', 'tenancy'];
 
     foreach ($files as $file) {
         $en = array_keys(Arr::dot(require lang_path("en/{$file}.php")));

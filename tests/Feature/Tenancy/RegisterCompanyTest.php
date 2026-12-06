@@ -32,7 +32,8 @@ it('creates a company with the registering user as owner', function () {
         ->and($company->billing_gateway)->toBe(Company::GATEWAY_SSLCOMMERZ)
         ->and($user->roleIn($company))->toBe(CompanyRole::Owner)
         ->and($user->hasCompanyPermission($company, 'company.update'))->toBeTrue()
-        ->and($user->fresh()->last_company_id)->toBe($company->id);
+        ->and($user->fresh()->last_company_id)->toBe($company->id)
+        ->and($company->warehouses()->withoutGlobalScopes()->sole()->only(['code', 'is_default']))->toBe(['code' => 'MAIN', 'is_default' => true]);
 });
 
 it('fills currency and timezone from the country', function () {

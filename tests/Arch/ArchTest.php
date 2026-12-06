@@ -2,7 +2,14 @@
 
 use App\Models\Company;
 use App\Models\Concerns\BelongsToCompany;
+use App\Models\Concerns\WrittenByStockService;
+use App\Models\SerialNumber;
+use App\Models\StockLevel;
+use App\Models\StockMovement;
+use App\Models\StockReservation;
 use App\Models\User;
+use App\Services\Inventory\StockService;
+use App\Services\Inventory\StockWriteGuard;
 
 arch('tenant models are scoped to a company')
     ->expect('App\Models')
@@ -21,3 +28,11 @@ arch('no debugging leftovers')
 arch('actions do not depend on Filament')
     ->expect('App\Actions')
     ->not->toUse('Filament');
+
+arch('only the stock service may write stock')
+    ->expect(StockWriteGuard::class)
+    ->toOnlyBeUsedIn([StockService::class, WrittenByStockService::class]);
+
+arch('stock state models are guarded')
+    ->expect([StockLevel::class, StockMovement::class, StockReservation::class, SerialNumber::class])
+    ->toUseTrait(WrittenByStockService::class);

@@ -75,6 +75,17 @@ class EditCompanyProfile extends EditTenantProfile
                     static::timezoneField(),
                     static::localeField(),
                 ]),
+            Section::make(__('inventory.company.section'))
+                ->schema([
+                    TextInput::make('settings.inventory.expiry_alert_days')
+                        ->label(__('inventory.fields.expiry_alert_days'))
+                        ->helperText(__('inventory.help.expiry_alert_days'))
+                        ->integer()
+                        ->minValue(0)
+                        ->maxValue(365)
+                        ->default(30)
+                        ->required(),
+                ]),
             Section::make(__('company.sections.security'))
                 ->schema([
                     Toggle::make('settings.security.require_mfa_for_admins')

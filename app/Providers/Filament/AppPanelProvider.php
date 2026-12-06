@@ -54,8 +54,11 @@ class AppPanelProvider extends PanelProvider
             ->authenticatedTenantRoutes(function (): void {
                 Route::get('labels', LabelSheetController::class)->name('labels');
             })
+            ->databaseNotifications()
+            ->databaseNotificationsPollingInterval('60s')
             ->navigationGroups([
                 NavigationGroup::make(fn (): string => __('navigation.catalog')),
+                NavigationGroup::make(fn (): string => __('navigation.inventory')),
                 NavigationGroup::make(fn (): string => __('navigation.settings')),
             ])
             ->discoverResources(in: app_path('Filament/App/Resources'), for: 'App\Filament\App\Resources')

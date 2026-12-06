@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\CompanyRole;
 use App\Models\Company;
 use App\Models\User;
+use App\Models\Warehouse;
 use App\Support\Permissions\SyncPermissions;
 use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Database\Seeder;
@@ -44,8 +45,13 @@ class DatabaseSeeder extends Seeder
         $company->addMember($owner, CompanyRole::Owner);
         $company->addMember($cashier, CompanyRole::Cashier);
 
-        app(CurrentCompany::class)->runAs($company, fn () => $this->call(DemoCatalogSeeder::class));
+        app(CurrentCompany::class)->runAs($company, function () use ($owner): void {
+            $this->call(DemoCatalogSeeder::class);
+            (new DemoInventorySeeder($owner))->run();
+        });
 
-        Company::factory()->create(['name' => 'Acme Global'])->addMember($owner, CompanyRole::Owner);
+        $acme = Company::factory()->create(['name' => 'Acme Global']);
+        $acme->addMember($owner, CompanyRole::Owner);
+        Warehouse::ensureDefaultFor($acme);
     }
 }

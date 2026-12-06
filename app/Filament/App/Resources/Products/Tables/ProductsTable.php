@@ -8,6 +8,7 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Support\Inventory\Quantity;
 use App\Support\Money\MoneyFormatter;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -27,7 +28,7 @@ class ProductsTable
     {
         return $table
             ->defaultSort('created_at', 'desc')
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['variants', 'category', 'brand']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['variants', 'category', 'brand'])->withSum('stockLevels as available_total', 'available'))
             ->columns([
                 ImageColumn::make('image_path')
                     ->label('')
@@ -51,6 +52,13 @@ class ProductsTable
                     ->label(__('catalog.fields.price'))
                     ->state(fn (Product $record): string => self::priceRange($record))
                     ->alignEnd(),
+                TextColumn::make('available_total')
+                    ->label(__('inventory.fields.available'))
+                    ->state(fn (Product $record): ?string => $record->track_stock ? Quantity::format($record->getAttribute('available_total') ?? 0) : null)
+                    ->placeholder(__('inventory.none'))
+                    ->alignEnd()
+                    ->sortable()
+                    ->visibleFrom('sm'),
                 TextColumn::make('category.name')
                     ->label(__('catalog.category'))
                     ->visibleFrom('lg'),

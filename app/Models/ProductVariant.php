@@ -7,9 +7,11 @@ use App\Support\Money\MoneyCast;
 use Brick\Money\Money;
 use Database\Factories\ProductVariantFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -86,6 +88,32 @@ class ProductVariant extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class)->withTrashed();
+    }
+
+    /**
+     * @return HasMany<StockLevel, $this>
+     */
+    public function stockLevels(): HasMany
+    {
+        return $this->hasMany(StockLevel::class);
+    }
+
+    /**
+     * Variants a search term finds: part of the SKU, an exact (scanned) barcode,
+     * or the product name in either language. Static (like Batch::whereExpiringWithin)
+     * so it also works on the untyped builders of whereHas() closures.
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
+     */
+    public static function whereMatching(Builder $query, string $search): Builder
+    {
+        return $query->where(fn (Builder $query) => $query
+            ->where('sku', 'like', '%'.addcslashes($search, '%_\\').'%')
+            ->orWhere('barcode', $search)
+            ->orWhereHas('product', fn (Builder $product) => $product->whereTranslationLike('name', $search)));
     }
 
     /**

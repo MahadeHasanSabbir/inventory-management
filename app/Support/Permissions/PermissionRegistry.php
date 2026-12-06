@@ -25,6 +25,11 @@ final class PermissionRegistry
             // Categories, brands, units and tax rates.
             'catalog' => ['manage'],
             'products' => ['view', 'create', 'update', 'delete'],
+            'warehouses' => ['manage'],
+            // view: stock, ledger, batches, serials, documents
+            // adjust: draft adjustments · transfer: create, dispatch, receive
+            // count: start counts and enter quantities · post: post adjustments and counts, get stock alerts
+            'inventory' => ['view', 'adjust', 'transfer', 'count', 'post'],
         ];
     }
 
@@ -57,9 +62,13 @@ final class PermissionRegistry
                 'exchange_rates.view', 'exchange_rates.manage',
                 'catalog.manage',
                 ...self::actionsOf('products'),
+                'warehouses.manage',
+                ...self::actionsOf('inventory'),
             ],
-            CompanyRole::Cashier, CompanyRole::Staff => ['products.view'],
-            CompanyRole::Viewer => ['products.view', 'exchange_rates.view'],
+            // Staff prepare stock work; a manager posts adjustments and counts.
+            CompanyRole::Staff => ['products.view', 'inventory.view', 'inventory.adjust', 'inventory.transfer', 'inventory.count'],
+            CompanyRole::Cashier => ['products.view', 'inventory.view'],
+            CompanyRole::Viewer => ['products.view', 'exchange_rates.view', 'inventory.view'],
         };
     }
 
