@@ -55,3 +55,29 @@ function inAppPanel(Company $company): void
     Filament::bootCurrentPanel();
     useCompany($company);
 }
+
+/**
+ * Run a callback as another company (both our scope and Filament's tenant),
+ * then switch back. For seeding "foreign" data inside panel tests: once the
+ * panel is booted, Filament assigns its own tenant to new resource models.
+ *
+ * @template TReturn
+ *
+ * @param  Closure(): TReturn  $callback
+ * @return TReturn
+ */
+function asCompany(Company $company, Closure $callback): mixed
+{
+    $previousCompany = app(CurrentCompany::class)->get();
+    $previousTenant = Filament::getTenant();
+
+    useCompany($company);
+    Filament::setTenant($company, isQuiet: true);
+
+    try {
+        return $callback();
+    } finally {
+        useCompany($previousCompany);
+        Filament::setTenant($previousTenant, isQuiet: true);
+    }
+}

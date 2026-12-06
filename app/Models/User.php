@@ -25,6 +25,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\PermissionRegistrar;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
@@ -53,6 +55,13 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
      * @var array<int, CompanyRole|null>
      */
     private array $companyRoles = [];
+
+    /**
+     * Permission names per company id, memoised for the request.
+     *
+     * @var array<int, list<string>>
+     */
+    private array $companyPermissions = [];
 
     /**
      * Defaults matching the table, so freshly created models have every column.
@@ -163,20 +172,39 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
      */
     public function hasCompanyPermission(Company $company, string $permission): bool
     {
-        if ($this->roleIn($company) === null) {
-            return false;
+        return in_array($permission, $this->permissionsIn($company), true);
+    }
+
+    /**
+     * Permission names the user's role grants in a company, memoised for the
+     * request (policies run once per table row). Read from spatie's cached
+     * permission and role map, so no query after the first.
+     *
+     * @return list<string>
+     */
+    public function permissionsIn(Company $company): array
+    {
+        $companyId = (int) $company->getKey();
+
+        if (array_key_exists($companyId, $this->companyPermissions)) {
+            return $this->companyPermissions[$companyId];
         }
 
-        $previousTeam = getPermissionsTeamId();
-        setPermissionsTeamId($company->getKey());
-        $this->unsetRelation('roles')->unsetRelation('permissions');
+        $role = $this->roleIn($company);
 
-        try {
-            return $this->hasPermissionTo($permission);
-        } finally {
-            setPermissionsTeamId($previousTeam);
-            $this->unsetRelation('roles')->unsetRelation('permissions');
+        if ($role === null) {
+            return $this->companyPermissions[$companyId] = [];
         }
+
+        /** @var list<string> $names */
+        $names = app(PermissionRegistrar::class)
+            ->getPermissions(['guard_name' => 'web'])
+            ->filter(fn (Model $permission): bool => $permission instanceof Permission && $permission->roles->contains('name', $role->value))
+            ->pluck('name')
+            ->values()
+            ->all();
+
+        return $this->companyPermissions[$companyId] = $names;
     }
 
     /**
@@ -193,7 +221,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         } finally {
             setPermissionsTeamId($previousTeam);
             $this->unsetRelation('roles')->unsetRelation('permissions');
-            unset($this->companyRoles[(int) $company->getKey()]);
+            unset($this->companyRoles[(int) $company->getKey()], $this->companyPermissions[(int) $company->getKey()]);
         }
     }
 }

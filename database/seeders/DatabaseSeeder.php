@@ -6,6 +6,7 @@ use App\Enums\CompanyRole;
 use App\Models\Company;
 use App\Models\User;
 use App\Support\Permissions\SyncPermissions;
+use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -42,6 +43,8 @@ class DatabaseSeeder extends Seeder
         $company = Company::factory()->bangladesh()->create(['name' => 'Demo Traders']);
         $company->addMember($owner, CompanyRole::Owner);
         $company->addMember($cashier, CompanyRole::Cashier);
+
+        app(CurrentCompany::class)->runAs($company, fn () => $this->call(DemoCatalogSeeder::class));
 
         Company::factory()->create(['name' => 'Acme Global'])->addMember($owner, CompanyRole::Owner);
     }

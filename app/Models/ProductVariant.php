@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\BelongsToCompany;
+use App\Support\Money\MoneyCast;
+use Brick\Money\Money;
+use Database\Factories\ProductVariantFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+/**
+ * The stocked, priced and scanned unit of a product, e.g. "T-shirt · Red / L".
+ * Prices are in the company's base currency.
+ *
+ * @property int $id
+ * @property int $company_id
+ * @property int $product_id
+ * @property string $sku
+ * @property string|null $barcode
+ * @property array<string, string>|null $options
+ * @property Money $price
+ * @property Money $cost
+ * @property string $avg_cost
+ * @property string $reorder_point
+ * @property string $safety_stock
+ * @property int|null $lead_time_days
+ * @property bool $is_active
+ * @property-read Product $product
+ */
+#[Fillable([
+    'sku', 'barcode', 'options', 'price', 'cost',
+    'reorder_point', 'safety_stock', 'lead_time_days', 'is_active',
+])]
+class ProductVariant extends Model
+{
+    use BelongsToCompany, SoftDeletes;
+
+    /** @use HasFactory<ProductVariantFactory> */
+    use HasFactory;
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'barcode' => null,
+        'options' => null,
+        'price' => 0,
+        'cost' => 0,
+        'avg_cost' => '0',
+        'reorder_point' => '0',
+        'safety_stock' => '0',
+        'lead_time_days' => null,
+        'is_active' => true,
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'options' => 'array',
+            'price' => MoneyCast::class,
+            'cost' => MoneyCast::class,
+            'avg_cost' => 'decimal:6',
+            'reorder_point' => 'decimal:3',
+            'safety_stock' => 'decimal:3',
+            'lead_time_days' => 'integer',
+            'is_active' => 'boolean',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (ProductVariant $variant): void {
+            $variant->sku = trim($variant->sku);
+            $variant->barcode = filled($variant->barcode) ? trim($variant->barcode) : null;
+            $variant->options = filled($variant->options) ? $variant->options : null;
+        });
+    }
+
+    /**
+     * @return BelongsTo<Product, $this>
+     */
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class)->withTrashed();
+    }
+
+    /**
+     * "Red / L", or null for a simple product.
+     */
+    public function optionsLabel(): ?string
+    {
+        return $this->options === null ? null : implode(' / ', array_values($this->options));
+    }
+
+    /**
+     * "T-shirt · Red / L", in the current language.
+     */
+    public function displayName(): string
+    {
+        $options = $this->optionsLabel();
+
+        return $this->product->name.($options !== null ? ' · '.$options : '');
+    }
+}

@@ -21,6 +21,10 @@ final class PermissionRegistry
         return [
             'company' => ['update', 'delete'],
             'members' => ['view', 'invite', 'manage'],
+            'exchange_rates' => ['view', 'manage'],
+            // Categories, brands, units and tax rates.
+            'catalog' => ['manage'],
+            'products' => ['view', 'create', 'update', 'delete'],
         ];
     }
 
@@ -48,8 +52,14 @@ final class PermissionRegistry
         return match ($role) {
             CompanyRole::Owner => self::all(),
             CompanyRole::Admin => self::except(['company.delete']),
-            CompanyRole::Manager => ['members.view'],
-            CompanyRole::Cashier, CompanyRole::Staff, CompanyRole::Viewer => [],
+            CompanyRole::Manager => [
+                'members.view',
+                'exchange_rates.view', 'exchange_rates.manage',
+                'catalog.manage',
+                ...self::actionsOf('products'),
+            ],
+            CompanyRole::Cashier, CompanyRole::Staff => ['products.view'],
+            CompanyRole::Viewer => ['products.view', 'exchange_rates.view'],
         };
     }
 
@@ -60,5 +70,13 @@ final class PermissionRegistry
     private static function except(array $excluded): array
     {
         return array_values(array_diff(self::all(), $excluded));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function actionsOf(string $resource): array
+    {
+        return array_map(fn (string $action): string => "{$resource}.{$action}", self::resources()[$resource]);
     }
 }

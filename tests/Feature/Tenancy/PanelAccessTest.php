@@ -77,3 +77,12 @@ it('makes super admins set up MFA before using the platform panel', function () 
     $this->actingAs($admin)->get('/admin')
         ->assertRedirect('/admin/multi-factor-authentication/set-up');
 });
+
+it('offers each MFA method\'s set-up as a button, not a plain link', function () {
+    $admin = User::factory()->superAdmin()->create();
+
+    $html = $this->actingAs($admin)->get('/admin/multi-factor-authentication/set-up')->assertOk()->getContent();
+
+    // Filament renders button-style actions with fi-btn and link-style ones with fi-link.
+    expect(preg_match_all('/<button[^>]*class="[^"]*\bfi-btn\b[^"]*"[^>]*wire:click="mountAction\(\'setUp(App|Email)Authentication/', $html))->toBe(2);
+});

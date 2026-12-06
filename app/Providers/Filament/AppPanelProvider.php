@@ -6,11 +6,13 @@ use App\Filament\App\Pages\AcceptInvitation;
 use App\Filament\App\Pages\Auth\EditProfile;
 use App\Filament\App\Pages\Tenancy\EditCompanyProfile;
 use App\Filament\App\Pages\Tenancy\RegisterCompany;
+use App\Http\Controllers\LabelSheetController;
 use App\Http\Middleware\EnsureCompanyMfaPolicy;
 use App\Http\Middleware\SetCurrentCompany;
 use App\Models\Company;
 use App\Providers\Filament\Concerns\ConfiguresPanelDefaults;
 use Filament\Http\Middleware\Authenticate;
+use Filament\Navigation\NavigationGroup;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
@@ -49,6 +51,13 @@ class AppPanelProvider extends PanelProvider
             ->authenticatedRoutes(function (): void {
                 Route::get('invitations/{token}', AcceptInvitation::class)->name('invitations.accept');
             })
+            ->authenticatedTenantRoutes(function (): void {
+                Route::get('labels', LabelSheetController::class)->name('labels');
+            })
+            ->navigationGroups([
+                NavigationGroup::make(fn (): string => __('navigation.catalog')),
+                NavigationGroup::make(fn (): string => __('navigation.settings')),
+            ])
             ->discoverResources(in: app_path('Filament/App/Resources'), for: 'App\Filament\App\Resources')
             ->discoverPages(in: app_path('Filament/App/Pages'), for: 'App\Filament\App\Pages')
             ->pages([

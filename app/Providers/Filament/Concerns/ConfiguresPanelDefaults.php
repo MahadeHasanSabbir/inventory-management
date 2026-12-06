@@ -2,11 +2,11 @@
 
 namespace App\Providers\Filament\Concerns;
 
+use App\Filament\Auth\MultiFactor\AppAuthentication;
+use App\Filament\Auth\MultiFactor\EmailAuthentication;
 use App\Http\Middleware\SetLocale;
 use App\Support\Localization\Locales;
 use Filament\Actions\Action;
-use Filament\Auth\MultiFactor\App\AppAuthentication;
-use Filament\Auth\MultiFactor\Email\EmailAuthentication;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
