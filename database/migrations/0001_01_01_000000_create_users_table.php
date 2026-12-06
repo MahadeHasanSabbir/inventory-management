@@ -15,22 +15,12 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
-            $table->string('business_name');
-            $table->string('business_email')->unique();
             $table->timestamp('email_verified_at')->nullable();
-            $table->string('address')->nullable();
-            $table->string('avatar')->nullable();
-            $table->string('number')->uniqid()->nullable();
-            $table->integer('products')->default(0);
-            $table->integer('sold')->default(0);
-            $table->integer('unsold')->default(0);
-            $table->integer('role')->default(0);
             $table->string('password');
-            $table->boolean('active_status')->default(0);
             $table->rememberToken();
             $table->timestamps();
         });
-        
+
         Schema::create('password_reset_tokens', function (Blueprint $table) {
             $table->string('email')->primary();
             $table->string('token');
