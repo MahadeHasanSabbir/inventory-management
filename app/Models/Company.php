@@ -1,0 +1,169 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\CompanyRole;
+use Database\Factories\CompanyFactory;
+use Filament\Models\Contracts\HasCurrentTenantLabel;
+use Filament\Models\Contracts\HasName;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
+
+/**
+ * The tenant. Not itself tenant-scoped: access is checked through membership.
+ *
+ * @property int $id
+ * @property string $name
+ * @property string $slug
+ * @property string $country
+ * @property string $base_currency
+ * @property string $timezone
+ * @property string $default_locale
+ * @property string $billing_gateway
+ * @property array<string, mixed>|null $settings
+ * @property Carbon|null $suspended_at
+ */
+#[Fillable([
+    'name', 'slug', 'country', 'base_currency', 'timezone', 'default_locale',
+    'logo_path', 'email', 'phone', 'address', 'tax_number', 'settings', 'billing_gateway',
+])]
+class Company extends Model implements HasCurrentTenantLabel, HasName
+{
+    /** @use HasFactory<CompanyFactory> */
+    use HasFactory, SoftDeletes;
+
+    public const string GATEWAY_STRIPE = 'stripe';
+
+    public const string GATEWAY_SSLCOMMERZ = 'sslcommerz';
+
+    /**
+     * Defaults matching the table, so freshly created models have every column.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'timezone' => 'UTC',
+        'default_locale' => 'en',
+        'logo_path' => null,
+        'email' => null,
+        'phone' => null,
+        'address' => null,
+        'tax_number' => null,
+        'settings' => null,
+        'suspended_at' => null,
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'settings' => 'array',
+            'suspended_at' => 'datetime',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Company $company): void {
+            $company->slug = filled($company->slug) ? $company->slug : static::uniqueSlug($company->name);
+            $company->billing_gateway ??= static::gatewayFor($company->country, $company->base_currency);
+        });
+    }
+
+    /**
+     * SSLCommerz for Bangladeshi companies billed in BDT, Stripe for everyone else.
+     */
+    public static function gatewayFor(?string $country, ?string $currency): string
+    {
+        return $country === 'BD' && $currency === 'BDT' ? self::GATEWAY_SSLCOMMERZ : self::GATEWAY_STRIPE;
+    }
+
+    /**
+     * Slugs that would collide with panel routes under /app.
+     */
+    public const array RESERVED_SLUGS = [
+        'new', 'login', 'logout', 'register', 'profile', 'invitations',
+        'password-reset', 'email-verification', 'multi-factor-authentication', 'admin', 'api',
+    ];
+
+    public static function uniqueSlug(string $name): string
+    {
+        $base = Str::slug($name) ?: 'company';
+        $slug = $base;
+
+        while (in_array($slug, self::RESERVED_SLUGS, true) || static::withTrashed()->where('slug', $slug)->exists()) {
+            $slug = $base.'-'.Str::lower(Str::random(4));
+        }
+
+        return $slug;
+    }
+
+    /**
+     * @return BelongsToMany<User, $this>
+     */
+    public function users(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class)->withTimestamps();
+    }
+
+    /**
+     * @return HasMany<CompanyInvitation, $this>
+     */
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(CompanyInvitation::class);
+    }
+
+    public function isSuspended(): bool
+    {
+        return $this->suspended_at !== null;
+    }
+
+    public function setting(string $key, mixed $default = null): mixed
+    {
+        return data_get($this->settings ?? [], $key, $default);
+    }
+
+    public function requiresMfaFor(User $user): bool
+    {
+        if (! $this->setting('security.require_mfa_for_admins', false)) {
+            return false;
+        }
+
+        return $user->roleIn($this)?->isPrivileged() ?? false;
+    }
+
+    /**
+     * Add a user to this company with a role. Replaces any role they had here.
+     */
+    public function addMember(User $user, CompanyRole $role): void
+    {
+        $this->users()->syncWithoutDetaching([$user->getKey()]);
+        $user->assignRoleIn($this, $role);
+    }
+
+    public function removeMember(User $user): void
+    {
+        $user->assignRoleIn($this, null);
+        $this->users()->detach($user->getKey());
+
+        if ($user->last_company_id === $this->getKey()) {
+            $user->forceFill(['last_company_id' => null])->save();
+        }
+    }
+
+    public function getFilamentName(): string
+    {
+        return $this->name;
+    }
+
+    public function getCurrentTenantLabel(): string
+    {
+        return __('tenancy.current_company');
+    }
+}

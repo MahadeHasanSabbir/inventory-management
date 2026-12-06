@@ -17,6 +17,13 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->string('locale', 10)->nullable();
+            $table->boolean('is_super_admin')->default(false);
+            $table->text('app_authentication_secret')->nullable();
+            $table->text('app_authentication_recovery_codes')->nullable();
+            $table->boolean('has_email_authentication')->default(false);
+            // Set once companies exist; constrained in the companies migration.
+            $table->unsignedBigInteger('last_company_id')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });

@@ -85,6 +85,16 @@ return [
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 
     /*
+    | Locales a user or company can choose. Keys are locale codes; values are
+    | each language's own name, as shown in the switcher.
+    */
+
+    'supported_locales' => [
+        'en' => 'English',
+        'bn' => 'বাংলা',
+    ],
+
+    /*
     |--------------------------------------------------------------------------
     | Encryption Key
     |--------------------------------------------------------------------------

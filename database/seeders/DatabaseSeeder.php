@@ -2,24 +2,47 @@
 
 namespace Database\Seeders;
 
+use App\Enums\CompanyRole;
+use App\Models\Company;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Support\Permissions\SyncPermissions;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
-     * Seed the application's database.
+     * Seed the application's database. Model events stay on: companies rely on
+     * them for their slug and billing gateway.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        app(SyncPermissions::class)();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        if (app()->isProduction()) {
+            return;
+        }
+
+        // Local demo accounts. Every password is "password".
+        User::factory()->superAdmin()->create([
+            'name' => 'Platform Admin',
+            'email' => 'admin@example.com',
         ]);
+
+        $owner = User::factory()->create([
+            'name' => 'Demo Owner',
+            'email' => 'owner@example.com',
+        ]);
+
+        $cashier = User::factory()->create([
+            'name' => 'Demo Cashier',
+            'email' => 'cashier@example.com',
+            'locale' => 'bn',
+        ]);
+
+        $company = Company::factory()->bangladesh()->create(['name' => 'Demo Traders']);
+        $company->addMember($owner, CompanyRole::Owner);
+        $company->addMember($cashier, CompanyRole::Cashier);
+
+        Company::factory()->create(['name' => 'Acme Global'])->addMember($owner, CompanyRole::Owner);
     }
 }

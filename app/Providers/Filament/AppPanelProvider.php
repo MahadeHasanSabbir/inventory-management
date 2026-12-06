@@ -2,33 +2,53 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\App\Pages\AcceptInvitation;
+use App\Filament\App\Pages\Auth\EditProfile;
+use App\Filament\App\Pages\Tenancy\EditCompanyProfile;
+use App\Filament\App\Pages\Tenancy\RegisterCompany;
+use App\Http\Middleware\EnsureCompanyMfaPolicy;
+use App\Http\Middleware\SetCurrentCompany;
+use App\Models\Company;
+use App\Providers\Filament\Concerns\ConfiguresPanelDefaults;
 use Filament\Http\Middleware\Authenticate;
-use Filament\Http\Middleware\AuthenticateSession;
-use Filament\Http\Middleware\DisableBladeIconComponents;
-use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Widgets\AccountWidget;
-use Filament\Widgets\FilamentInfoWidget;
-use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
-use Illuminate\Cookie\Middleware\EncryptCookies;
-use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
-use Illuminate\Routing\Middleware\SubstituteBindings;
-use Illuminate\Session\Middleware\StartSession;
-use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Illuminate\Support\Facades\Route;
 
+/**
+ * The tenant panel at /app/{company-slug}: everything a company works with.
+ */
 class AppPanelProvider extends PanelProvider
 {
+    use ConfiguresPanelDefaults;
+
     public function panel(Panel $panel): Panel
     {
-        return $panel
+        return $this->applyDefaults($panel)
+            ->default()
             ->id('app')
             ->path('app')
+            ->login()
+            ->registration()
+            ->passwordReset()
+            ->emailVerification()
+            ->profile(EditProfile::class, isSimple: false)
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => Color::Indigo,
             ])
+            ->tenant(Company::class, slugAttribute: 'slug')
+            ->tenantRegistration(RegisterCompany::class)
+            ->tenantProfile(EditCompanyProfile::class)
+            ->tenantMiddleware([SetCurrentCompany::class], isPersistent: true)
+            // Registers the MFA set-up page; the middleware decides per company whether MFA is forced.
+            ->requiresMultiFactorAuthentication()
+            ->multiFactorAuthenticationRequiredMiddlewareName(EnsureCompanyMfaPolicy::class)
+            ->authenticatedRoutes(function (): void {
+                Route::get('invitations/{token}', AcceptInvitation::class)->name('invitations.accept');
+            })
             ->discoverResources(in: app_path('Filament/App/Resources'), for: 'App\Filament\App\Resources')
             ->discoverPages(in: app_path('Filament/App/Pages'), for: 'App\Filament\App\Pages')
             ->pages([
@@ -37,18 +57,6 @@ class AppPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/App/Widgets'), for: 'App\Filament\App\Widgets')
             ->widgets([
                 AccountWidget::class,
-                FilamentInfoWidget::class,
-            ])
-            ->middleware([
-                EncryptCookies::class,
-                AddQueuedCookiesToResponse::class,
-                StartSession::class,
-                AuthenticateSession::class,
-                ShareErrorsFromSession::class,
-                PreventRequestForgery::class,
-                SubstituteBindings::class,
-                DisableBladeIconComponents::class,
-                DispatchServingFilamentEvent::class,
             ])
             ->authMiddleware([
                 Authenticate::class,

@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Support\Tenancy\CurrentCompany;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,7 +13,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->scoped(CurrentCompany::class);
     }
 
     /**
@@ -19,6 +21,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Lazy loading, silently discarded attributes and missing attributes are bugs.
+        Model::shouldBeStrict(! $this->app->isProduction());
     }
 }
