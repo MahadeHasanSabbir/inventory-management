@@ -184,6 +184,22 @@ class Company extends Model implements HasCurrentTenantLabel, HasName
     }
 
     /**
+     * @return HasMany<Supplier, $this>
+     */
+    public function suppliers(): HasMany
+    {
+        return $this->hasMany(Supplier::class);
+    }
+
+    /**
+     * The start of today where the company is.
+     */
+    public function today(): Carbon
+    {
+        return Carbon::now($this->timezone)->startOfDay();
+    }
+
+    /**
      * Days ahead that batches count as "expiring soon" in alerts and reports.
      */
     public function expiryAlertDays(): int

@@ -30,6 +30,10 @@ final class PermissionRegistry
             // adjust: draft adjustments · transfer: create, dispatch, receive
             // count: start counts and enter quantities · post: post adjustments and counts, get stock alerts
             'inventory' => ['view', 'adjust', 'transfer', 'count', 'post'],
+            'suppliers' => ['view', 'manage'],
+            // view: orders and receipts · create: draft orders · order: place, cancel and close orders
+            // receive: record goods arriving against placed orders
+            'purchasing' => ['view', 'create', 'order', 'receive'],
         ];
     }
 
@@ -64,11 +68,17 @@ final class PermissionRegistry
                 ...self::actionsOf('products'),
                 'warehouses.manage',
                 ...self::actionsOf('inventory'),
+                ...self::actionsOf('suppliers'),
+                ...self::actionsOf('purchasing'),
             ],
-            // Staff prepare stock work; a manager posts adjustments and counts.
-            CompanyRole::Staff => ['products.view', 'inventory.view', 'inventory.adjust', 'inventory.transfer', 'inventory.count'],
+            // Staff prepare stock work and draft orders, and receive goods; a manager posts
+            // adjustments and counts, and places orders.
+            CompanyRole::Staff => [
+                'products.view', 'inventory.view', 'inventory.adjust', 'inventory.transfer', 'inventory.count',
+                'suppliers.view', 'purchasing.view', 'purchasing.create', 'purchasing.receive',
+            ],
             CompanyRole::Cashier => ['products.view', 'inventory.view'],
-            CompanyRole::Viewer => ['products.view', 'exchange_rates.view', 'inventory.view'],
+            CompanyRole::Viewer => ['products.view', 'exchange_rates.view', 'inventory.view', 'suppliers.view', 'purchasing.view'],
         };
     }
 

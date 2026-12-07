@@ -61,7 +61,7 @@ final class StockItem
 
         $id = (int) $id;
 
-        return once(fn (): ?ProductVariant => ProductVariant::query()->with('product')->find($id));
+        return once(fn (): ?ProductVariant => ProductVariant::query()->with(['product.unit', 'product.taxRate'])->find($id));
     }
 
     public static function trackingOf(mixed $id): ?TrackingMode

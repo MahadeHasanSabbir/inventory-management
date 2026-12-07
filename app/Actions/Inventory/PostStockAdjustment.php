@@ -79,9 +79,6 @@ final class PostStockAdjustment
             return $line->batch;
         }
 
-        return Batch::query()->firstOrCreate(
-            ['product_variant_id' => $line->product_variant_id, 'lot_number' => trim($line->lot_number)],
-            ['manufactured_on' => $line->manufactured_on, 'expires_on' => $line->expires_on],
-        );
+        return Batch::forLot($line->product_variant_id, $line->lot_number, $line->manufactured_on, $line->expires_on);
     }
 }

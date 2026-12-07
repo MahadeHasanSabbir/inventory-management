@@ -7,7 +7,7 @@ use App\Actions\Inventory\PostStockCount;
 use App\Actions\Inventory\ScanIntoStockCount;
 use App\Enums\TrackingMode;
 use App\Filament\App\Resources\StockCounts\StockCountResource;
-use App\Filament\App\Support\Inventory\StockActionRunner;
+use App\Filament\App\Support\DomainActionRunner;
 use App\Filament\App\Support\Inventory\StockItem;
 use App\Models\ProductVariant;
 use App\Models\StockCount;
@@ -248,7 +248,7 @@ class CountStock extends ManageRelatedRecords
                     /** @var User $user */
                     $user = auth()->user();
 
-                    StockActionRunner::run(fn () => app(PostStockCount::class)($record, $user), __('inventory.notifications.posted'));
+                    DomainActionRunner::run(fn () => app(PostStockCount::class)($record, $user), __('inventory.notifications.posted'));
                     $this->redirect(StockCountResource::getUrl('view', ['record' => $record]));
                 }),
             DeleteAction::make()

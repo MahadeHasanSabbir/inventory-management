@@ -4,7 +4,7 @@ namespace App\Filament\App\Resources\StockAdjustments\Pages;
 
 use App\Actions\Inventory\PostStockAdjustment;
 use App\Filament\App\Resources\StockAdjustments\StockAdjustmentResource;
-use App\Filament\App\Support\Inventory\StockActionRunner;
+use App\Filament\App\Support\DomainActionRunner;
 use App\Models\StockAdjustment;
 use App\Models\User;
 use Filament\Actions\Action;
@@ -37,7 +37,7 @@ class ViewStockAdjustment extends ViewRecord
                     /** @var User $user */
                     $user = auth()->user();
 
-                    StockActionRunner::run(fn () => $post($record, $user), __('inventory.notifications.posted'));
+                    DomainActionRunner::run(fn () => $post($record, $user), __('inventory.notifications.posted'));
 
                     $this->redirect($this->getResourceUrl('view', ['record' => $record]));
                 }),

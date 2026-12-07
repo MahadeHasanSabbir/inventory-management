@@ -76,9 +76,7 @@ class Batch extends Model
      */
     public static function today(): Carbon
     {
-        $timezone = app(CurrentCompany::class)->get()->timezone ?? config('app.timezone');
-
-        return Carbon::now($timezone)->startOfDay();
+        return app(CurrentCompany::class)->get()?->today() ?? Carbon::now(config('app.timezone'))->startOfDay();
     }
 
     /**
@@ -119,6 +117,18 @@ class Batch extends Model
     public static function whereExpiringWithin(Builder $query, int $days): Builder
     {
         return $query->whereNotNull('expires_on')->whereDate('expires_on', '<=', self::today()->addDays($days)->toDateString());
+    }
+
+    /**
+     * The variant's lot with this number, created with the given dates if new.
+     * An existing lot keeps its dates.
+     */
+    public static function forLot(int $variantId, string $lotNumber, mixed $manufacturedOn = null, mixed $expiresOn = null): self
+    {
+        return static::query()->firstOrCreate(
+            ['product_variant_id' => $variantId, 'lot_number' => trim($lotNumber)],
+            ['manufactured_on' => $manufacturedOn, 'expires_on' => $expiresOn],
+        );
     }
 
     public function label(): string

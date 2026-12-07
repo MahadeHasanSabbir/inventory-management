@@ -7,6 +7,7 @@ use App\Filament\App\Pages\Auth\EditProfile;
 use App\Filament\App\Pages\Tenancy\EditCompanyProfile;
 use App\Filament\App\Pages\Tenancy\RegisterCompany;
 use App\Http\Controllers\LabelSheetController;
+use App\Http\Controllers\PurchaseOrderPdfController;
 use App\Http\Middleware\EnsureCompanyMfaPolicy;
 use App\Http\Middleware\SetCurrentCompany;
 use App\Models\Company;
@@ -53,12 +54,14 @@ class AppPanelProvider extends PanelProvider
             })
             ->authenticatedTenantRoutes(function (): void {
                 Route::get('labels', LabelSheetController::class)->name('labels');
+                Route::get('purchase-orders/{purchaseOrder}/pdf', PurchaseOrderPdfController::class)->name('purchase-orders.pdf')->whereNumber('purchaseOrder');
             })
             ->databaseNotifications()
             ->databaseNotificationsPollingInterval('60s')
             ->navigationGroups([
                 NavigationGroup::make(fn (): string => __('navigation.catalog')),
                 NavigationGroup::make(fn (): string => __('navigation.inventory')),
+                NavigationGroup::make(fn (): string => __('navigation.purchasing')),
                 NavigationGroup::make(fn (): string => __('navigation.settings')),
             ])
             ->discoverResources(in: app_path('Filament/App/Resources'), for: 'App\Filament\App\Resources')

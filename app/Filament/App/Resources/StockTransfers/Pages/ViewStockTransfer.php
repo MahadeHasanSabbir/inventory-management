@@ -6,7 +6,7 @@ use App\Actions\Inventory\CancelStockTransfer;
 use App\Actions\Inventory\DispatchStockTransfer;
 use App\Actions\Inventory\ReceiveStockTransfer;
 use App\Filament\App\Resources\StockTransfers\StockTransferResource;
-use App\Filament\App\Support\Inventory\StockActionRunner;
+use App\Filament\App\Support\DomainActionRunner;
 use App\Filament\App\Support\Inventory\StockItem;
 use App\Models\StockTransfer;
 use App\Models\StockTransferLine;
@@ -42,7 +42,7 @@ class ViewStockTransfer extends ViewRecord
                 ->modalDescription(fn (StockTransfer $record): string => __('inventory.help.dispatch', ['warehouse' => $record->fromWarehouse->name]))
                 ->authorize('dispatch')
                 ->action(function (StockTransfer $record, DispatchStockTransfer $dispatch): void {
-                    StockActionRunner::run(fn () => $dispatch($record, $this->user()), __('inventory.notifications.dispatched'));
+                    DomainActionRunner::run(fn () => $dispatch($record, $this->user()), __('inventory.notifications.dispatched'));
                     $this->redirect($this->getResourceUrl('view', ['record' => $record]));
                 }),
             Action::make('receive')
@@ -69,7 +69,7 @@ class ViewStockTransfer extends ViewRecord
                         $received[(int) $lineId] = is_scalar($quantity) ? (string) $quantity : null;
                     }
 
-                    StockActionRunner::run(
+                    DomainActionRunner::run(
                         fn () => $receive($record, $this->user(), $received, $serials),
                         __('inventory.notifications.received', ['warehouse' => $record->toWarehouse->name]),
                     );
@@ -82,7 +82,7 @@ class ViewStockTransfer extends ViewRecord
                 ->modalDescription(__('inventory.confirm.cancel_transfer'))
                 ->authorize('update')
                 ->action(function (StockTransfer $record, CancelStockTransfer $cancel): void {
-                    StockActionRunner::run(fn () => $cancel($record), __('inventory.notifications.cancelled'));
+                    DomainActionRunner::run(fn () => $cancel($record), __('inventory.notifications.cancelled'));
                     $this->redirect($this->getResourceUrl('view', ['record' => $record]));
                 }),
             EditAction::make(),

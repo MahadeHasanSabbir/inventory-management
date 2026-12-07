@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToCompany;
+use App\Support\Decimal;
 use Database\Factories\TaxRateFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -50,6 +51,14 @@ class TaxRate extends Model
 
     public function label(): string
     {
-        return $this->name.' ('.rtrim(rtrim($this->rate, '0'), '.').'%)';
+        return $this->name.' ('.self::formatRate($this->rate).')';
+    }
+
+    /**
+     * "15%", "7.125%": a stored percentage without trailing zeros.
+     */
+    public static function formatRate(string $rate): string
+    {
+        return Decimal::trim($rate).'%';
     }
 }

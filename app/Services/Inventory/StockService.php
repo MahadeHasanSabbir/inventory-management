@@ -645,10 +645,7 @@ final class StockService
     private function quantity(ProductVariant $variant, string|int|BigDecimal $quantity, bool $allowZero = false): BigDecimal
     {
         $value = Quantity::parse($quantity, $allowZero);
-        $product = $variant->product;
-        $wholeUnits = $product->tracking_mode === TrackingMode::Serial || ! ($product->unit->allows_decimal ?? false);
-
-        if ($wholeUnits && ! $value->getFractionalPart()->isZero()) {
+        if (! $variant->allowsFractions() && ! $value->getFractionalPart()->isZero()) {
             throw StockException::because('whole_units', ['item' => $variant->displayName()]);
         }
 

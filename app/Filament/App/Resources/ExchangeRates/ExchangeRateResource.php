@@ -6,6 +6,7 @@ use App\Filament\App\Resources\ExchangeRates\Pages\ManageExchangeRates;
 use App\Filament\App\Support\Tenant;
 use App\Models\ExchangeRate;
 use App\Support\Localization\Regions;
+use App\Support\Money\MoneyFormatter;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -105,7 +106,7 @@ class ExchangeRateResource extends Resource
                     ->searchable(),
                 TextColumn::make('rate')
                     ->label(__('currency.fields.rate'))
-                    ->formatStateUsing(fn (string $state, ExchangeRate $record): string => '1 '.$record->currency.' = '.rtrim(rtrim($state, '0'), '.').' '.Tenant::baseCurrency()),
+                    ->formatStateUsing(fn (string $state, ExchangeRate $record): string => MoneyFormatter::rateLabel($record->currency, $state, Tenant::baseCurrency())),
                 TextColumn::make('effective_on')
                     ->label(__('currency.fields.effective_on'))
                     ->date()

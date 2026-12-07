@@ -1,18 +1,18 @@
 <?php
 
-namespace App\Filament\App\Support\Inventory;
+namespace App\Filament\App\Support;
 
-use App\Services\Inventory\StockException;
+use App\Support\Errors\UserFacingException;
 use Closure;
 use Filament\Notifications\Notification;
 use Filament\Support\Exceptions\Halt;
 
 /**
- * Runs a stock action from the panel: success shows a notification; a stock
- * rule violation (not enough stock, wrong serial...) is shown to the user and
- * stops the action instead of failing the request.
+ * Runs a domain action (stock, purchasing...) from the panel: success shows a
+ * notification; a broken business rule (not enough stock, order not open...)
+ * is shown to the user and stops the action instead of failing the request.
  */
-final class StockActionRunner
+final class DomainActionRunner
 {
     /**
      * @throws Halt when the action is refused
@@ -21,7 +21,7 @@ final class StockActionRunner
     {
         try {
             $action();
-        } catch (StockException $exception) {
+        } catch (UserFacingException $exception) {
             Notification::make()->danger()->title($exception->getMessage())->persistent()->send();
 
             throw new Halt;

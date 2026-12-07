@@ -13,6 +13,7 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\Supplier;
 use App\Models\TaxRate;
 use App\Models\Unit;
 use App\Rules\ValidBarcode;
@@ -177,6 +178,12 @@ class ProductForm
                             ->inputMode('numeric')
                             ->minValue(0)
                             ->maxValue(365),
+                        Select::make('preferred_supplier_id')
+                            ->label(__('purchasing.fields.preferred_supplier'))
+                            ->helperText(__('purchasing.help.preferred_supplier'))
+                            // Built once per request: this field repeats for every variant.
+                            ->options(fn (): array => once(fn (): array => Supplier::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all()))
+                            ->searchable(),
                         Toggle::make('is_active')
                             ->label(__('catalog.fields.active'))
                             ->default(true)

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\TrackingMode;
 use App\Models\Concerns\BelongsToCompany;
 use App\Support\Money\MoneyCast;
 use Brick\Money\Money;
@@ -30,12 +31,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $reorder_point
  * @property string $safety_stock
  * @property int|null $lead_time_days
+ * @property int|null $preferred_supplier_id
  * @property bool $is_active
  * @property-read Product $product
  */
 #[Fillable([
     'sku', 'barcode', 'options', 'price', 'cost',
-    'reorder_point', 'safety_stock', 'lead_time_days', 'is_active',
+    'reorder_point', 'safety_stock', 'lead_time_days', 'preferred_supplier_id', 'is_active',
 ])]
 class ProductVariant extends Model
 {
@@ -56,6 +58,7 @@ class ProductVariant extends Model
         'reorder_point' => '0',
         'safety_stock' => '0',
         'lead_time_days' => null,
+        'preferred_supplier_id' => null,
         'is_active' => true,
     ];
 
@@ -91,6 +94,14 @@ class ProductVariant extends Model
     }
 
     /**
+     * @return BelongsTo<Supplier, $this>
+     */
+    public function preferredSupplier(): BelongsTo
+    {
+        return $this->belongsTo(Supplier::class, 'preferred_supplier_id');
+    }
+
+    /**
      * @return HasMany<StockLevel, $this>
      */
     public function stockLevels(): HasMany
@@ -114,6 +125,15 @@ class ProductVariant extends Model
             ->where('sku', 'like', '%'.addcslashes($search, '%_\\').'%')
             ->orWhere('barcode', $search)
             ->orWhereHas('product', fn (Builder $product) => $product->whereTranslationLike('name', $search)));
+    }
+
+    /**
+     * Whether quantities may have decimals: only for units that allow them,
+     * never for serial-tracked items (one serial per unit).
+     */
+    public function allowsFractions(): bool
+    {
+        return $this->product->tracking_mode !== TrackingMode::Serial && ($this->product->unit->allows_decimal ?? false);
     }
 
     /**

@@ -28,6 +28,12 @@ final class MoneyCast implements CastsAttributes, SerializesCastableAttributes
 {
     public const string BASE = 'base';
 
+    /**
+     * Money is immutable, and a cached value would keep its old currency
+     * after the model's currency attribute changes.
+     */
+    public bool $withoutObjectCaching = true;
+
     public function __construct(private readonly string $currencyFrom = self::BASE) {}
 
     public function get(Model $model, string $key, mixed $value, array $attributes): ?Money
