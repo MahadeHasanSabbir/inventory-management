@@ -1,64 +1,24 @@
 {{-- Purchase order, rendered by mPDF (App\Support\Purchasing\PurchaseOrderPdf). --}}
 @php
     /** @var \App\Models\PurchaseOrder $order */
-    /** @var \App\Models\Company $company */
 @endphp
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    <meta charset="utf-8">
-    <style>
-        body { font-family: dejavusans; font-size: 9pt; color: #222; }
-        h1 { font-size: 18pt; margin: 0; }
-        .muted { color: #666; }
-        .small { font-size: 8pt; }
-        table { border-collapse: collapse; width: 100%; }
-        .header td { vertical-align: top; }
-        .parties td { vertical-align: top; width: 50%; padding: 6pt 0; }
-        .label { font-size: 7.5pt; text-transform: uppercase; color: #666; letter-spacing: 0.5pt; }
-        .lines th { background: #f1f1f4; font-size: 8pt; text-align: left; padding: 5pt 4pt; border-bottom: 1px solid #ccc; }
-        .lines td { padding: 5pt 4pt; border-bottom: 1px solid #e5e5e5; vertical-align: top; }
-        .num { text-align: right; white-space: nowrap; }
-        .totals td { padding: 3pt 4pt; }
-        .grand td { font-weight: bold; font-size: 11pt; border-top: 1px solid #222; }
-        .note { margin-top: 14pt; padding: 6pt; background: #f7f7f9; }
-    </style>
-</head>
-<body>
-<table class="header">
-    <tr>
-        <td style="width: 60%;">
-            @if ($logo)
-                <img src="{{ $logo }}" style="max-height: 18mm; max-width: 60mm;" /><br>
-            @endif
-            <strong style="font-size: 12pt;">{{ $company->name }}</strong><br>
-            @if ($company->getAttribute('address'))
-                <span class="small">{!! nl2br(e($company->getAttribute('address'))) !!}</span><br>
-            @endif
-            <span class="small muted">
-                {{ collect([$company->getAttribute('phone'), $company->getAttribute('email')])->filter()->implode(' · ') }}
-                @if ($company->getAttribute('tax_number'))
-                    <br>{{ __('purchasing.fields.tax_number') }}: {{ $company->getAttribute('tax_number') }}
-                @endif
-            </span>
-        </td>
-        <td style="width: 40%; text-align: right;">
-            <h1>{{ __('purchasing.pdf.title') }}</h1>
-            <div style="font-size: 11pt; margin-top: 2pt;"><strong>{{ $order->number }}</strong></div>
-            <div class="small" style="margin-top: 4pt;">
-                {{ __('purchasing.fields.ordered_on') }}: {{ $order->ordered_on->translatedFormat('j M Y') }}<br>
-                @if ($order->expected_on)
-                    {{ __('purchasing.fields.expected_on') }}: {{ $order->expected_on->translatedFormat('j M Y') }}<br>
-                @endif
-                @if ($order->supplier_reference)
-                    {{ __('purchasing.fields.supplier_reference') }}: {{ $order->supplier_reference }}<br>
-                @endif
-                {{ __('purchasing.fields.status') }}: {{ $order->status->getLabel() }}
-            </div>
-        </td>
-    </tr>
-</table>
+@extends('pdf.layouts.document')
 
+@section('title', __('purchasing.pdf.title'))
+@section('number', $order->number)
+
+@section('details')
+    {{ __('purchasing.fields.ordered_on') }}: {{ $order->ordered_on->translatedFormat('j M Y') }}<br>
+    @if ($order->expected_on)
+        {{ __('purchasing.fields.expected_on') }}: {{ $order->expected_on->translatedFormat('j M Y') }}<br>
+    @endif
+    @if ($order->supplier_reference)
+        {{ __('purchasing.fields.supplier_reference') }}: {{ $order->supplier_reference }}<br>
+    @endif
+    {{ __('purchasing.fields.status') }}: {{ $order->status->getLabel() }}
+@endsection
+
+@section('content')
 <table class="parties" style="margin-top: 10pt;">
     <tr>
         <td>
@@ -119,5 +79,4 @@
         {!! nl2br(e($order->note)) !!}
     </div>
 @endif
-</body>
-</html>
+@endsection

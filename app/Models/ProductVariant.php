@@ -128,6 +128,27 @@ class ProductVariant extends Model
     }
 
     /**
+     * On sale: the variant and its product are active and not deleted.
+     */
+    public function isSellable(): bool
+    {
+        return ! $this->trashed() && $this->is_active && ! $this->product->trashed() && $this->product->is_active;
+    }
+
+    /**
+     * Variants on sale (see isSellable()). Static like whereMatching().
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
+     */
+    public static function whereSellable(Builder $query): Builder
+    {
+        return $query->where('is_active', true)->whereHas('product', fn (Builder $product) => $product->where('is_active', true));
+    }
+
+    /**
      * Whether quantities may have decimals: only for units that allow them,
      * never for serial-tracked items (one serial per unit).
      */

@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -197,6 +198,20 @@ class Company extends Model implements HasCurrentTenantLabel, HasName
     public function today(): Carbon
     {
         return Carbon::now($this->timezone)->startOfDay();
+    }
+
+    /**
+     * The logo as a local file (for PDFs), if one was uploaded and is still there.
+     */
+    public function logoFile(): ?string
+    {
+        $path = $this->getAttribute('logo_path');
+
+        if (! is_string($path) || $path === '' || ! Storage::disk('public')->exists($path)) {
+            return null;
+        }
+
+        return Storage::disk('public')->path($path);
     }
 
     /**

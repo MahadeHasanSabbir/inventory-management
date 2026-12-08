@@ -6,6 +6,7 @@ use App\Filament\App\Pages\AcceptInvitation;
 use App\Filament\App\Pages\Auth\EditProfile;
 use App\Filament\App\Pages\Tenancy\EditCompanyProfile;
 use App\Filament\App\Pages\Tenancy\RegisterCompany;
+use App\Http\Controllers\InvoicePdfController;
 use App\Http\Controllers\LabelSheetController;
 use App\Http\Controllers\PurchaseOrderPdfController;
 use App\Http\Middleware\EnsureCompanyMfaPolicy;
@@ -55,11 +56,13 @@ class AppPanelProvider extends PanelProvider
             ->authenticatedTenantRoutes(function (): void {
                 Route::get('labels', LabelSheetController::class)->name('labels');
                 Route::get('purchase-orders/{purchaseOrder}/pdf', PurchaseOrderPdfController::class)->name('purchase-orders.pdf')->whereNumber('purchaseOrder');
+                Route::get('invoices/{invoice}/pdf', InvoicePdfController::class)->name('invoices.pdf')->whereNumber('invoice');
             })
             ->databaseNotifications()
             ->databaseNotificationsPollingInterval('60s')
             ->navigationGroups([
                 NavigationGroup::make(fn (): string => __('navigation.catalog')),
+                NavigationGroup::make(fn (): string => __('navigation.sales')),
                 NavigationGroup::make(fn (): string => __('navigation.inventory')),
                 NavigationGroup::make(fn (): string => __('navigation.purchasing')),
                 NavigationGroup::make(fn (): string => __('navigation.settings')),

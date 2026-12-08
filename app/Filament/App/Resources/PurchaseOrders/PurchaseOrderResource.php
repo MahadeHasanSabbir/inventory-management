@@ -9,6 +9,7 @@ use App\Filament\App\Resources\PurchaseOrders\Pages\EditPurchaseOrder;
 use App\Filament\App\Resources\PurchaseOrders\Pages\ListPurchaseOrders;
 use App\Filament\App\Resources\PurchaseOrders\Pages\ReceiveGoods;
 use App\Filament\App\Resources\PurchaseOrders\Pages\ViewPurchaseOrder;
+use App\Filament\App\Support\DocumentCurrency;
 use App\Filament\App\Support\Inventory\StockItem;
 use App\Filament\App\Support\Inventory\WarehouseSelect;
 use App\Filament\App\Support\Tenant;
@@ -19,9 +20,6 @@ use App\Models\Supplier;
 use App\Models\TaxRate;
 use App\Support\Decimal;
 use App\Support\Inventory\Quantity;
-use App\Support\Localization\Regions;
-use App\Support\Money\CurrencyConverter;
-use App\Support\Money\MissingExchangeRate;
 use App\Support\Money\MoneyFormatter;
 use BackedEnum;
 use Carbon\CarbonImmutable;
@@ -112,36 +110,14 @@ class PurchaseOrderResource extends Resource
                                 }
 
                                 $set('currency', $supplier->currency);
-                                $set('exchange_rate', self::rateFor($supplier->currency, $get('ordered_on')));
+                                $set('exchange_rate', DocumentCurrency::rateFor($supplier->currency, $get('ordered_on')));
 
                                 if ($supplier->lead_time_days !== null && filled($get('ordered_on'))) {
                                     $set('expected_on', CarbonImmutable::parse($get('ordered_on'))->addDays($supplier->lead_time_days)->toDateString());
                                 }
                             }),
                         WarehouseSelect::make('warehouse_id', __('purchasing.fields.deliver_to')),
-                        Select::make('currency')
-                            ->label(__('purchasing.fields.currency'))
-                            ->options(fn (): array => Regions::currencies())
-                            ->in(fn (): array => array_keys(Regions::currencies()))
-                            ->default(fn (): string => Tenant::baseCurrency())
-                            ->searchable()
-                            ->required()
-                            ->live()
-                            ->afterStateUpdated(fn (Set $set, Get $get, mixed $state) => $set('exchange_rate', self::rateFor((string) $state, $get('ordered_on')))),
-                        TextInput::make('exchange_rate')
-                            ->label(__('purchasing.fields.exchange_rate'))
-                            ->helperText(fn (Get $get): string => __('purchasing.help.exchange_rate', [
-                                'currency' => $get('currency') ?: '…',
-                                'base' => Tenant::baseCurrency(),
-                            ]))
-                            ->visible(fn (Get $get): bool => filled($get('currency')) && $get('currency') !== Tenant::baseCurrency())
-                            ->required()
-                            ->inputMode('decimal')
-                            ->rule('numeric')
-                            ->rule('gt:0')
-                            ->maxValue(9_999_999_999)
-                            ->rule('decimal:0,10')
-                            ->suffix(fn (): string => Tenant::baseCurrency()),
+                        ...DocumentCurrency::fields('purchasing.help.exchange_rate'),
                         DatePicker::make('ordered_on')
                             ->label(__('purchasing.fields.ordered_on'))
                             ->required()
@@ -194,7 +170,7 @@ class PurchaseOrderResource extends Resource
                             ->rule('gt:0')
                             ->maxValue(99_999_999_999)
                             ->rule('decimal:0,3')
-                            ->rule(fn (Get $get): Closure => self::wholeUnitsRule($get('product_variant_id'))),
+                            ->rule(fn (Get $get): Closure => StockItem::wholeUnitsRule($get('product_variant_id'))),
                         TextInput::make('unit_cost')
                             ->label(__('purchasing.fields.unit_cost'))
                             ->required()
@@ -348,24 +324,6 @@ class PurchaseOrderResource extends Resource
         ];
     }
 
-    /**
-     * Today's rate for the currency (as of the order date), or empty when none is recorded.
-     */
-    public static function rateFor(?string $currency, mixed $date): ?string
-    {
-        if (blank($currency) || $currency === Tenant::baseCurrency()) {
-            return '1';
-        }
-
-        try {
-            $rate = app(CurrencyConverter::class)->rate($currency, filled($date) ? CarbonImmutable::parse((string) $date) : null);
-        } catch (MissingExchangeRate) {
-            return null;
-        }
-
-        return Decimal::trim((string) $rate);
-    }
-
     public static function isOverdue(PurchaseOrder $order): bool
     {
         return $order->status->isOpen()
@@ -383,23 +341,5 @@ class PurchaseOrderResource extends Resource
             ->state(fn (PurchaseOrder $record): string => MoneyFormatter::format($record->getAttribute($attribute)))
             ->alignEnd()
             ->inlineLabel();
-    }
-
-    /**
-     * Fractions only for items that allow them (as receiving will require).
-     */
-    private static function wholeUnitsRule(mixed $variantId): Closure
-    {
-        return function (string $attribute, mixed $value, Closure $fail) use ($variantId): void {
-            $variant = StockItem::variant($variantId);
-
-            if ($variant === null || ! is_numeric($value) || floor((float) $value) === (float) $value) {
-                return;
-            }
-
-            if (! $variant->allowsFractions()) {
-                $fail(__('inventory.errors.whole_units', ['item' => $variant->displayName()]));
-            }
-        };
     }
 }

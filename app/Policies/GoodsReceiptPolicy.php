@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\GoodsReceipt;
 use App\Models\User;
+use App\Policies\Concerns\ReadOnlyRecords;
 
 /**
  * Receipts are created by receiving a purchase order and never edited:
@@ -11,6 +12,8 @@ use App\Models\User;
  */
 class GoodsReceiptPolicy extends TenantModelPolicy
 {
+    use ReadOnlyRecords;
+
     public function viewAny(User $user): bool
     {
         return $this->can($user, 'purchasing.view');
@@ -19,20 +22,5 @@ class GoodsReceiptPolicy extends TenantModelPolicy
     public function view(User $user, GoodsReceipt $receipt): bool
     {
         return $this->can($user, 'purchasing.view', $receipt);
-    }
-
-    public function create(User $user): bool
-    {
-        return false;
-    }
-
-    public function update(User $user, GoodsReceipt $receipt): bool
-    {
-        return false;
-    }
-
-    public function delete(User $user, GoodsReceipt $receipt): bool
-    {
-        return false;
     }
 }

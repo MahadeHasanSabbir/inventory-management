@@ -12,7 +12,6 @@ use App\Filament\App\Support\Inventory\StockItem;
 use App\Filament\App\Support\Inventory\WarehouseSelect;
 use App\Models\StockTransfer;
 use App\Models\StockTransferLine;
-use App\Models\Warehouse;
 use App\Support\Inventory\Quantity;
 use BackedEnum;
 use Filament\Actions\EditAction;
@@ -110,7 +109,7 @@ class StockTransferResource extends Resource
                             ->placeholder(__('inventory.help.fefo'))
                             ->options(fn (Get $get): array => StockItem::batchOptions(
                                 $get('product_variant_id'),
-                                Warehouse::query()->find($get('../../from_warehouse_id')),
+                                $get('../../from_warehouse_id'),
                             ))
                             ->visible(StockItem::tracks(TrackingMode::Batch)),
                         TagsInput::make('serials')

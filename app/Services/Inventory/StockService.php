@@ -227,18 +227,17 @@ final class StockService
      */
     public function writeOffInTransit(ProductVariant $variant, array $serials): void
     {
-        $this->run($variant, function (ProductVariant $variant) use ($serials): void {
-            foreach ($this->serials($serials) as $serial) {
-                $record = $this->serialRecord($variant, $serial);
+        $this->writeOffSerials($variant, $serials, SerialStatus::InTransit, 'serial_not_in_transit');
+    }
 
-                if ($record?->status !== SerialStatus::InTransit) {
-                    throw StockException::because('serial_not_in_transit', ['serial' => $serial]);
-                }
-
-                $record->status = SerialStatus::WrittenOff;
-                $record->save();
-            }
-        });
+    /**
+     * Sold serials that came back unfit to sell again: they never re-enter stock.
+     *
+     * @param  list<string>  $serials
+     */
+    public function writeOffReturned(ProductVariant $variant, array $serials): void
+    {
+        $this->writeOffSerials($variant, $serials, SerialStatus::Sold, 'serial_not_sold');
     }
 
     /**
@@ -276,6 +275,25 @@ final class StockService
             $variant->setRawAttributes(['avg_cost' => $locked->avg_cost] + $variant->getAttributes(), true);
 
             return $result;
+        });
+    }
+
+    /**
+     * @param  list<string>  $serials
+     */
+    private function writeOffSerials(ProductVariant $variant, array $serials, SerialStatus $from, string $problem): void
+    {
+        $this->run($variant, function (ProductVariant $variant) use ($serials, $from, $problem): void {
+            foreach ($this->serials($serials) as $serial) {
+                $record = $this->serialRecord($variant, $serial);
+
+                if ($record?->status !== $from) {
+                    throw StockException::because($problem, ['serial' => $serial, 'item' => $variant->displayName()]);
+                }
+
+                $record->status = SerialStatus::WrittenOff;
+                $record->save();
+            }
         });
     }
 
@@ -352,6 +370,10 @@ final class StockService
             ->orderBy('id')
             ->lockForUpdate()
             ->get();
+
+        if ($forSale) {
+            $reservations = $this->dropExpiredReservations($variant, $warehouse, $reservations);
+        }
 
         $movements = [];
 
@@ -437,6 +459,29 @@ final class StockService
         }
 
         return array_values($byBatch);
+    }
+
+    /**
+     * Expired lots cannot be sold: a sale lets go of what its reference held
+     * in them (so it is picked from other lots) and keeps the rest.
+     *
+     * @param  Collection<int, StockReservation>  $reservations
+     * @return Collection<int, StockReservation>
+     */
+    private function dropExpiredReservations(ProductVariant $variant, Warehouse $warehouse, Collection $reservations): Collection
+    {
+        return $reservations->reject(function (StockReservation $reservation) use ($variant, $warehouse): bool {
+            if ($reservation->batch === null || ! $reservation->batch->isExpired()) {
+                return false;
+            }
+
+            $level = $this->level($variant, $warehouse, $reservation->batch);
+            $level->reserved = $this->decimal(BigDecimal::of($level->reserved)->minus($reservation->quantity));
+            $level->save();
+            $reservation->delete();
+
+            return true;
+        })->values();
     }
 
     /**

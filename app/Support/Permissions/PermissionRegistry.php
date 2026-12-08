@@ -34,6 +34,10 @@ final class PermissionRegistry
             // view: orders and receipts · create: draft orders · order: place, cancel and close orders
             // receive: record goods arriving against placed orders
             'purchasing' => ['view', 'create', 'order', 'receive'],
+            'customers' => ['view', 'manage'],
+            // view: orders, invoices, payments and returns · create: draft orders · confirm: confirm and cancel orders
+            // fulfil: ship confirmed orders · payments: take payments and give refunds · returns: take goods back
+            'sales' => ['view', 'create', 'confirm', 'fulfil', 'payments', 'returns'],
         ];
     }
 
@@ -70,15 +74,21 @@ final class PermissionRegistry
                 ...self::actionsOf('inventory'),
                 ...self::actionsOf('suppliers'),
                 ...self::actionsOf('purchasing'),
+                ...self::actionsOf('customers'),
+                ...self::actionsOf('sales'),
             ],
-            // Staff prepare stock work and draft orders, and receive goods; a manager posts
-            // adjustments and counts, and places orders.
+            // Staff prepare stock work and draft orders, receive goods and ship orders; a manager
+            // posts adjustments and counts, places and confirms orders, and handles money and returns.
             CompanyRole::Staff => [
                 'products.view', 'inventory.view', 'inventory.adjust', 'inventory.transfer', 'inventory.count',
                 'suppliers.view', 'purchasing.view', 'purchasing.create', 'purchasing.receive',
+                'customers.view', 'sales.view', 'sales.create', 'sales.fulfil',
             ],
             CompanyRole::Cashier => ['products.view', 'inventory.view'],
-            CompanyRole::Viewer => ['products.view', 'exchange_rates.view', 'inventory.view', 'suppliers.view', 'purchasing.view'],
+            CompanyRole::Viewer => [
+                'products.view', 'exchange_rates.view', 'inventory.view', 'suppliers.view', 'purchasing.view',
+                'customers.view', 'sales.view',
+            ],
         };
     }
 

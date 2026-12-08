@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Filament\App\Support\Tenant;
 use App\Models\PurchaseOrder;
+use App\Support\Pdf\PdfFactory;
 use App\Support\Purchasing\PurchaseOrderPdf;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -25,13 +26,7 @@ final class PurchaseOrderPdfController
 
         Gate::authorize('view', $order);
 
-        $filename = $order->number.'.pdf';
-        $disposition = $request->boolean('download') ? 'attachment' : 'inline';
-
-        return response($pdf->render($order, Tenant::company()), 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => $disposition.'; filename="'.$filename.'"',
-        ]);
+        return PdfFactory::response($pdf->render($order, Tenant::company()), $order->number.'.pdf', $request->boolean('download'));
     }
 
     public static function url(PurchaseOrder $order, bool $download = false): string

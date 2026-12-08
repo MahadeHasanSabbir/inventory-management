@@ -72,4 +72,18 @@ class SerialNumber extends Model
     {
         return trim($serial);
     }
+
+    /**
+     * Serials as entered on a form line: normalised, blanks dropped. Repeats
+     * are kept, so the stock service can report a double scan.
+     *
+     * @return list<string>
+     */
+    public static function normaliseList(mixed $serials): array
+    {
+        return array_values(array_filter(
+            array_map(fn ($serial): string => self::normalise((string) $serial), (array) ($serials ?? [])),
+            fn (string $serial): bool => $serial !== '',
+        ));
+    }
 }

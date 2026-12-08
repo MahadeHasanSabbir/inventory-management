@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToCompany;
+use App\Models\Concerns\IsTradingParty;
 use Database\Factories\SupplierFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -32,7 +33,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class Supplier extends Model
 {
-    use BelongsToCompany;
+    use BelongsToCompany, IsTradingParty;
 
     /** @use HasFactory<SupplierFactory> */
     use HasFactory;
@@ -60,25 +61,11 @@ class Supplier extends Model
         ];
     }
 
-    protected static function booted(): void
-    {
-        static::saving(function (Supplier $supplier): void {
-            $supplier->name = trim($supplier->name);
-            $supplier->code = filled($supplier->code) ? strtoupper(trim($supplier->code)) : null;
-            $supplier->currency = strtoupper($supplier->currency);
-        });
-    }
-
     /**
      * @return HasMany<PurchaseOrder, $this>
      */
     public function purchaseOrders(): HasMany
     {
         return $this->hasMany(PurchaseOrder::class);
-    }
-
-    public function label(): string
-    {
-        return $this->code === null ? $this->name : "{$this->name} ({$this->code})";
     }
 }

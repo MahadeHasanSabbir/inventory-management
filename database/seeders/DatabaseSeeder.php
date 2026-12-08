@@ -49,6 +49,7 @@ class DatabaseSeeder extends Seeder
             $this->call(DemoCatalogSeeder::class);
             (new DemoInventorySeeder($owner))->run();
             (new DemoPurchasingSeeder($owner))->run();
+            (new DemoSalesSeeder($owner))->run();
         });
 
         $acme = Company::factory()->create(['name' => 'Acme Global']);

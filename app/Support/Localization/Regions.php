@@ -39,15 +39,18 @@ final class Regions
      */
     public static function currencies(): array
     {
-        $currencies = [];
+        // Built once per request: currency fields call this on every form update.
+        return once(function (): array {
+            $currencies = [];
 
-        foreach (IsoCurrencyProvider::getInstance()->getAvailableCurrencies() as $currency) {
-            $currencies[$currency->getCurrencyCode()] = $currency->getCurrencyCode().' — '.$currency->getName();
-        }
+            foreach (IsoCurrencyProvider::getInstance()->getAvailableCurrencies() as $currency) {
+                $currencies[$currency->getCurrencyCode()] = $currency->getCurrencyCode().' — '.$currency->getName();
+            }
 
-        ksort($currencies);
+            ksort($currencies);
 
-        return $currencies;
+            return $currencies;
+        });
     }
 
     public static function currencyForCountry(?string $country): ?string

@@ -120,10 +120,7 @@ final class ReceivePurchaseOrder
         foreach ($lines as $line) {
             $item = $items[(int) ($line['purchase_order_item_id'] ?? 0)] ?? throw PurchasingException::because('item_not_on_order');
 
-            $serials = array_values(array_filter(
-                array_map(fn ($serial): string => SerialNumber::normalise((string) $serial), (array) ($line['serials'] ?? [])),
-                fn (string $serial): bool => $serial !== '',
-            ));
+            $serials = SerialNumber::normaliseList($line['serials'] ?? []);
 
             $quantity = $line['quantity'] ?? null;
 

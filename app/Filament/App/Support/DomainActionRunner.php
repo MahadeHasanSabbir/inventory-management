@@ -15,18 +15,24 @@ use Filament\Support\Exceptions\Halt;
 final class DomainActionRunner
 {
     /**
+     * @param  Closure(): mixed  $action
+     * @param  string|Closure(mixed): string  $success  the message, or one made from the action's result
+     * @return mixed the action's result
+     *
      * @throws Halt when the action is refused
      */
-    public static function run(Closure $action, string $success): void
+    public static function run(Closure $action, string|Closure $success): mixed
     {
         try {
-            $action();
+            $result = $action();
         } catch (UserFacingException $exception) {
             Notification::make()->danger()->title($exception->getMessage())->persistent()->send();
 
             throw new Halt;
         }
 
-        Notification::make()->success()->title($success)->send();
+        Notification::make()->success()->title($success instanceof Closure ? $success($result) : $success)->send();
+
+        return $result;
     }
 }

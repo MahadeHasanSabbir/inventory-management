@@ -6,7 +6,7 @@ use App\Actions\Purchasing\PurchasingException;
 use App\Enums\PurchaseOrderStatus;
 use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\HasDocumentNumber;
-use App\Support\Money\CurrencyConverter;
+use App\Models\Concerns\HasExchangeRate;
 use App\Support\Money\MoneyCast;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -52,7 +52,7 @@ use Illuminate\Support\Carbon;
 ])]
 class PurchaseOrder extends Model
 {
-    use BelongsToCompany, HasDocumentNumber;
+    use BelongsToCompany, HasDocumentNumber, HasExchangeRate;
 
     /**
      * @var array<string, mixed>
@@ -93,11 +93,7 @@ class PurchaseOrder extends Model
     protected static function booted(): void
     {
         static::saving(function (PurchaseOrder $order): void {
-            $order->currency = strtoupper($order->currency);
-
-            if ($order->currency === MoneyCast::baseCurrencyOf($order)) {
-                $order->exchange_rate = '1';
-            }
+            $order->normaliseCurrency();
 
             $original = PurchaseOrderStatus::tryFrom((string) $order->getRawOriginal('status')) ?? PurchaseOrderStatus::Draft;
 
@@ -151,11 +147,6 @@ class PurchaseOrder extends Model
         return $this->status === PurchaseOrderStatus::Draft;
     }
 
-    public function isForeignCurrency(): bool
-    {
-        return $this->currency !== MoneyCast::baseCurrencyOf($this);
-    }
-
     /**
      * Work out subtotal, tax and totals from the lines and save them. Each
      * line is rounded to the currency's minor unit before summing, as printed
@@ -196,6 +187,6 @@ class PurchaseOrder extends Model
 
     private function setBaseTotal(): void
     {
-        $this->base_total = app(CurrencyConverter::class)->toBase($this->total, rate: BigDecimal::of($this->exchange_rate));
+        $this->base_total = $this->toBase($this->total);
     }
 }

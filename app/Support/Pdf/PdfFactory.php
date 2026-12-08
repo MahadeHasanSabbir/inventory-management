@@ -2,6 +2,8 @@
 
 namespace App\Support\Pdf;
 
+use App\Models\Company;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\File;
 use Mpdf\Config\ConfigVariables;
 use Mpdf\Config\FontVariables;
@@ -57,5 +59,32 @@ final class PdfFactory
     public static function output(Mpdf $mpdf): string
     {
         return $mpdf->Output('', Destination::STRING_RETURN);
+    }
+
+    /**
+     * A finished document for the browser: shown inline (phones open it in
+     * their viewer) or downloaded.
+     */
+    public static function response(string $pdf, string $filename, bool $download = false): Response
+    {
+        return response($pdf, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => ($download ? 'attachment' : 'inline').'; filename="'.$filename.'"',
+        ]);
+    }
+
+    /**
+     * A one-document PDF: the HTML, titled and signed by the company, with
+     * the document number and page count in the footer of every page.
+     */
+    public static function document(string $html, string $title, string $number, Company $company): string
+    {
+        $mpdf = self::make();
+        $mpdf->SetTitle($title.' '.$number);
+        $mpdf->SetAuthor($company->name);
+        $mpdf->SetHTMLFooter('<div style="text-align: right; font-size: 8pt; color: #666;">'.e($number).' · {PAGENO}/{nbpg}</div>');
+        $mpdf->WriteHTML($html);
+
+        return self::output($mpdf);
     }
 }

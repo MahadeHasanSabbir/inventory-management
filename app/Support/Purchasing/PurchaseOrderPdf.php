@@ -9,7 +9,6 @@ use App\Models\TaxRate;
 use App\Support\Inventory\Quantity;
 use App\Support\Money\MoneyFormatter;
 use App\Support\Pdf\PdfFactory;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * The purchase order as a printable A4 PDF, in the current language.
@@ -23,7 +22,7 @@ final class PurchaseOrderPdf
         $html = view('pdf.purchase-order', [
             'order' => $order,
             'company' => $company,
-            'logo' => $this->logoPath($company),
+            'logo' => $company->logoFile(),
             'lines' => $order->items->map(fn (PurchaseOrderItem $item): array => [
                 'name' => $item->variant->displayName(),
                 'sku' => $item->variant->sku,
@@ -37,23 +36,6 @@ final class PurchaseOrderPdf
             'total' => MoneyFormatter::format($order->total),
         ])->render();
 
-        $mpdf = PdfFactory::make();
-        $mpdf->SetTitle(__('purchasing.order').' '.$order->number);
-        $mpdf->SetAuthor($company->name);
-        $mpdf->SetHTMLFooter('<div style="text-align: right; font-size: 8pt; color: #666;">'.e($order->number).' · {PAGENO}/{nbpg}</div>');
-        $mpdf->WriteHTML($html);
-
-        return PdfFactory::output($mpdf);
-    }
-
-    private function logoPath(Company $company): ?string
-    {
-        $path = $company->getAttribute('logo_path');
-
-        if (! is_string($path) || $path === '' || ! Storage::disk('public')->exists($path)) {
-            return null;
-        }
-
-        return Storage::disk('public')->path($path);
+        return PdfFactory::document($html, __('purchasing.order'), $order->number, $company);
     }
 }
