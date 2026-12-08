@@ -6,10 +6,12 @@ use App\Enums\SalesOrderStatus;
 use App\Enums\TransferStatus;
 use App\Models\Company;
 use App\Models\PosSession;
+use App\Models\ProductVariant;
 use App\Models\PurchaseOrder;
 use App\Models\SalesOrder;
 use App\Models\StockLevel;
 use App\Models\StockTransfer;
+use App\Models\VariantMetric;
 use App\Models\Warehouse;
 use Database\Seeders\DatabaseSeeder;
 
@@ -38,7 +40,9 @@ it('seeds a demo company with stock, batches, serials, a transfer in transit, pu
             PaymentStatus::Paid, PaymentStatus::Partial, PaymentStatus::Unpaid, PaymentStatus::Unpaid,
             PaymentStatus::Paid, PaymentStatus::Paid,
         ])
-        ->and(PosSession::query()->sole()->cashDifference()?->isZero())->toBeTrue();
+        ->and(PosSession::query()->sole()->cashDifference()?->isZero())->toBeTrue()
+        // Every stocked item on sale has a forecast, ready for the reorder page.
+        ->and(VariantMetric::query()->count())->toBe(ProductVariant::query()->whereHas('product', fn ($product) => $product->where('track_stock', true))->count());
 
     useCompany($acme);
     expect(Warehouse::query()->sole()->is_default)->toBeTrue();

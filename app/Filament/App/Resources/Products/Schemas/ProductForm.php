@@ -167,6 +167,7 @@ class ProductForm
                             ->default('0'),
                         TextInput::make('safety_stock')
                             ->label(__('catalog.fields.safety_stock'))
+                            ->helperText(__('catalog.help.safety_stock'))
                             ->numeric()
                             ->inputMode('decimal')
                             ->minValue(0)

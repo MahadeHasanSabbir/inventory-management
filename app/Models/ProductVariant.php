@@ -34,6 +34,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int|null $preferred_supplier_id
  * @property bool $is_active
  * @property-read Product $product
+ * @property-read Supplier|null $preferredSupplier
  */
 #[Fillable([
     'sku', 'barcode', 'options', 'price', 'cost',
@@ -146,6 +147,39 @@ class ProductVariant extends Model
     public static function whereSellable(Builder $query): Builder
     {
         return $query->where('is_active', true)->whereHas('product', fn (Builder $product) => $product->where('is_active', true));
+    }
+
+    /**
+     * Variants whose stock is tracked (see Product::$track_stock). Static like whereMatching().
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
+     */
+    public static function whereStocked(Builder $query): Builder
+    {
+        return $query->whereHas('product', fn (Builder $product) => $product->where('track_stock', true));
+    }
+
+    /**
+     * The preferred supplier, unless it has been deactivated.
+     */
+    public function activePreferredSupplier(): ?Supplier
+    {
+        $supplier = $this->preferredSupplier;
+
+        return $supplier !== null && $supplier->is_active ? $supplier : null;
+    }
+
+    /**
+     * Days from ordering to delivery: the item's own, else its supplier's, else the company default.
+     */
+    public function leadTimeDays(Company $company): int
+    {
+        return $this->lead_time_days
+            ?? $this->activePreferredSupplier()->lead_time_days
+            ?? $company->defaultLeadTimeDays();
     }
 
     /**

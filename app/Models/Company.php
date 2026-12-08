@@ -215,11 +215,36 @@ class Company extends Model implements HasCurrentTenantLabel, HasName
     }
 
     /**
+     * Inventory settings (settings.inventory.*) a company has not changed.
+     */
+    public const array INVENTORY_DEFAULTS = [
+        'expiry_alert_days' => 30,
+        'review_period_days' => 7,
+        'default_lead_time_days' => 7,
+    ];
+
+    /**
      * Days ahead that batches count as "expiring soon" in alerts and reports.
      */
     public function expiryAlertDays(): int
     {
-        return max(0, (int) $this->setting('inventory.expiry_alert_days', 30));
+        return max(0, (int) $this->setting('inventory.expiry_alert_days', self::INVENTORY_DEFAULTS['expiry_alert_days']));
+    }
+
+    /**
+     * Days between purchasing rounds: reorder suggestions cover demand until the next one.
+     */
+    public function reorderReviewDays(): int
+    {
+        return max(0, (int) $this->setting('inventory.review_period_days', self::INVENTORY_DEFAULTS['review_period_days']));
+    }
+
+    /**
+     * Supplier lead time to assume for items with none set on the item or its preferred supplier.
+     */
+    public function defaultLeadTimeDays(): int
+    {
+        return max(0, (int) $this->setting('inventory.default_lead_time_days', self::INVENTORY_DEFAULTS['default_lead_time_days']));
     }
 
     public function isSuspended(): bool

@@ -48,6 +48,22 @@ class EditCompanyProfile extends EditTenantProfile
         return $data;
     }
 
+    /**
+     * A whole number of days under settings.inventory (see the matching Company getters).
+     */
+    private static function daysField(string $key): TextInput
+    {
+        return TextInput::make("settings.inventory.{$key}")
+            ->label(__("inventory.fields.{$key}"))
+            ->helperText(__("inventory.help.{$key}"))
+            ->integer()
+            ->minValue(0)
+            ->maxValue(365)
+            // Companies that never saved the setting show (and keep) the default.
+            ->formatStateUsing(fn (mixed $state): mixed => $state ?? Company::INVENTORY_DEFAULTS[$key])
+            ->required();
+    }
+
     public function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -76,15 +92,11 @@ class EditCompanyProfile extends EditTenantProfile
                     static::localeField(),
                 ]),
             Section::make(__('inventory.company.section'))
+                ->columns(['default' => 1, 'md' => 3])
                 ->schema([
-                    TextInput::make('settings.inventory.expiry_alert_days')
-                        ->label(__('inventory.fields.expiry_alert_days'))
-                        ->helperText(__('inventory.help.expiry_alert_days'))
-                        ->integer()
-                        ->minValue(0)
-                        ->maxValue(365)
-                        ->default(30)
-                        ->required(),
+                    self::daysField('expiry_alert_days'),
+                    self::daysField('review_period_days'),
+                    self::daysField('default_lead_time_days'),
                 ]),
             Section::make(__('company.sections.security'))
                 ->schema([

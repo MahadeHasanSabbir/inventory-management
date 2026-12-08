@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 // Each company gets its digest at 08:00 in its own timezone.
 Schedule::command('inventory:send-digests')->hourly()->withoutOverlapping();
+
+// Demand forecast and reorder suggestions, rebuilt overnight.
+Schedule::command('inventory:compute-metrics')->dailyAt('01:30')->withoutOverlapping();

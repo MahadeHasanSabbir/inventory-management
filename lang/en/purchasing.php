@@ -112,5 +112,47 @@ return [
         'nothing_received' => 'Enter at least one item that arrived.',
         'item_not_on_order' => 'That item is not on this order.',
         'received_too_much' => 'More :item received than ordered: :outstanding still to come.',
+        'nothing_to_reorder' => 'Select at least one item with a quantity to order.',
+        'warehouse_inactive' => ':warehouse is inactive.',
+        'no_supplier' => 'No supplier for :items. Set a preferred supplier on the item, or choose one for items without.',
+        'missing_rate' => 'No :currency exchange rate for :supplier. Add one under exchange rates first.',
+    ],
+
+    'reorder' => [
+        'title' => 'Reorder suggestions',
+        'navigation' => 'Reorder',
+        'note' => 'Made from reorder suggestions.',
+        'subheading' => 'Worked out :time from each warehouse’s last 90 days of sales. Suggested = sales per day × (lead time + :review days between orders) + safety stock − available − on order.',
+        'never' => 'Not worked out yet: press Recalculate.',
+        'badge' => 'Items to reorder',
+        'fields' => [
+            'velocity' => 'Sold per day',
+            'velocity_detail' => '30 days: :short · 90 days: :long',
+            'available' => 'Available',
+            'on_order' => 'On order',
+            'days_of_cover' => 'Days of cover',
+            'lead_time' => 'Lead time',
+            'suggested' => 'Suggested',
+            'fallback_supplier' => 'Supplier for items without one',
+        ],
+        'help' => [
+            'on_order' => 'Including draft orders.',
+            'fallback_supplier' => 'Items with an active preferred supplier are ordered from it; the rest from this supplier.',
+            'create' => 'Makes one draft order per supplier and warehouse with the suggested quantities, delivered to that warehouse. Check and place them from Purchase orders.',
+        ],
+        'filters' => [
+            'needs_reorder' => 'Needs reordering',
+            'no_supplier' => 'Without a preferred supplier',
+        ],
+        'days' => ':count d',
+        'actions' => [
+            'recalculate' => 'Recalculate',
+            'create_orders' => 'Create draft orders',
+        ],
+        'notifications' => [
+            'recalculating' => 'Recalculating in the background. Refresh the page in a minute.',
+            'created' => 'Draft orders made: :numbers.',
+        ],
+        'empty' => 'Nothing needs reordering.',
     ],
 ];

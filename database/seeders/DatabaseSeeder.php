@@ -6,6 +6,7 @@ use App\Enums\CompanyRole;
 use App\Models\Company;
 use App\Models\User;
 use App\Models\Warehouse;
+use App\Services\Forecasting\VariantMetricsRefresher;
 use App\Support\Permissions\SyncPermissions;
 use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Database\Seeder;
@@ -51,6 +52,7 @@ class DatabaseSeeder extends Seeder
             (new DemoPurchasingSeeder($owner))->run();
             (new DemoSalesSeeder($owner))->run();
             (new DemoPosSeeder($cashier))->run();
+            app(VariantMetricsRefresher::class)->refresh();
         });
 
         $acme = Company::factory()->create(['name' => 'Acme Global']);

@@ -49,6 +49,7 @@ return [
     ],
 
     'help' => [
+        'safety_stock' => 'Extra stock to keep at each warehouse on top of expected sales. Reorder suggestions include it.',
         'slug' => 'Used in shop links. Leave empty to create it from the name.',
         'delete_category' => 'Products in this category are kept without a category, and its sub-categories move to the top level.',
         'unit_code' => 'Short code shown next to quantities, e.g. pcs, kg, box.',

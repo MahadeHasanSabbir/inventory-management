@@ -64,6 +64,8 @@ return [
         'category' => 'Category',
         'scan' => 'Scan or type a barcode, SKU or serial number',
         'expiry_alert_days' => 'Expiry warning (days)',
+        'review_period_days' => 'Days between purchase orders',
+        'default_lead_time_days' => 'Default supplier lead time (days)',
     ],
 
     'help' => [
@@ -79,6 +81,8 @@ return [
         'receive' => 'Enter what actually arrived. Anything less than dispatched is recorded as lost in transit.',
         'dispatch' => 'Takes the stock out of :warehouse now. It stays in transit until it is received.',
         'expiry_alert_days' => 'Batches expiring within this many days appear in alerts and the daily email.',
+        'review_period_days' => 'How often you usually order. Reorder suggestions buy enough to last until the next order arrives.',
+        'default_lead_time_days' => 'Used for reorder suggestions when neither the item nor its preferred supplier has a lead time.',
         'in_transit' => 'In transit',
         'fefo' => 'Earliest expiry first',
     ],
