@@ -20,10 +20,12 @@ use Illuminate\Support\Carbon;
  * @property int $company_id
  * @property string $number
  * @property int $sales_order_id
+ * @property int|null $pos_session_id
  * @property PaymentKind $kind
  * @property PaymentMethod $method
  * @property string $currency
  * @property Money $amount
+ * @property Money|null $tendered
  * @property Money $base_amount
  * @property Carbon $paid_on
  * @property string|null $reference
@@ -39,6 +41,8 @@ class SalesPayment extends Model
      * @var array<string, mixed>
      */
     protected $attributes = [
+        'pos_session_id' => null,
+        'tendered' => null,
         'reference' => null,
         'note' => null,
     ];
@@ -54,6 +58,7 @@ class SalesPayment extends Model
             'kind' => PaymentKind::class,
             'method' => PaymentMethod::class,
             'amount' => MoneyCast::class.':currency',
+            'tendered' => MoneyCast::class.':currency',
             'base_amount' => MoneyCast::class,
             'paid_on' => 'date',
         ];
@@ -65,5 +70,13 @@ class SalesPayment extends Model
     public function salesOrder(): BelongsTo
     {
         return $this->belongsTo(SalesOrder::class);
+    }
+
+    /**
+     * Change handed back from cash tendered, if any.
+     */
+    public function change(): ?Money
+    {
+        return $this->tendered?->minus($this->amount);
     }
 }

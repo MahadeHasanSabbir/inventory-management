@@ -5,6 +5,7 @@ use App\Enums\PurchaseOrderStatus;
 use App\Enums\SalesOrderStatus;
 use App\Enums\TransferStatus;
 use App\Models\Company;
+use App\Models\PosSession;
 use App\Models\PurchaseOrder;
 use App\Models\SalesOrder;
 use App\Models\StockLevel;
@@ -22,8 +23,8 @@ it('seeds a demo company with stock, batches, serials, a transfer in transit, pu
 
     expect(Warehouse::query()->pluck('code')->sort()->values()->all())->toBe(['MAIN', 'SHOP1'])
         // 70 rice opening + 30 rice received + 30 + 25 tea + 2 phones (10 tea and 1 phone in transit),
-        // less 10 rice, 5 + 4 tea and a phone sold, plus 1 tea returned
-        ->and(StockLevel::query()->sum('on_hand'))->toEqual(138)
+        // less 10 rice, 5 + 4 tea and a phone sold, plus 1 tea returned, less 2 rice and 2 tea sold at the till
+        ->and(StockLevel::query()->sum('on_hand'))->toEqual(134)
         ->and(StockLevel::query()->sum('reserved'))->toEqual(6)
         ->and(StockTransfer::query()->sole()->status)->toBe(TransferStatus::InTransit)
         ->and(PurchaseOrder::query()->orderBy('id')->pluck('status')->all())->toBe([
@@ -31,10 +32,13 @@ it('seeds a demo company with stock, batches, serials, a transfer in transit, pu
         ])
         ->and(SalesOrder::query()->orderBy('id')->pluck('status')->all())->toBe([
             SalesOrderStatus::Completed, SalesOrderStatus::Fulfilled, SalesOrderStatus::Confirmed, SalesOrderStatus::Draft,
+            SalesOrderStatus::Completed, SalesOrderStatus::Completed,
         ])
         ->and(SalesOrder::query()->orderBy('id')->pluck('payment_status')->all())->toBe([
             PaymentStatus::Paid, PaymentStatus::Partial, PaymentStatus::Unpaid, PaymentStatus::Unpaid,
-        ]);
+            PaymentStatus::Paid, PaymentStatus::Paid,
+        ])
+        ->and(PosSession::query()->sole()->cashDifference()?->isZero())->toBeTrue();
 
     useCompany($acme);
     expect(Warehouse::query()->sole()->is_default)->toBeTrue();

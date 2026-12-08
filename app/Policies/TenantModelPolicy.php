@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Models\User;
 use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 /**
  * Base for tenant-model policies: abilities map to "resource.action"
@@ -25,5 +26,19 @@ abstract class TenantModelPolicy
         }
 
         return $user->hasCompanyPermission($company, $permission);
+    }
+
+    /**
+     * Whether other records refer to this one (e.g. a customer's orders), so
+     * it can only be deactivated. Tables load `{relation}_exists` with their
+     * rows (withExists) to save a query per row.
+     */
+    protected function hasRelated(Model $record, string $relation): bool
+    {
+        $loaded = Str::snake($relation).'_exists';
+
+        return $record->hasAttribute($loaded)
+            ? (bool) $record->getAttribute($loaded)
+            : $record->{$relation}()->exists();
     }
 }

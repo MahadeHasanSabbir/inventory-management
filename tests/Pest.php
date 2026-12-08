@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\CompanyRole;
+use App\Enums\StockMovementType;
 use App\Enums\TrackingMode;
 use App\Models\Batch;
 use App\Models\Company;
@@ -10,6 +11,7 @@ use App\Models\StockLevel;
 use App\Models\Unit;
 use App\Models\User;
 use App\Models\Warehouse;
+use App\Services\Inventory\StockService;
 use App\Support\Permissions\SyncPermissions;
 use App\Support\Tenancy\CurrentCompany;
 use Filament\Facades\Filament;
@@ -67,6 +69,16 @@ function stockItem(TrackingMode $mode = TrackingMode::None, array $variant = [],
     return ProductVariant::factory()
         ->for(Product::factory()->tracking($mode)->state(['unit_id' => $unit->id]))
         ->create(['cost' => '100', ...$variant]);
+}
+
+/**
+ * Put stock into a warehouse, as bought at the given unit cost.
+ *
+ * @param  list<string>  $serials
+ */
+function receiveStock(ProductVariant $variant, Warehouse $warehouse, string $quantity, ?Batch $batch = null, array $serials = [], string $cost = '60'): void
+{
+    app(StockService::class)->receive($variant, $warehouse, $quantity, StockMovementType::Purchase, unitCost: $cost, batch: $batch, serials: $serials);
 }
 
 /**

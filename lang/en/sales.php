@@ -160,6 +160,8 @@ return [
     ],
 
     'errors' => [
+        'tendered_short' => 'The cash received is less than :amount.',
+        'till_session_closed' => 'Money for this sale can only go into its own till session while it is open.',
         'not_draft' => 'Only draft orders can be changed.',
         'no_items' => 'Add at least one item.',
         'customer_inactive' => ':customer is inactive.',

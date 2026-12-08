@@ -67,6 +67,21 @@ class SalesOrderItem extends Model
         ];
     }
 
+    /**
+     * An unsaved line at the catalog price and the product's tax rate, as the
+     * till sells it (and shows it in the cart).
+     */
+    public static function fromCatalog(ProductVariant $variant, BigDecimal $quantity, BigDecimal $discountRate): self
+    {
+        return new self([
+            'product_variant_id' => $variant->id,
+            'quantity' => (string) $quantity,
+            'unit_price' => (string) $variant->price->getAmount(),
+            'discount_rate' => (string) $discountRate,
+            'tax_rate' => $variant->product->taxRate->rate ?? '0',
+        ]);
+    }
+
     protected static function booted(): void
     {
         // Lines loaded through the order have it set (chaperone); others load it once here.

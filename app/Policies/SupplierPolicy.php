@@ -30,11 +30,6 @@ class SupplierPolicy extends TenantModelPolicy
     public function delete(User $user, Supplier $supplier): bool
     {
         // Orders refer to the supplier; one that was ordered from can only be deactivated.
-        // The suppliers table loads purchase_orders_exists with its rows.
-        $hasOrders = $supplier->hasAttribute('purchase_orders_exists')
-            ? (bool) $supplier->getAttribute('purchase_orders_exists')
-            : $supplier->purchaseOrders()->exists();
-
-        return $this->can($user, 'suppliers.manage', $supplier) && ! $hasOrders;
+        return $this->can($user, 'suppliers.manage', $supplier) && ! $this->hasRelated($supplier, 'purchaseOrders');
     }
 }

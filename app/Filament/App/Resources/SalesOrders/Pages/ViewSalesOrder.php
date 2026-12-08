@@ -15,6 +15,7 @@ use App\Filament\App\Support\DomainActionRunner;
 use App\Filament\App\Support\Inventory\StockItem;
 use App\Filament\App\Support\Tenant;
 use App\Http\Controllers\InvoicePdfController;
+use App\Http\Controllers\PosReceiptController;
 use App\Models\Invoice;
 use App\Models\SalesOrder;
 use App\Models\SalesOrderItem;
@@ -91,6 +92,13 @@ class ViewSalesOrder extends ViewRecord
                 ->color('gray')
                 ->visible(fn (SalesOrder $record): bool => $record->invoice !== null)
                 ->url(fn (SalesOrder $record): ?string => $record->invoice === null ? null : InvoicePdfController::url($record->invoice))
+                ->openUrlInNewTab(),
+            Action::make('receipt')
+                ->label(__('pos.receipt'))
+                ->icon(Heroicon::OutlinedPrinter)
+                ->color('gray')
+                ->authorize('printReceipt')
+                ->url(fn (SalesOrder $record): string => PosReceiptController::url($record))
                 ->openUrlInNewTab(),
             ActionGroup::make([
                 Action::make('refund')

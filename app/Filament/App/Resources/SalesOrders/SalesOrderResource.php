@@ -12,6 +12,7 @@ use App\Filament\App\Resources\SalesOrders\Pages\ListSalesOrders;
 use App\Filament\App\Resources\SalesOrders\Pages\ReturnGoods;
 use App\Filament\App\Resources\SalesOrders\Pages\ViewSalesOrder;
 use App\Filament\App\Resources\SalesReturns\SalesReturnResource;
+use App\Filament\App\Support\CustomerSelect;
 use App\Filament\App\Support\DocumentCurrency;
 use App\Filament\App\Support\Inventory\StockItem;
 use App\Filament\App\Support\Inventory\WarehouseSelect;
@@ -96,23 +97,7 @@ class SalesOrderResource extends Resource
                 Section::make()
                     ->columns(['default' => 1, 'md' => 2, 'lg' => 3])
                     ->schema([
-                        Select::make('customer_id')
-                            ->label(__('sales.customer'))
-                            ->placeholder(__('sales.walk_in'))
-                            // Searched, not listed: a shop can have thousands of customers.
-                            ->searchable()
-                            ->getSearchResultsUsing(fn (string $search): array => Customer::query()
-                                ->where('is_active', true)
-                                ->where(fn (Builder $query) => $query
-                                    ->where('name', 'like', '%'.addcslashes($search, '%_\\').'%')
-                                    ->orWhere('code', $search)
-                                    ->orWhere('phone', 'like', '%'.addcslashes($search, '%_\\').'%'))
-                                ->orderBy('name')
-                                ->limit(50)
-                                ->get()
-                                ->mapWithKeys(fn (Customer $customer): array => [$customer->id => $customer->label()])
-                                ->all())
-                            ->getOptionLabelUsing(fn (mixed $value): ?string => blank($value) ? null : Customer::query()->find($value)?->label())
+                        CustomerSelect::make()
                             ->live()
                             ->afterStateUpdated(function (Set $set, Get $get, mixed $state): void {
                                 $customer = filled($state) ? Customer::query()->find($state) : null;

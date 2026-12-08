@@ -7,16 +7,16 @@ use App\Support\Money\MoneyFormatter;
 use Filament\Forms\Components\TextInput;
 
 /**
- * An amount in the company's base currency, entered in major units ("12.50").
+ * An amount in the company's base currency (or the one given), entered in major units ("12.50").
  * Decimals are limited to the currency's minor unit so nothing is rounded on save.
  */
 final class MoneyInput
 {
     public const int MAX = 9_999_999_999;
 
-    public static function make(string $name): TextInput
+    public static function make(string $name, ?string $currency = null): TextInput
     {
-        $currency = Tenant::baseCurrency();
+        $currency ??= Tenant::baseCurrency();
         $scale = MoneyFormatter::scale($currency);
 
         return TextInput::make($name)

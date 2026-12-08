@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\SalesChannel;
 use App\Enums\SalesOrderStatus;
 use App\Models\SalesOrder;
 use App\Models\User;
@@ -62,5 +63,21 @@ class SalesOrderPolicy extends TenantModelPolicy
     public function returnGoods(User $user, SalesOrder $order): bool
     {
         return $order->status->isFulfilled() && $this->can($user, 'sales.returns', $order);
+    }
+
+    /**
+     * The till receipt of a POS sale: whoever may see the order, and the
+     * cashier of the session it was rung up in.
+     */
+    public function printReceipt(User $user, SalesOrder $order): bool
+    {
+        if ($order->channel !== SalesChannel::Pos) {
+            return false;
+        }
+
+        return $this->can($user, 'sales.view', $order) || (
+            $this->can($user, 'pos.sell', $order)
+            && $order->loadMissing('posSession')->posSession?->opened_by === $user->id
+        );
     }
 }

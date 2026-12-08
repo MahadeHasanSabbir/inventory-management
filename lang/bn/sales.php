@@ -160,6 +160,8 @@ return [
     ],
 
     'errors' => [
+        'tendered_short' => 'প্রাপ্ত নগদ :amount এর কম।',
+        'till_session_closed' => 'এই বিক্রয়ের টাকা কেবল তার নিজের খোলা ক্যাশ সেশনে নেওয়া যায়।',
         'not_draft' => 'শুধু খসড়া অর্ডার বদলানো যায়।',
         'no_items' => 'অন্তত একটি পণ্য যোগ করুন।',
         'customer_inactive' => ':customer নিষ্ক্রিয়।',

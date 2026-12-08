@@ -3,11 +3,10 @@
 namespace App\Actions\Inventory;
 
 use App\Enums\TrackingMode;
-use App\Models\ProductVariant;
-use App\Models\SerialNumber;
 use App\Models\StockCount;
 use App\Models\StockCountLine;
 use App\Services\Inventory\StockException;
+use App\Support\Inventory\ScannedCode;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\DB;
 
@@ -31,25 +30,18 @@ final class ScanIntoStockCount
         }
 
         return DB::transaction(function () use ($count, $code): StockCountLine {
-            $variant = ProductVariant::query()->with('product')
-                ->where(fn ($query) => $query->where('barcode', $code)->orWhere('sku', $code))
-                ->first();
+            $scanned = ScannedCode::find($code) ?? throw StockException::because('scan_not_found', ['code' => $code]);
+            $variant = $scanned->variant;
 
-            if ($variant === null) {
-                $serial = SerialNumber::query()->where('serial', $code)->first();
-
-                if ($serial === null) {
-                    throw StockException::because('scan_not_found', ['code' => $code]);
-                }
-
-                $line = $count->lineFor($serial->product_variant_id, null);
+            if ($scanned->serial !== null) {
+                $line = $count->lineFor($variant->id, null);
                 $serials = $line->serials ?? [];
 
-                if (in_array($serial->serial, $serials, true)) {
-                    throw StockException::because('serial_duplicate', ['serial' => $serial->serial]);
+                if (in_array($scanned->serial->serial, $serials, true)) {
+                    throw StockException::because('serial_duplicate', ['serial' => $scanned->serial->serial]);
                 }
 
-                $serials[] = $serial->serial;
+                $serials[] = $scanned->serial->serial;
                 $line->forceFill(['serials' => $serials, 'counted' => (string) count($serials)])->save();
 
                 return $line;

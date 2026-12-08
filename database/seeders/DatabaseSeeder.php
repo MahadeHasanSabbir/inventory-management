@@ -45,11 +45,12 @@ class DatabaseSeeder extends Seeder
         $company->addMember($owner, CompanyRole::Owner);
         $company->addMember($cashier, CompanyRole::Cashier);
 
-        app(CurrentCompany::class)->runAs($company, function () use ($owner): void {
+        app(CurrentCompany::class)->runAs($company, function () use ($owner, $cashier): void {
             $this->call(DemoCatalogSeeder::class);
             (new DemoInventorySeeder($owner))->run();
             (new DemoPurchasingSeeder($owner))->run();
             (new DemoSalesSeeder($owner))->run();
+            (new DemoPosSeeder($cashier))->run();
         });
 
         $acme = Company::factory()->create(['name' => 'Acme Global']);

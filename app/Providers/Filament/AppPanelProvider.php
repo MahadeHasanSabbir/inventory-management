@@ -4,10 +4,12 @@ namespace App\Providers\Filament;
 
 use App\Filament\App\Pages\AcceptInvitation;
 use App\Filament\App\Pages\Auth\EditProfile;
+use App\Filament\App\Pages\PointOfSale;
 use App\Filament\App\Pages\Tenancy\EditCompanyProfile;
 use App\Filament\App\Pages\Tenancy\RegisterCompany;
 use App\Http\Controllers\InvoicePdfController;
 use App\Http\Controllers\LabelSheetController;
+use App\Http\Controllers\PosReceiptController;
 use App\Http\Controllers\PurchaseOrderPdfController;
 use App\Http\Middleware\EnsureCompanyMfaPolicy;
 use App\Http\Middleware\SetCurrentCompany;
@@ -19,6 +21,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Support\Facades\Route;
 
@@ -57,7 +60,10 @@ class AppPanelProvider extends PanelProvider
                 Route::get('labels', LabelSheetController::class)->name('labels');
                 Route::get('purchase-orders/{purchaseOrder}/pdf', PurchaseOrderPdfController::class)->name('purchase-orders.pdf')->whereNumber('purchaseOrder');
                 Route::get('invoices/{invoice}/pdf', InvoicePdfController::class)->name('invoices.pdf')->whereNumber('invoice');
+                Route::get('pos/receipts/{order}', PosReceiptController::class)->name('pos.receipt')->whereNumber('order');
             })
+            // The camera barcode scanner, on the till only.
+            ->renderHook(PanelsRenderHook::BODY_END, fn () => PointOfSale::scannerScript(), scopes: PointOfSale::class)
             ->databaseNotifications()
             ->databaseNotificationsPollingInterval('60s')
             ->navigationGroups([

@@ -30,6 +30,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $customer_id
  * @property int $warehouse_id
  * @property SalesChannel $channel
+ * @property int|null $pos_session_id
  * @property SalesOrderStatus $status
  * @property PaymentStatus $payment_status
  * @property string $currency
@@ -56,6 +57,7 @@ use Illuminate\Support\Carbon;
  * @property-read Customer|null $customer
  * @property-read Warehouse $warehouse
  * @property-read Invoice|null $invoice
+ * @property-read PosSession|null $posSession
  */
 #[Fillable(['customer_id', 'warehouse_id', 'currency', 'exchange_rate', 'ordered_on', 'customer_reference', 'note'])]
 class SalesOrder extends Model
@@ -68,6 +70,7 @@ class SalesOrder extends Model
     protected $attributes = [
         'customer_id' => null,
         'channel' => 'manual',
+        'pos_session_id' => null,
         'status' => 'draft',
         'payment_status' => 'unpaid',
         'exchange_rate' => '1',
@@ -147,6 +150,16 @@ class SalesOrder extends Model
     public function warehouse(): BelongsTo
     {
         return $this->belongsTo(Warehouse::class);
+    }
+
+    /**
+     * The till session a POS sale was rung up in.
+     *
+     * @return BelongsTo<PosSession, $this>
+     */
+    public function posSession(): BelongsTo
+    {
+        return $this->belongsTo(PosSession::class);
     }
 
     /**
@@ -253,20 +266,39 @@ class SalesOrder extends Model
 
     private function computeTotals(): void
     {
+        $totals = self::sumLines($this->items()->get(), $this->currency);
+
+        $this->subtotal = $totals['subtotal'];
+        $this->discount_total = $totals['discount'];
+        $this->tax_total = $totals['tax'];
+        $this->total = $totals['total'];
+        $this->base_total = $this->toBase($this->total);
+    }
+
+    /**
+     * Subtotal, discount, tax and total of order lines (saved or not, e.g.
+     * a till's cart), each line rounded to the currency's minor unit first.
+     *
+     * @param  iterable<SalesOrderItem>  $items
+     * @return array{subtotal: Money, discount: Money, tax: Money, total: Money}
+     */
+    public static function sumLines(iterable $items, string $currency): array
+    {
         $gross = BigDecimal::zero();
         $discount = BigDecimal::zero();
         $tax = BigDecimal::zero();
 
-        foreach ($this->items()->get() as $item) {
-            $gross = $gross->plus($item->gross($this->currency));
-            $discount = $discount->plus($item->discount($this->currency));
-            $tax = $tax->plus($item->tax($this->currency));
+        foreach ($items as $item) {
+            $gross = $gross->plus($item->gross($currency));
+            $discount = $discount->plus($item->discount($currency));
+            $tax = $tax->plus($item->tax($currency));
         }
 
-        $this->subtotal = Money::of($gross, $this->currency);
-        $this->discount_total = Money::of($discount, $this->currency);
-        $this->tax_total = Money::of($tax, $this->currency);
-        $this->total = Money::of($gross->minus($discount)->plus($tax), $this->currency);
-        $this->base_total = $this->toBase($this->total);
+        return [
+            'subtotal' => Money::of($gross, $currency),
+            'discount' => Money::of($discount, $currency),
+            'tax' => Money::of($tax, $currency),
+            'total' => Money::of($gross->minus($discount)->plus($tax), $currency),
+        ];
     }
 }

@@ -38,6 +38,9 @@ final class PermissionRegistry
             // view: orders, invoices, payments and returns · create: draft orders · confirm: confirm and cancel orders
             // fulfil: ship confirmed orders · payments: take payments and give refunds · returns: take goods back
             'sales' => ['view', 'create', 'confirm', 'fulfil', 'payments', 'returns'],
+            // sell: open a till session, ring up sales and close one's own session
+            // view: sessions and their takings · manage: registers, and closing anyone's session
+            'pos' => ['sell', 'view', 'manage'],
         ];
     }
 
@@ -76,6 +79,7 @@ final class PermissionRegistry
                 ...self::actionsOf('purchasing'),
                 ...self::actionsOf('customers'),
                 ...self::actionsOf('sales'),
+                ...self::actionsOf('pos'),
             ],
             // Staff prepare stock work and draft orders, receive goods and ship orders; a manager
             // posts adjustments and counts, places and confirms orders, and handles money and returns.
@@ -83,11 +87,13 @@ final class PermissionRegistry
                 'products.view', 'inventory.view', 'inventory.adjust', 'inventory.transfer', 'inventory.count',
                 'suppliers.view', 'purchasing.view', 'purchasing.create', 'purchasing.receive',
                 'customers.view', 'sales.view', 'sales.create', 'sales.fulfil',
+                'pos.sell',
             ],
-            CompanyRole::Cashier => ['products.view', 'inventory.view'],
+            // The till only (plus looking up items and stock).
+            CompanyRole::Cashier => ['products.view', 'inventory.view', 'pos.sell'],
             CompanyRole::Viewer => [
                 'products.view', 'exchange_rates.view', 'inventory.view', 'suppliers.view', 'purchasing.view',
-                'customers.view', 'sales.view',
+                'customers.view', 'sales.view', 'pos.view',
             ],
         };
     }
