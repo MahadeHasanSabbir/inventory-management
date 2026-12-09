@@ -2,6 +2,7 @@
 
 namespace App\Filament\App\Resources\Products\Schemas;
 
+use App\Billing\PlanLimits;
 use App\Enums\TrackingMode;
 use App\Filament\App\Resources\Brands\BrandResource;
 use App\Filament\App\Resources\Categories\CategoryResource;
@@ -101,6 +102,10 @@ class ProductForm
                 Radio::make('tracking_mode')
                     ->label(__('catalog.fields.tracking_mode'))
                     ->options(TrackingMode::class)
+                    // Lots and serials need a plan with them; an item already tracked keeps its mode.
+                    ->disableOptionWhen(fn (string $value, mixed $state): bool => $value !== TrackingMode::None->value
+                        && $value !== ($state instanceof TrackingMode ? $state->value : $state)
+                        && ! PlanLimits::hasFeature(Tenant::company(), 'batch_serial'))
                     ->default(TrackingMode::None)
                     ->required(),
                 Toggle::make('track_stock')

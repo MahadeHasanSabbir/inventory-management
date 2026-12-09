@@ -7,6 +7,7 @@ use App\Actions\Team\TeamActionException;
 use App\Models\Company;
 use App\Models\CompanyInvitation;
 use App\Models\User;
+use App\Support\Errors\UserFacingException;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
@@ -77,7 +78,7 @@ class AcceptInvitation extends SimplePage
                     }
 
                     app(AcceptInvitationAction::class)($invitation, $user);
-                } catch (TeamActionException $exception) {
+                } catch (TeamActionException|UserFacingException $exception) {
                     Notification::make()->danger()->title($exception->getMessage())->send();
 
                     return;

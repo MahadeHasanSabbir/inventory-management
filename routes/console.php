@@ -13,3 +13,6 @@ Schedule::command('inventory:send-digests')->hourly()->withoutOverlapping();
 
 // Demand forecast and reorder suggestions, rebuilt overnight.
 Schedule::command('inventory:compute-metrics')->dailyAt('01:30')->withoutOverlapping();
+
+// SSLCommerz renewal invoices (Stripe renews by itself).
+Schedule::command('billing:renewals')->dailyAt('06:00')->withoutOverlapping();

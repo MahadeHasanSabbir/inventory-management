@@ -43,6 +43,8 @@ final class PermissionRegistry
             'pos' => ['sell', 'view', 'manage'],
             // view: sales, profit and stock value reports and exports, and the dashboard's money figures
             'reports' => ['view'],
+            // manage: choose a plan, pay, cancel (kept while the company is read-only for an unpaid bill)
+            'billing' => ['manage'],
         ];
     }
 

@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Billing\PlanLimits;
 use App\Enums\TrackingMode;
 use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\Translatable;
+use App\Support\Tenancy\CurrentCompany;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -76,6 +78,13 @@ class Product extends Model
 
     protected static function booted(): void
     {
+        // Lots and serial numbers come with the plans that include them.
+        static::saving(function (Product $product): void {
+            if ($product->isDirty('tracking_mode') && $product->tracking_mode !== TrackingMode::None) {
+                PlanLimits::ensureFeature(app(CurrentCompany::class)->require(), 'batch_serial');
+            }
+        });
+
         // Variants go with their product; both stay in the database for stock history.
         static::softDeleted(function (Product $product): void {
             $product->variants()->delete();

@@ -35,4 +35,16 @@ return [
         ],
     ],
 
+    'stripe' => [
+        'secret' => env('STRIPE_SECRET'),
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+    ],
+
+    'sslcommerz' => [
+        'store_id' => env('SSLCOMMERZ_STORE_ID'),
+        'store_password' => env('SSLCOMMERZ_STORE_PASSWORD'),
+        // true: https://sandbox.sslcommerz.com · false: https://securepay.sslcommerz.com
+        'sandbox' => env('SSLCOMMERZ_SANDBOX', true),
+    ],
+
 ];

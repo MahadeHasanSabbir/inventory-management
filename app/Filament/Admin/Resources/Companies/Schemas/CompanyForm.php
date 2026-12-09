@@ -21,10 +21,7 @@ class CompanyForm
                 Select::make('billing_gateway')
                     ->label(__('company.fields.billing_gateway'))
                     ->helperText(__('company.help.billing_gateway'))
-                    ->options([
-                        Company::GATEWAY_STRIPE => 'Stripe',
-                        Company::GATEWAY_SSLCOMMERZ => 'SSLCommerz',
-                    ])
+                    ->options(Company::gatewayOptions())
                     ->required()
                     ->native(false),
             ]);

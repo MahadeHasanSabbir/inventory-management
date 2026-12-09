@@ -10,7 +10,8 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Query\Builder;
 
 /**
- * Who hears about stock problems in a company: members allowed to post stock changes.
+ * Who hears about something in a company: members whose role grants a
+ * permission (by default inventory.post, for stock problems).
  */
 final class AlertRecipients
 {
@@ -19,13 +20,13 @@ final class AlertRecipients
     /**
      * @return Collection<int, User>
      */
-    public static function for(Company $company): Collection
+    public static function for(Company $company, string $permission = self::PERMISSION): Collection
     {
         $tables = config('permission.table_names');
         $columns = config('permission.column_names');
 
         $roles = collect(CompanyRole::cases())
-            ->filter(fn (CompanyRole $role): bool => in_array(self::PERMISSION, PermissionRegistry::forRole($role), true))
+            ->filter(fn (CompanyRole $role): bool => in_array($permission, PermissionRegistry::forRole($role), true))
             ->map(fn (CompanyRole $role): string => $role->value)
             ->values()
             ->all();

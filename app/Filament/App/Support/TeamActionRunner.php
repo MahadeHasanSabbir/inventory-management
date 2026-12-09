@@ -3,6 +3,7 @@
 namespace App\Filament\App\Support;
 
 use App\Actions\Team\TeamActionException;
+use App\Support\Errors\UserFacingException;
 use Closure;
 use Filament\Notifications\Notification;
 use Filament\Support\Exceptions\Halt;
@@ -17,7 +18,7 @@ final class TeamActionRunner
     {
         try {
             $callback();
-        } catch (TeamActionException $exception) {
+        } catch (TeamActionException|UserFacingException $exception) {
             Notification::make()->danger()->title($exception->getMessage())->send();
 
             throw new Halt;

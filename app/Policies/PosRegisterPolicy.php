@@ -19,7 +19,7 @@ class PosRegisterPolicy extends TenantModelPolicy
 
     public function create(User $user): bool
     {
-        return $this->can($user, 'pos.manage');
+        return $this->can($user, 'pos.manage') && $this->withinPlan('pos_registers');
     }
 
     public function update(User $user, PosRegister $register): bool

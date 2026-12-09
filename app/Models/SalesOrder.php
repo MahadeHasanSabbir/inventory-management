@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Actions\Sales\SalesException;
+use App\Billing\PlanLimits;
 use App\Enums\PaymentStatus;
 use App\Enums\SalesChannel;
 use App\Enums\SalesOrderStatus;
@@ -10,6 +11,7 @@ use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\HasDocumentNumber;
 use App\Models\Concerns\HasExchangeRate;
 use App\Support\Money\MoneyCast;
+use App\Support\Tenancy\CurrentCompany;
 use Brick\Math\BigDecimal;
 use Brick\Money\Money;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -115,6 +117,11 @@ class SalesOrder extends Model
 
     protected static function booted(): void
     {
+        // The plan's monthly order cap holds however the order is made (panel, till, API).
+        static::creating(function (): void {
+            PlanLimits::ensureCanAdd(app(CurrentCompany::class)->require(), 'monthly_orders');
+        });
+
         static::saving(function (SalesOrder $order): void {
             $order->normaliseCurrency();
 

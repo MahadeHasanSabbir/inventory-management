@@ -1,6 +1,10 @@
 <?php
 
+use App\Http\Controllers\Billing\BillingWebhookController;
+use App\Http\Controllers\Billing\SslCommerzReturnController;
 use App\Http\Controllers\SwitchLocaleController;
+use App\Models\Company;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -8,3 +12,13 @@ Route::get('/', function () {
 });
 
 Route::post('/locale/{locale}', SwitchLocaleController::class)->name('locale.switch');
+
+// Payment gateways post here without a CSRF token; each gateway verifies what it receives.
+Route::withoutMiddleware(ValidateCsrfToken::class)->group(function (): void {
+    Route::post('/billing/{gateway}/webhook', BillingWebhookController::class)
+        ->whereIn('gateway', array_keys(Company::gatewayOptions()))
+        ->name('billing.webhook');
+    Route::match(['get', 'post'], '/billing/sslcommerz/return/{result}', SslCommerzReturnController::class)
+        ->whereIn('result', ['success', 'fail', 'cancel'])
+        ->name('billing.sslcommerz.return');
+});

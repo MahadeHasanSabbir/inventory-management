@@ -19,7 +19,7 @@ class WarehousePolicy extends TenantModelPolicy
 
     public function create(User $user): bool
     {
-        return $this->can($user, 'warehouses.manage');
+        return $this->can($user, 'warehouses.manage') && $this->withinPlan('warehouses');
     }
 
     public function update(User $user, Warehouse $warehouse): bool

@@ -2,6 +2,7 @@
 
 namespace App\Actions\Team;
 
+use App\Billing\PlanLimits;
 use App\Enums\CompanyRole;
 use App\Models\Company;
 use App\Models\CompanyInvitation;
@@ -30,6 +31,14 @@ final class InviteMember
 
         if ($company->users()->where('email', $email)->exists()) {
             throw new TeamActionException(__('team.errors.already_member'));
+        }
+
+        // Re-sending a pending invitation takes no new seat.
+        $pending = app(CurrentCompany::class)->runAs($company, fn (): bool => CompanyInvitation::query()
+            ->where('email', $email)->whereNull('accepted_at')->where('expires_at', '>', now())->exists());
+
+        if (! $pending) {
+            PlanLimits::ensureCanAdd($company, 'users');
         }
 
         return app(CurrentCompany::class)->runAs($company, function () use ($company, $inviter, $email, $role) {

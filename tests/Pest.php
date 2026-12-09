@@ -1,7 +1,10 @@
 <?php
 
+use App\Billing\Models\Subscription;
+use App\Enums\BillingInterval;
 use App\Enums\CompanyRole;
 use App\Enums\StockMovementType;
+use App\Enums\SubscriptionStatus;
 use App\Enums\TrackingMode;
 use App\Models\Batch;
 use App\Models\Company;
@@ -87,6 +90,27 @@ function receiveStock(ProductVariant $variant, Warehouse $warehouse, string $qua
 function levelOf(ProductVariant $variant, Warehouse $warehouse, ?Batch $batch = null): string
 {
     return (string) (StockLevel::query()->at($variant->id, $warehouse->id, $batch?->id)->value('on_hand') ?? '0.000');
+}
+
+/**
+ * Put a company on a paid plan until $until (default: a month from now).
+ *
+ * @param  array<string, mixed>  $attributes  more subscription attributes (gateway ids, next plan...)
+ */
+function onPlan(Company $company, string $plan, ?string $until = '+1 month', SubscriptionStatus $status = SubscriptionStatus::Active, array $attributes = []): Subscription
+{
+    $subscription = $company->billing();
+    $subscription->forceFill([
+        'plan' => $plan,
+        'interval' => BillingInterval::Month,
+        'status' => $status,
+        'trial_ends_at' => null,
+        'current_period_start' => now(),
+        'current_period_end' => $until === null ? null : now()->modify($until),
+        ...$attributes,
+    ])->save();
+
+    return $subscription;
 }
 
 /**

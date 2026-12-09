@@ -21,7 +21,7 @@ class SalesOrderPolicy extends TenantModelPolicy
 
     public function create(User $user): bool
     {
-        return $this->can($user, 'sales.create');
+        return $this->can($user, 'sales.create') && $this->withinPlan('monthly_orders');
     }
 
     public function update(User $user, SalesOrder $order): bool

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Billing\Models\Subscription;
 use App\Enums\CompanyRole;
 use Database\Factories\CompanyFactory;
 use Filament\Models\Contracts\HasCurrentTenantLabel;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
@@ -29,6 +31,7 @@ use Illuminate\Support\Str;
  * @property string $billing_gateway
  * @property array<string, mixed>|null $settings
  * @property Carbon|null $suspended_at
+ * @property-read Subscription|null $subscription
  */
 #[Fillable([
     'name', 'slug', 'country', 'base_currency', 'timezone', 'default_locale',
@@ -74,11 +77,26 @@ class Company extends Model implements HasCurrentTenantLabel, HasName
             $company->slug = filled($company->slug) ? $company->slug : static::uniqueSlug($company->name);
             $company->billing_gateway ??= static::gatewayFor($company->country, $company->base_currency);
         });
+
+        // Every company starts on a free trial.
+        static::created(function (Company $company): void {
+            $company->setRelation('subscription', Subscription::startTrial($company));
+        });
     }
 
     /**
      * SSLCommerz for Bangladeshi companies billed in BDT, Stripe for everyone else.
      */
+    /**
+     * The billing gateways, by key, with their names.
+     *
+     * @return array<string, string>
+     */
+    public static function gatewayOptions(): array
+    {
+        return [self::GATEWAY_STRIPE => 'Stripe', self::GATEWAY_SSLCOMMERZ => 'SSLCommerz'];
+    }
+
     public static function gatewayFor(?string $country, ?string $currency): string
     {
         return $country === 'BD' && $currency === 'BDT' ? self::GATEWAY_SSLCOMMERZ : self::GATEWAY_STRIPE;
@@ -102,6 +120,22 @@ class Company extends Model implements HasCurrentTenantLabel, HasName
         }
 
         return $slug;
+    }
+
+    /**
+     * @return HasOne<Subscription, $this>
+     */
+    public function subscription(): HasOne
+    {
+        return $this->hasOne(Subscription::class);
+    }
+
+    /**
+     * The subscription, starting a trial for a company that has none (made before billing existed).
+     */
+    public function billing(): Subscription
+    {
+        return $this->subscription ?? tap(Subscription::startTrial($this), fn (Subscription $subscription) => $this->setRelation('subscription', $subscription));
     }
 
     /**

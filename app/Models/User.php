@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Billing\PlanLimits;
 use App\Enums\CompanyRole;
 use Database\Factories\UserFactory;
 use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthentication;
@@ -185,8 +186,8 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     }
 
     /**
-     * Permission names the user's role grants in a company, memoised for the
-     * request (policies run once per table row). Read from spatie's cached
+     * Permission names the user's role grants in a company (as far as its
+     * plan and billing state allow), memoised for the request (policies run once per table row). Read from spatie's cached
      * permission and role map, so no query after the first.
      *
      * @return list<string>
@@ -213,7 +214,8 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
             ->values()
             ->all();
 
-        return $this->companyPermissions[$companyId] = $names;
+        // Less what the company's plan or unpaid bill withholds.
+        return $this->companyPermissions[$companyId] = PlanLimits::filterPermissions($company, $names);
     }
 
     /**

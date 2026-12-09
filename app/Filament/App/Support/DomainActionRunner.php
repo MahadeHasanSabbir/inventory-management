@@ -16,12 +16,12 @@ final class DomainActionRunner
 {
     /**
      * @param  Closure(): mixed  $action
-     * @param  string|Closure(mixed): string  $success  the message, or one made from the action's result
+     * @param  string|Closure(mixed): string|null  $success  the message, one made from the action's result, or null for none (the action redirects)
      * @return mixed the action's result
      *
      * @throws Halt when the action is refused
      */
-    public static function run(Closure $action, string|Closure $success): mixed
+    public static function run(Closure $action, string|Closure|null $success): mixed
     {
         try {
             $result = $action();
@@ -31,7 +31,9 @@ final class DomainActionRunner
             throw new Halt;
         }
 
-        Notification::make()->success()->title($success instanceof Closure ? $success($result) : $success)->send();
+        if ($success !== null) {
+            Notification::make()->success()->title($success instanceof Closure ? $success($result) : $success)->send();
+        }
 
         return $result;
     }

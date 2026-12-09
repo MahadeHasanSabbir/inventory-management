@@ -7,6 +7,7 @@ use App\Filament\App\Pages\Auth\EditProfile;
 use App\Filament\App\Pages\PointOfSale;
 use App\Filament\App\Pages\Tenancy\EditCompanyProfile;
 use App\Filament\App\Pages\Tenancy\RegisterCompany;
+use App\Filament\App\Support\BillingBanner;
 use App\Http\Controllers\InvoicePdfController;
 use App\Http\Controllers\LabelSheetController;
 use App\Http\Controllers\PosReceiptController;
@@ -63,6 +64,8 @@ class AppPanelProvider extends PanelProvider
             })
             // The camera barcode scanner, on the till only.
             ->renderHook(PanelsRenderHook::BODY_END, fn () => PointOfSale::scannerScript(), scopes: PointOfSale::class)
+            // Trial ending, payment overdue or read-only: on every page.
+            ->renderHook(PanelsRenderHook::CONTENT_START, fn () => BillingBanner::render())
             ->databaseNotifications()
             ->databaseNotificationsPollingInterval('60s')
             ->navigationGroups([

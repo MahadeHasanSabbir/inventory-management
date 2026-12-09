@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Billing\PlanLimits;
 use App\Models\User;
 use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Database\Eloquent\Model;
@@ -26,6 +27,26 @@ abstract class TenantModelPolicy
         }
 
         return $user->hasCompanyPermission($company, $permission);
+    }
+
+    /**
+     * Whether the current company's plan has room for one more (see PlanLimits).
+     */
+    protected function withinPlan(string $limit): bool
+    {
+        $company = app(CurrentCompany::class)->get();
+
+        return $company !== null && PlanLimits::canAdd($company, $limit);
+    }
+
+    /**
+     * Whether the current company's plan includes a feature.
+     */
+    protected function hasFeature(string $feature): bool
+    {
+        $company = app(CurrentCompany::class)->get();
+
+        return $company !== null && PlanLimits::hasFeature($company, $feature);
     }
 
     /**

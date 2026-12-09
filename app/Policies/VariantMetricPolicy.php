@@ -16,7 +16,7 @@ class VariantMetricPolicy extends TenantModelPolicy
 
     public function viewAny(User $user): bool
     {
-        return $this->can($user, 'purchasing.view');
+        return $this->can($user, 'purchasing.view') && $this->hasFeature('forecasting');
     }
 
     public function view(User $user, VariantMetric $metric): bool

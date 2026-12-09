@@ -19,7 +19,7 @@ class ProductPolicy extends TenantModelPolicy
 
     public function create(User $user): bool
     {
-        return $this->can($user, 'products.create');
+        return $this->can($user, 'products.create') && $this->withinPlan('products');
     }
 
     public function update(User $user, Product $product): bool
