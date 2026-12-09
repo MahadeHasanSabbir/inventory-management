@@ -163,6 +163,22 @@ class ProductVariant extends Model
     }
 
     /**
+     * Stocked items on sale with a reorder point whose stock available across
+     * all warehouses has fallen to it. Static like whereMatching().
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
+     */
+    public static function whereLowStock(Builder $query): Builder
+    {
+        return self::whereStocked(self::whereSellable($query))
+            ->where('product_variants.reorder_point', '>', 0)
+            ->whereRaw('(select coalesce(sum(stock_levels.available), 0) from stock_levels where stock_levels.product_variant_id = product_variants.id) <= product_variants.reorder_point');
+    }
+
+    /**
      * The preferred supplier, unless it has been deactivated.
      */
     public function activePreferredSupplier(): ?Supplier

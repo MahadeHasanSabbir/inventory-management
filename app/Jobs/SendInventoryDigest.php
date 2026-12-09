@@ -3,14 +3,12 @@
 namespace App\Jobs;
 
 use App\Jobs\Middleware\WithCompanyContext;
-use App\Models\Batch;
 use App\Models\ProductVariant;
 use App\Models\StockLevel;
 use App\Notifications\InventoryDigestNotification;
 use App\Support\Inventory\AlertRecipients;
 use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Notification;
 
@@ -55,13 +53,9 @@ class SendInventoryDigest implements ShouldQueue
      */
     private function lowStock(): array
     {
-        return ProductVariant::query()
+        return ProductVariant::whereLowStock(ProductVariant::query())
             ->with('product')
-            ->where('is_active', true)
-            ->where('reorder_point', '>', 0)
-            ->whereHas('product', fn (Builder $product) => $product->where('track_stock', true)->where('is_active', true))
             ->withSum('stockLevels as available_total', 'available')
-            ->whereRaw('(select coalesce(sum(stock_levels.available), 0) from stock_levels where stock_levels.product_variant_id = product_variants.id) <= product_variants.reorder_point')
             ->orderBy('sku')
             ->get()
             ->map(fn (ProductVariant $variant): array => [
@@ -80,10 +74,8 @@ class SendInventoryDigest implements ShouldQueue
      */
     private function expiring(int $days): array
     {
-        return StockLevel::query()
+        return StockLevel::whereExpiringWithin(StockLevel::query(), $days)
             ->with(['variant.product', 'batch', 'warehouse'])
-            ->where('on_hand', '>', 0)
-            ->whereHas('batch', fn (Builder $batch) => Batch::whereExpiringWithin($batch, $days))
             ->get()
             ->sortBy(fn (StockLevel $level): string => (string) $level->batch?->expires_on?->toDateString())
             ->map(fn (StockLevel $level): array => [

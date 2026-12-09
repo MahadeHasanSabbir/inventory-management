@@ -61,6 +61,21 @@ class StockLevel extends Model
     }
 
     /**
+     * Lots in stock that expire within $days, already expired ones included.
+     * Static (like Batch::whereExpiringWithin) for untyped builders.
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
+     */
+    public static function whereExpiringWithin(Builder $query, int $days): Builder
+    {
+        return $query->where('stock_levels.on_hand', '>', 0)
+            ->whereHas('batch', fn (Builder $batch) => Batch::whereExpiringWithin($batch, $days));
+    }
+
+    /**
      * @return BelongsTo<ProductVariant, $this>
      */
     public function variant(): BelongsTo

@@ -22,7 +22,6 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\View\PanelsRenderHook;
-use Filament\Widgets\AccountWidget;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -71,6 +70,7 @@ class AppPanelProvider extends PanelProvider
                 NavigationGroup::make(fn (): string => __('navigation.sales')),
                 NavigationGroup::make(fn (): string => __('navigation.inventory')),
                 NavigationGroup::make(fn (): string => __('navigation.purchasing')),
+                NavigationGroup::make(fn (): string => __('navigation.reports')),
                 NavigationGroup::make(fn (): string => __('navigation.settings')),
             ])
             ->discoverResources(in: app_path('Filament/App/Resources'), for: 'App\Filament\App\Resources')
@@ -79,9 +79,6 @@ class AppPanelProvider extends PanelProvider
                 Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/App/Widgets'), for: 'App\Filament\App\Widgets')
-            ->widgets([
-                AccountWidget::class,
-            ])
             ->authMiddleware([
                 Authenticate::class,
             ]);

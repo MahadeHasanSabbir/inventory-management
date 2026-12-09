@@ -4,6 +4,10 @@ namespace App\Filament\App\Support;
 
 use App\Models\Company;
 use App\Models\User;
+use App\Support\Money\MoneyFormatter;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
+use Brick\Money\Money;
 use Filament\Facades\Filament;
 use LogicException;
 
@@ -25,11 +29,31 @@ final class Tenant
     }
 
     /**
+     * A base-currency amount ("1250.5") as money: "BDT 1,250.50".
+     */
+    public static function money(BigDecimal|string $amount): string
+    {
+        return MoneyFormatter::format(Money::of($amount, self::baseCurrency(), roundingMode: RoundingMode::HalfUp));
+    }
+
+    /**
      * Today's date (Y-m-d) where the company is.
      */
     public static function today(): string
     {
         return self::company()->today()->toDateString();
+    }
+
+    /**
+     * Whether the signed-in user's role in the current company grants a
+     * permission. False outside a tenant request, so it is safe in canAccess().
+     */
+    public static function allows(string $permission): bool
+    {
+        $user = auth()->user();
+        $company = Filament::getTenant();
+
+        return $user instanceof User && $company instanceof Company && $user->hasCompanyPermission($company, $permission);
     }
 
     /**

@@ -41,6 +41,8 @@ final class PermissionRegistry
             // sell: open a till session, ring up sales and close one's own session
             // view: sessions and their takings · manage: registers, and closing anyone's session
             'pos' => ['sell', 'view', 'manage'],
+            // view: sales, profit and stock value reports and exports, and the dashboard's money figures
+            'reports' => ['view'],
         ];
     }
 
@@ -80,6 +82,7 @@ final class PermissionRegistry
                 ...self::actionsOf('customers'),
                 ...self::actionsOf('sales'),
                 ...self::actionsOf('pos'),
+                'reports.view',
             ],
             // Staff prepare stock work and draft orders, receive goods and ship orders; a manager
             // posts adjustments and counts, places and confirms orders, and handles money and returns.
