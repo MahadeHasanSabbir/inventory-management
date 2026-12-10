@@ -75,6 +75,16 @@ final readonly class Plan
     }
 
     /**
+     * Currencies the plan has prices in.
+     *
+     * @return list<string>
+     */
+    public function currencies(): array
+    {
+        return array_keys($this->prices);
+    }
+
+    /**
      * The most allowed, or null for no limit.
      */
     public function limit(string $limit): ?int

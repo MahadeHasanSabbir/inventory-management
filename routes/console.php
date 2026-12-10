@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Activity;
+use App\Models\LoginEvent;
 use App\Models\WebhookDelivery;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -18,5 +20,6 @@ Schedule::command('inventory:compute-metrics')->dailyAt('01:30')->withoutOverlap
 // SSLCommerz renewal invoices (Stripe renews by itself).
 Schedule::command('billing:renewals')->dailyAt('06:00')->withoutOverlapping();
 
-// Old webhook delivery logs (config webhooks.retention_days).
-Schedule::command('model:prune', ['--model' => [WebhookDelivery::class]])->daily()->withoutOverlapping();
+// Old webhook delivery logs (config webhooks.retention_days), audit entries
+// (activitylog.clean_after_days) and sign-in records (security.login_events_retention_days).
+Schedule::command('model:prune', ['--model' => [WebhookDelivery::class, Activity::class, LoginEvent::class]])->daily()->withoutOverlapping();

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToCompany;
+use App\Models\Concerns\RecordsActivity;
 use App\Support\Tenancy\CurrentCompany;
 use Database\Factories\BatchFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -27,7 +28,7 @@ use Illuminate\Support\Carbon;
 #[Fillable(['product_variant_id', 'lot_number', 'manufactured_on', 'expires_on'])]
 class Batch extends Model
 {
-    use BelongsToCompany;
+    use BelongsToCompany, RecordsActivity;
 
     /** @use HasFactory<BatchFactory> */
     use HasFactory;

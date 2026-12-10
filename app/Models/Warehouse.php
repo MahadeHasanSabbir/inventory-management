@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToCompany;
+use App\Models\Concerns\RecordsActivity;
 use App\Support\Tenancy\CurrentCompany;
 use Database\Factories\WarehouseFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -24,7 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['name', 'code', 'address', 'is_active', 'is_default'])]
 class Warehouse extends Model
 {
-    use BelongsToCompany;
+    use BelongsToCompany, RecordsActivity;
 
     /** @use HasFactory<WarehouseFactory> */
     use HasFactory;

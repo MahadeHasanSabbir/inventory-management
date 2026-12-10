@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Auth\EditProfile;
+use App\Filament\Auth\Login;
 use App\Providers\Filament\Concerns\ConfiguresPanelDefaults;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Pages\Dashboard;
@@ -22,8 +24,8 @@ class AdminPanelProvider extends PanelProvider
         return $this->applyDefaults($panel)
             ->id('admin')
             ->path('admin')
-            ->login()
-            ->profile(isSimple: false)
+            ->login(Login::class)
+            ->profile(EditProfile::class, isSimple: false)
             ->colors([
                 'primary' => Color::Rose,
             ])

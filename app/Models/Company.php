@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Billing\Models\Subscription;
 use App\Enums\CompanyRole;
+use App\Models\Concerns\RecordsActivity;
 use Database\Factories\CompanyFactory;
 use Filament\Models\Contracts\HasCurrentTenantLabel;
 use Filament\Models\Contracts\HasName;
@@ -42,7 +43,7 @@ use Laravel\Sanctum\HasApiTokens;
 class Company extends Model implements HasCurrentTenantLabel, HasName
 {
     /** @use HasFactory<CompanyFactory> */
-    use HasApiTokens, HasFactory, SoftDeletes;
+    use HasApiTokens, HasFactory, RecordsActivity, SoftDeletes;
 
     public const string GATEWAY_STRIPE = 'stripe';
 
@@ -329,5 +330,13 @@ class Company extends Model implements HasCurrentTenantLabel, HasName
     public function getCurrentTenantLabel(): string
     {
         return __('tenancy.current_company');
+    }
+
+    /**
+     * A company's own changes go into its own audit trail.
+     */
+    protected function activityCompanyId(): ?int
+    {
+        return $this->getKey();
     }
 }

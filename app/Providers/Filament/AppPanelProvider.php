@@ -3,11 +3,12 @@
 namespace App\Providers\Filament;
 
 use App\Filament\App\Pages\AcceptInvitation;
-use App\Filament\App\Pages\Auth\EditProfile;
 use App\Filament\App\Pages\PointOfSale;
 use App\Filament\App\Pages\Tenancy\EditCompanyProfile;
 use App\Filament\App\Pages\Tenancy\RegisterCompany;
 use App\Filament\App\Support\BillingBanner;
+use App\Filament\Auth\EditProfile;
+use App\Filament\Auth\Login;
 use App\Http\Controllers\InvoicePdfController;
 use App\Http\Controllers\LabelSheetController;
 use App\Http\Controllers\PosReceiptController;
@@ -38,7 +39,7 @@ class AppPanelProvider extends PanelProvider
             ->default()
             ->id('app')
             ->path('app')
-            ->login()
+            ->login(Login::class)
             ->registration()
             ->passwordReset()
             ->emailVerification()

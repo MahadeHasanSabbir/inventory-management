@@ -49,6 +49,8 @@ final class PermissionRegistry
             'api' => ['manage'],
             // manage: webhook endpoints and their deliveries (needs the plan's webhooks feature)
             'webhooks' => ['manage'],
+            // view: the audit trail of who changed what
+            'activity' => ['view'],
         ];
     }
 

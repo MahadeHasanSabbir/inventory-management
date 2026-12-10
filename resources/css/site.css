@@ -1,0 +1,30 @@
+@import 'tailwindcss';
+
+@source '../views/site/**/*.blade.php';
+@source '../views/layouts/site.blade.php';
+
+/* Bangla text: conjuncts need a Bengali face and a little more line height. */
+@font-face {
+    font-family: 'Hind Siliguri';
+    src: url('../fonts/HindSiliguri-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-display: swap;
+    unicode-range: U+0980-09FF, U+200C-200D, U+25CC;
+}
+
+@font-face {
+    font-family: 'Hind Siliguri';
+    src: url('../fonts/HindSiliguri-Bold.ttf') format('truetype');
+    font-weight: 600 700;
+    font-display: swap;
+    unicode-range: U+0980-09FF, U+200C-200D, U+25CC;
+}
+
+@theme {
+    --font-sans:
+        'Instrument Sans', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
+}
+
+:lang(bn) body {
+    line-height: 1.7;
+}

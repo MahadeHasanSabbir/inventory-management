@@ -7,6 +7,7 @@ use App\Enums\PurchaseOrderStatus;
 use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\HasDocumentNumber;
 use App\Models\Concerns\HasExchangeRate;
+use App\Models\Concerns\RecordsActivity;
 use App\Support\Money\MoneyCast;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -52,7 +53,7 @@ use Illuminate\Support\Carbon;
 ])]
 class PurchaseOrder extends Model
 {
-    use BelongsToCompany, HasDocumentNumber, HasExchangeRate;
+    use BelongsToCompany, HasDocumentNumber, HasExchangeRate, RecordsActivity;
 
     /**
      * @var array<string, mixed>

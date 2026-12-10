@@ -2,18 +2,15 @@
 
 namespace App\Models\Concerns;
 
-use App\Models\Company;
-use App\Support\Tenancy\CompanyScope;
 use App\Support\Tenancy\CurrentCompany;
 use App\Support\Tenancy\MissingCompanyContext;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Marks a model as tenant data.
  *
- * - Every query is limited to the current company and throws when none is set.
+ * - Every query is limited to the current company and throws when none is set
+ *   (ScopedToCompany).
  * - New rows get company_id from the current company.
  * - A row can never be saved into a company other than the current one.
  *
@@ -23,10 +20,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 trait BelongsToCompany
 {
+    use ScopedToCompany;
+
     public static function bootBelongsToCompany(): void
     {
-        static::addGlobalScope(new CompanyScope);
-
         // "saving" fires before "creating", so the company is filled and checked here for both.
         static::saving(function (Model $model): void {
             $current = app(CurrentCompany::class)->id();
@@ -45,23 +42,5 @@ trait BelongsToCompany
                 );
             }
         });
-    }
-
-    /**
-     * @return BelongsTo<Company, $this>
-     */
-    public function company(): BelongsTo
-    {
-        return $this->belongsTo(Company::class);
-    }
-
-    /**
-     * Query across all companies. Platform (super-admin) code only.
-     *
-     * @return Builder<static>
-     */
-    public static function withoutCompanyScope(): Builder
-    {
-        return static::query()->withoutGlobalScope(CompanyScope::class);
     }
 }

@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/pos-scanner.js'],
+            input: ['resources/css/app.css', 'resources/css/site.css', 'resources/js/app.js', 'resources/js/pos-scanner.js'],
             refresh: true,
             fonts: [
                 bunny('Instrument Sans', {
@@ -17,6 +17,9 @@ export default defineConfig({
         tailwindcss(),
     ],
     server: {
+        // An IPv4 address, not "localhost" (which may resolve to [::1]): the
+        // content security policy can name an IPv4 dev server, not an IPv6 one.
+        host: '127.0.0.1',
         watch: {
             ignored: ['**/storage/framework/views/**'],
         },

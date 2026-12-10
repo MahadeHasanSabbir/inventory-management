@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\IsTradingParty;
+use App\Models\Concerns\RecordsActivity;
 use Database\Factories\SupplierFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -33,7 +34,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class Supplier extends Model
 {
-    use BelongsToCompany, IsTradingParty;
+    use BelongsToCompany, IsTradingParty, RecordsActivity;
 
     /** @use HasFactory<SupplierFactory> */
     use HasFactory;

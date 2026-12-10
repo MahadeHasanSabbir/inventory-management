@@ -5,14 +5,13 @@ namespace App\Filament\App\Resources\StockMovements;
 use App\Enums\StockMovementType;
 use App\Filament\App\Resources\StockMovements\Pages\ListStockMovements;
 use App\Filament\App\Support\Inventory\StockItem;
+use App\Filament\Support\DateRangeFilter;
 use App\Models\StockMovement;
 use App\Support\Inventory\Quantity;
 use BackedEnum;
-use Filament\Forms\Components\DatePicker;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -109,14 +108,7 @@ class StockMovementResource extends Resource
                     ->label(__('inventory.fields.type'))
                     ->options(StockMovementType::class)
                     ->multiple(),
-                Filter::make('date')
-                    ->schema([
-                        DatePicker::make('from')->label(__('inventory.fields.date').' ≥'),
-                        DatePicker::make('until')->label(__('inventory.fields.date').' ≤'),
-                    ])
-                    ->query(fn (Builder $query, array $data) => $query
-                        ->when($data['from'] ?? null, fn (Builder $query, string $date) => $query->whereDate('created_at', '>=', $date))
-                        ->when($data['until'] ?? null, fn (Builder $query, string $date) => $query->whereDate('created_at', '<=', $date))),
+                DateRangeFilter::make(__('inventory.fields.date')),
             ])
             ->emptyStateIcon(Heroicon::OutlinedClock);
     }

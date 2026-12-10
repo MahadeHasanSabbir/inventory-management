@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Billing\PlanLimits;
 use App\Enums\TrackingMode;
 use App\Models\Concerns\BelongsToCompany;
+use App\Models\Concerns\RecordsActivity;
 use App\Models\Concerns\Translatable;
 use App\Support\Tenancy\CurrentCompany;
 use Database\Factories\ProductFactory;
@@ -40,7 +41,7 @@ use Illuminate\Support\Facades\Storage;
 ])]
 class Product extends Model
 {
-    use BelongsToCompany, SoftDeletes, Translatable;
+    use BelongsToCompany, RecordsActivity, SoftDeletes, Translatable;
 
     /** @use HasFactory<ProductFactory> */
     use HasFactory;

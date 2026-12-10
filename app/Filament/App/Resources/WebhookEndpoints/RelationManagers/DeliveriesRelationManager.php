@@ -75,7 +75,8 @@ class DeliveriesRelationManager extends RelationManager
                     ->color('gray')
                     ->modalWidth('3xl')
                     ->modalSubmitAction(false)
-                    ->schema(fn (WebhookDelivery $record): array => self::details(WebhookDelivery::query()->findOrFail($record->id))),                Action::make('resend')
+                    ->schema(fn (WebhookDelivery $record): array => self::details(WebhookDelivery::query()->findOrFail($record->id))),
+                Action::make('resend')
                     ->label(__('api.webhooks.resend'))
                     ->icon(Heroicon::OutlinedArrowPath)
                     ->visible(fn (WebhookDelivery $record): bool => $record->status !== WebhookDeliveryStatus::Pending)

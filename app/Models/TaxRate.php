@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToCompany;
+use App\Models\Concerns\RecordsActivity;
 use App\Support\Decimal;
 use Database\Factories\TaxRateFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -21,7 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['name', 'rate', 'is_active'])]
 class TaxRate extends Model
 {
-    use BelongsToCompany;
+    use BelongsToCompany, RecordsActivity;
 
     /** @use HasFactory<TaxRateFactory> */
     use HasFactory;

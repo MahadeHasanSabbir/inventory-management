@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\HasDocumentNumber;
+use App\Models\Concerns\RecordsActivity;
 use App\Support\Tenancy\CurrentCompany;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -25,7 +26,7 @@ use Illuminate\Support\Carbon;
  */
 class Invoice extends Model
 {
-    use BelongsToCompany, HasDocumentNumber;
+    use BelongsToCompany, HasDocumentNumber, RecordsActivity;
 
     public static function numberPrefix(): string
     {

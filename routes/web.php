@@ -2,14 +2,17 @@
 
 use App\Http\Controllers\Billing\BillingWebhookController;
 use App\Http\Controllers\Billing\SslCommerzReturnController;
+use App\Http\Controllers\Site\SiteController;
 use App\Http\Controllers\SwitchLocaleController;
 use App\Models\Company;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// Public site.
+Route::get('/', [SiteController::class, 'home'])->name('site.home');
+Route::get('/pricing', [SiteController::class, 'pricing'])->name('site.pricing');
+Route::get('/contact', [SiteController::class, 'contact'])->name('site.contact');
+Route::post('/contact', [SiteController::class, 'storeContact'])->middleware('throttle:5,10')->name('site.contact.store');
 
 Route::post('/locale/{locale}', SwitchLocaleController::class)->name('locale.switch');
 

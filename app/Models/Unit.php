@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToCompany;
+use App\Models\Concerns\RecordsActivity;
 use App\Models\Concerns\Translatable;
 use Database\Factories\UnitFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -21,7 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['name', 'code', 'allows_decimal'])]
 class Unit extends Model
 {
-    use BelongsToCompany, Translatable;
+    use BelongsToCompany, RecordsActivity, Translatable;
 
     /** @use HasFactory<UnitFactory> */
     use HasFactory;

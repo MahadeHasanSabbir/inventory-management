@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\HasCompanySlug;
+use App\Models\Concerns\RecordsActivity;
 use App\Models\Concerns\Translatable;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -26,7 +27,7 @@ use InvalidArgumentException;
 #[Fillable(['parent_id', 'name', 'slug', 'position', 'is_active'])]
 class Category extends Model
 {
-    use BelongsToCompany, HasCompanySlug, Translatable;
+    use BelongsToCompany, HasCompanySlug, RecordsActivity, Translatable;
 
     /** @use HasFactory<CategoryFactory> */
     use HasFactory;

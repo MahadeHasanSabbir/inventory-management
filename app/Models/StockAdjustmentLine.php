@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\LockedOncePosted;
+use App\Models\Concerns\RecordsActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -31,7 +32,7 @@ use Illuminate\Support\Carbon;
 ])]
 class StockAdjustmentLine extends Model
 {
-    use BelongsToCompany, LockedOncePosted;
+    use BelongsToCompany, LockedOncePosted, RecordsActivity;
 
     /**
      * @var array<string, mixed>

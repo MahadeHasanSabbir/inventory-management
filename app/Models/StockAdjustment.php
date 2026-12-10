@@ -6,6 +6,7 @@ use App\Enums\AdjustmentReason;
 use App\Enums\DocumentStatus;
 use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\HasDocumentNumber;
+use App\Models\Concerns\RecordsActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -31,7 +32,7 @@ use Illuminate\Support\Carbon;
 #[Fillable(['warehouse_id', 'reason', 'note'])]
 class StockAdjustment extends Model
 {
-    use BelongsToCompany, HasDocumentNumber;
+    use BelongsToCompany, HasDocumentNumber, RecordsActivity;
 
     /**
      * @var array<string, mixed>

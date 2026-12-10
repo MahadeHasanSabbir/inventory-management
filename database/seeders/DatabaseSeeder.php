@@ -3,7 +3,9 @@
 namespace Database\Seeders;
 
 use App\Enums\CompanyRole;
+use App\Enums\LeadStatus;
 use App\Models\Company;
+use App\Models\Lead;
 use App\Models\User;
 use App\Models\Warehouse;
 use App\Services\Forecasting\VariantMetricsRefresher;
@@ -58,5 +60,33 @@ class DatabaseSeeder extends Seeder
         $acme = Company::factory()->create(['name' => 'Acme Global']);
         $acme->addMember($owner, CompanyRole::Owner);
         Warehouse::ensureDefaultFor($acme);
+
+        // A shop API token for trying the API (docs, the Postman collection).
+        // Shown once, like in the app: tokens are stored hashed.
+        $token = $company->createToken('Demo shop', ['*'])->plainTextToken;
+        $this->command?->info("Demo Traders API token: {$token}");
+
+        $this->seedLeads();
+    }
+
+    private function seedLeads(): void
+    {
+        Lead::query()->create([
+            'name' => 'Karim Uddin',
+            'email' => 'karim@example.com',
+            'company_name' => 'Karim Pharmacy',
+            'phone' => '+8801700000000',
+            'message' => 'আমাদের তিনটি শাখা আছে। ব্যাচ ও মেয়াদসহ ডেমো দেখতে চাই।',
+            'locale' => 'bn',
+        ]);
+
+        Lead::query()->create([
+            'name' => 'Jane Doe',
+            'email' => 'jane@example.com',
+            'company_name' => 'Northwind Retail',
+            'message' => 'Can we import our existing product list from a spreadsheet?',
+            'locale' => 'en',
+            'status' => LeadStatus::Contacted,
+        ]);
     }
 }

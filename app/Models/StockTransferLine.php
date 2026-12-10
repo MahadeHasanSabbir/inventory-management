@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToCompany;
+use App\Models\Concerns\RecordsActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,7 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['product_variant_id', 'batch_id', 'quantity', 'serials'])]
 class StockTransferLine extends Model
 {
-    use BelongsToCompany;
+    use BelongsToCompany, RecordsActivity;
 
     /**
      * @var array<string, mixed>

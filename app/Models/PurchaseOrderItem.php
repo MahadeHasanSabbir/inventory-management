@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Actions\Purchasing\PurchasingException;
 use App\Models\Concerns\BelongsToCompany;
+use App\Models\Concerns\RecordsActivity;
 use App\Support\Inventory\Quantity;
 use App\Support\Money\MoneyFormatter;
 use Brick\Math\BigDecimal;
@@ -32,7 +33,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['product_variant_id', 'quantity', 'unit_cost', 'tax_rate'])]
 class PurchaseOrderItem extends Model
 {
-    use BelongsToCompany;
+    use BelongsToCompany, RecordsActivity;
 
     /**
      * @var array<string, mixed>
@@ -41,6 +42,16 @@ class PurchaseOrderItem extends Model
         'received_quantity' => '0',
         'tax_rate' => '0',
     ];
+
+    /**
+     * Set by receiving, which goods receipts record.
+     *
+     * @return list<string>
+     */
+    protected function activityIgnoredChanges(): array
+    {
+        return ['received_quantity'];
+    }
 
     protected function casts(): array
     {

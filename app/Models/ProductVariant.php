@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\TrackingMode;
 use App\Models\Concerns\BelongsToCompany;
+use App\Models\Concerns\RecordsActivity;
 use App\Support\Money\MoneyCast;
 use Brick\Money\Money;
 use Database\Factories\ProductVariantFactory;
@@ -43,7 +44,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 ])]
 class ProductVariant extends Model
 {
-    use BelongsToCompany, SoftDeletes;
+    use BelongsToCompany, RecordsActivity, SoftDeletes;
 
     /** @use HasFactory<ProductVariantFactory> */
     use HasFactory;
@@ -63,6 +64,16 @@ class ProductVariant extends Model
         'preferred_supplier_id' => null,
         'is_active' => true,
     ];
+
+    /**
+     * The average cost moves with every receipt; the stock ledger has it.
+     *
+     * @return list<string>
+     */
+    protected function activityIgnoredChanges(): array
+    {
+        return ['avg_cost'];
+    }
 
     protected function casts(): array
     {

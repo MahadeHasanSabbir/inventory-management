@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\HasDocumentNumber;
+use App\Models\Concerns\RecordsActivity;
 use App\Support\Money\MoneyCast;
 use Brick\Money\Money;
 use Illuminate\Database\Eloquent\Model;
@@ -31,7 +32,7 @@ use Illuminate\Support\Carbon;
  */
 class SalesReturn extends Model
 {
-    use BelongsToCompany, HasDocumentNumber;
+    use BelongsToCompany, HasDocumentNumber, RecordsActivity;
 
     /**
      * @var array<string, mixed>

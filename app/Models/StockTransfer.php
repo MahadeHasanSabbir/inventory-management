@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\TransferStatus;
 use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\HasDocumentNumber;
+use App\Models\Concerns\RecordsActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,7 +34,7 @@ use Illuminate\Support\Carbon;
 #[Fillable(['from_warehouse_id', 'to_warehouse_id', 'note'])]
 class StockTransfer extends Model
 {
-    use BelongsToCompany, HasDocumentNumber;
+    use BelongsToCompany, HasDocumentNumber, RecordsActivity;
 
     /**
      * @var array<string, mixed>

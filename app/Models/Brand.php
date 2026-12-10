@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\HasCompanySlug;
+use App\Models\Concerns\RecordsActivity;
 use Database\Factories\BrandFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,7 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['name', 'slug'])]
 class Brand extends Model
 {
-    use BelongsToCompany, HasCompanySlug;
+    use BelongsToCompany, HasCompanySlug, RecordsActivity;
 
     /** @use HasFactory<BrandFactory> */
     use HasFactory;

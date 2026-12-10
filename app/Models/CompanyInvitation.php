@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\CompanyRole;
 use App\Models\Concerns\BelongsToCompany;
+use App\Models\Concerns\RecordsActivity;
 use Database\Factories\CompanyInvitationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -27,7 +28,7 @@ use Illuminate\Support\Str;
 #[Hidden(['token_hash'])]
 class CompanyInvitation extends Model
 {
-    use BelongsToCompany;
+    use BelongsToCompany, RecordsActivity;
 
     /** @use HasFactory<CompanyInvitationFactory> */
     use HasFactory;

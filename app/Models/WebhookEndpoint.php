@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\WebhookEvent;
 use App\Models\Concerns\BelongsToCompany;
+use App\Models\Concerns\RecordsActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
@@ -30,7 +31,7 @@ use Illuminate\Support\Str;
 #[Hidden(['secret'])]
 class WebhookEndpoint extends Model
 {
-    use BelongsToCompany;
+    use BelongsToCompany, RecordsActivity;
 
     public const string SECRET_PREFIX = 'whsec_';
 
@@ -43,6 +44,16 @@ class WebhookEndpoint extends Model
         'last_succeeded_at' => null,
         'last_failed_at' => null,
     ];
+
+    /**
+     * Updated on every delivery; the deliveries log has them.
+     *
+     * @return list<string>
+     */
+    protected function activityIgnoredChanges(): array
+    {
+        return ['last_succeeded_at', 'last_failed_at'];
+    }
 
     protected function casts(): array
     {

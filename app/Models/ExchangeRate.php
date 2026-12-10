@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToCompany;
+use App\Models\Concerns\RecordsActivity;
 use App\Support\Tenancy\ActingUser;
 use Database\Factories\ExchangeRateFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -23,7 +24,7 @@ use Illuminate\Support\Carbon;
 #[Fillable(['currency', 'rate', 'effective_on'])]
 class ExchangeRate extends Model
 {
-    use BelongsToCompany;
+    use BelongsToCompany, RecordsActivity;
 
     /** @use HasFactory<ExchangeRateFactory> */
     use HasFactory;

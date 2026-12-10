@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Actions\Sales\SalesException;
 use App\Models\Concerns\BelongsToCompany;
+use App\Models\Concerns\RecordsActivity;
 use App\Support\Inventory\Quantity;
 use App\Support\Money\MoneyFormatter;
 use Brick\Math\BigDecimal;
@@ -42,7 +43,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['product_variant_id', 'batch_id', 'quantity', 'unit_price', 'discount_rate', 'tax_rate'])]
 class SalesOrderItem extends Model
 {
-    use BelongsToCompany;
+    use BelongsToCompany, RecordsActivity;
 
     /**
      * @var array<string, mixed>
@@ -54,6 +55,16 @@ class SalesOrderItem extends Model
         'tax_rate' => '0',
         'unit_cost' => null,
     ];
+
+    /**
+     * Cost snapshot and returns are set by fulfilment and returns, which the ledger records.
+     *
+     * @return list<string>
+     */
+    protected function activityIgnoredChanges(): array
+    {
+        return ['unit_cost', 'returned_quantity'];
+    }
 
     protected function casts(): array
     {
