@@ -26,6 +26,8 @@ final class PlanLimits
     private const array FEATURE_PERMISSIONS = [
         'pos' => 'pos',
         'exchange_rates' => 'multi_currency',
+        'api' => 'api',
+        'webhooks' => 'webhooks',
     ];
 
     /**

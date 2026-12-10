@@ -36,3 +36,11 @@ arch('only the stock service may write stock')
 arch('stock state models are guarded')
     ->expect([StockLevel::class, StockMovement::class, StockReservation::class, SerialNumber::class])
     ->toUseTrait(WrittenByStockService::class);
+
+arch('the API does not depend on Filament')
+    ->expect(['App\Http\Controllers\Api', 'App\Http\Resources', 'App\Http\Api', 'App\Webhooks'])
+    ->not->toUse('Filament');
+
+arch('API controllers stay thin: no direct database queries')
+    ->expect('App\Http\Controllers\Api')
+    ->not->toUse('Illuminate\Support\Facades\DB');

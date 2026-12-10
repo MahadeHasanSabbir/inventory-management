@@ -16,7 +16,10 @@ final class CancelSalesOrder
 {
     public function __construct(private readonly StockService $stock) {}
 
-    public function __invoke(SalesOrder $order, User $user): void
+    /**
+     * @param  User|null  $user  null when a shop does it through the API
+     */
+    public function __invoke(SalesOrder $order, ?User $user): void
     {
         DB::transaction(function () use ($order, $user): void {
             $order = SalesOrder::query()->lockForUpdate()->findOrFail($order->id);
@@ -34,7 +37,7 @@ final class CancelSalesOrder
             $order->forceFill([
                 'status' => SalesOrderStatus::Cancelled,
                 'cancelled_at' => now(),
-                'cancelled_by' => $user->id,
+                'cancelled_by' => $user?->id,
             ])->save();
         });
     }

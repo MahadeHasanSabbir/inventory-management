@@ -23,14 +23,15 @@ final readonly class Plan
         private array $prices,
         private array $limits,
         private array $features,
+        private ?int $apiRequestsPerMinute = null,
     ) {}
 
     /**
-     * @param  array{prices?: array<string, array<string, string>>, limits?: array<string, int|null>, features?: list<string>}  $config
+     * @param  array{prices?: array<string, array<string, string>>, limits?: array<string, int|null>, features?: list<string>, api_requests_per_minute?: int}  $config
      */
     public static function fromConfig(string $key, array $config): self
     {
-        return new self($key, $config['prices'] ?? [], $config['limits'] ?? [], $config['features'] ?? []);
+        return new self($key, $config['prices'] ?? [], $config['limits'] ?? [], $config['features'] ?? [], $config['api_requests_per_minute'] ?? null);
     }
 
     public static function find(string $key): ?self
@@ -84,6 +85,14 @@ final readonly class Plan
     public function hasFeature(string $feature): bool
     {
         return in_array($feature, $this->features, true);
+    }
+
+    /**
+     * How many API requests one token may make per minute.
+     */
+    public function apiRequestsPerMinute(): int
+    {
+        return $this->apiRequestsPerMinute ?? (int) config('plans.api_requests_per_minute', 60);
     }
 
     /**

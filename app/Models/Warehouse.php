@@ -78,6 +78,16 @@ class Warehouse extends Model
     }
 
     /**
+     * The active warehouse with this id, else the default one when no id is given.
+     */
+    public static function activeOrDefault(int|string|null $id): ?self
+    {
+        return filled($id)
+            ? static::query()->where('is_active', true)->find($id)
+            : static::default();
+    }
+
+    /**
      * Give a company its MAIN warehouse if it has none yet.
      */
     public static function ensureDefaultFor(Company $company): self

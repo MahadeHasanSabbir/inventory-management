@@ -45,6 +45,10 @@ final class PermissionRegistry
             'reports' => ['view'],
             // manage: choose a plan, pay, cancel (kept while the company is read-only for an unpaid bill)
             'billing' => ['manage'],
+            // manage: create and revoke the company's API tokens (needs the plan's API feature)
+            'api' => ['manage'],
+            // manage: webhook endpoints and their deliveries (needs the plan's webhooks feature)
+            'webhooks' => ['manage'],
         ];
     }
 

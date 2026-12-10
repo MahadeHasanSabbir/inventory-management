@@ -62,9 +62,16 @@ final class CurrencyConverter
         return $money->convertedTo($this->baseCurrency(), $rate, new DefaultContext, RoundingMode::HalfUp);
     }
 
-    public function fromBase(Money $money, string $currency, ?CarbonInterface $on = null): Money
+    /**
+     * @param  BigNumber|string|null  $rate  a fixed rate (base units per unit of $currency); looked up when null
+     */
+    public function fromBase(Money $money, string $currency, ?CarbonInterface $on = null, BigNumber|string|null $rate = null): Money
     {
-        $inverse = BigRational::one()->dividedBy($this->rate($currency, $on));
+        if ($money->getCurrency()->getCurrencyCode() === $currency) {
+            return $money;
+        }
+
+        $inverse = BigRational::one()->dividedBy($rate ?? $this->rate($currency, $on));
 
         return $money->convertedTo($currency, $inverse, new DefaultContext, RoundingMode::HalfUp);
     }

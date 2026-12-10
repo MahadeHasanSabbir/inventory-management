@@ -27,6 +27,9 @@ return [
     // SSLCommerz renewals: the invoice is issued this many days before the period ends.
     'renewal_notice_days' => 7,
 
+    // API requests a token may make per minute, unless its plan sets its own.
+    'api_requests_per_minute' => 60,
+
     'plans' => [
         'starter' => [
             'prices' => [
@@ -71,6 +74,7 @@ return [
                 'monthly_orders' => null,
             ],
             'features' => ['pos', 'batch_serial', 'forecasting', 'multi_currency', 'api', 'webhooks'],
+            'api_requests_per_minute' => 300,
         ],
     ],
 ];

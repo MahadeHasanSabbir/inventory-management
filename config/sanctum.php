@@ -37,7 +37,8 @@ return [
     |
     */
 
-    'guard' => ['web'],
+    // Empty: the API accepts company tokens only, never a browser session.
+    'guard' => [],
 
     /*
     |--------------------------------------------------------------------------

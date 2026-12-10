@@ -3,6 +3,7 @@
 namespace App\Models\Concerns;
 
 use App\Models\NumberSequence;
+use App\Support\Tenancy\ActingUser;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -19,7 +20,7 @@ trait HasDocumentNumber
     {
         static::creating(function (self $document): void {
             $document->setAttribute('number', $document->getAttribute('number') ?? NumberSequence::next(static::class, static::numberPrefix()));
-            $document->setAttribute('created_by', $document->getAttribute('created_by') ?? auth()->id());
+            $document->setAttribute('created_by', $document->getAttribute('created_by') ?? ActingUser::id());
         });
     }
 }

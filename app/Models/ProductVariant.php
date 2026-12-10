@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 /**
  * The stocked, priced and scanned unit of a product, e.g. "T-shirt · Red / L".
@@ -223,5 +224,30 @@ class ProductVariant extends Model
         $options = $this->optionsLabel();
 
         return $this->product->name.($options !== null ? ' · '.$options : '');
+    }
+
+    /**
+     * The variant each line names, by line index (null when none matches):
+     * by variant_id, else by SKU (any case). One query for all lines.
+     *
+     * @param  array<int, array{variant_id?: int|string|null, sku?: string|null}>  $lines
+     * @param  list<string>  $with
+     * @return array<int, ?self>
+     */
+    public static function forLines(array $lines, array $with = ['product'], bool $withTrashed = false): array
+    {
+        $ids = array_values(array_filter(array_column($lines, 'variant_id'), filled(...)));
+        $skus = array_values(array_filter(array_column($lines, 'sku'), filled(...)));
+
+        $found = static::query()
+            ->when($withTrashed, fn (Builder $query) => $query->withoutGlobalScope(SoftDeletingScope::class))
+            ->with($with)
+            ->where(fn (Builder $query) => $query->whereIn('id', $ids)->orWhereIn('sku', $skus))
+            ->get();
+
+        return array_map(fn (array $line): ?self => filled($line['variant_id'] ?? null)
+            ? $found->firstWhere('id', (int) $line['variant_id'])
+            : $found->first(fn (self $variant): bool => strcasecmp($variant->sku, (string) ($line['sku'] ?? '')) === 0),
+            $lines);
     }
 }

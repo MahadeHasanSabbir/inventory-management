@@ -157,3 +157,25 @@ function asCompany(Company $company, Closure $callback): mixed
         Filament::setTenant($previousTenant, isQuiet: true);
     }
 }
+
+/**
+ * A plain-text API token for the company (all abilities unless given).
+ *
+ * @param  list<string>  $abilities
+ */
+function apiToken(Company $company, array $abilities = ['*'], ?DateTimeInterface $expiresAt = null): string
+{
+    return $company->createToken('Test shop', $abilities, $expiresAt)->plainTextToken;
+}
+
+/**
+ * The test case, sending only the given API token on its next request. Headers
+ * and guards are reset first: both outlive a request within a test (Sanctum
+ * remembers the authenticated company).
+ */
+function api(string $token): TestCase
+{
+    app('auth')->forgetGuards();
+
+    return test()->flushHeaders()->withToken($token);
+}

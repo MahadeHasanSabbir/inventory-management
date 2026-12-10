@@ -20,7 +20,10 @@ final class ConfirmSalesOrder
 {
     public function __construct(private readonly StockService $stock) {}
 
-    public function __invoke(SalesOrder $order, User $user): void
+    /**
+     * @param  User|null  $user  null when a shop does it through the API
+     */
+    public function __invoke(SalesOrder $order, ?User $user): void
     {
         DB::transaction(function () use ($order, $user): void {
             $order = SalesOrder::query()->with(['customer', 'warehouse'])->lockForUpdate()->findOrFail($order->id);
@@ -66,7 +69,7 @@ final class ConfirmSalesOrder
             $order->forceFill([
                 'status' => SalesOrderStatus::Confirmed,
                 'confirmed_at' => now(),
-                'confirmed_by' => $user->id,
+                'confirmed_by' => $user?->id,
             ])->save();
         });
     }

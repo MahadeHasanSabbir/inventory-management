@@ -14,6 +14,7 @@ use App\Models\StockMovement;
 use App\Models\StockReservation;
 use App\Models\Warehouse;
 use App\Support\Inventory\Quantity;
+use App\Support\Tenancy\ActingUser;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
 use Closure;
@@ -531,7 +532,7 @@ final class StockService
             'balance_after' => $level->on_hand,
             'reference_type' => $reference?->getMorphClass(),
             'reference_id' => $reference?->getKey(),
-            'user_id' => auth()->id(),
+            'user_id' => ActingUser::id(),
             'note' => $note,
         ]);
     }

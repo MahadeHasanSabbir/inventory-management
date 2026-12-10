@@ -15,6 +15,7 @@ use App\Support\Tenancy\CurrentCompany;
 use Brick\Math\BigDecimal;
 use Brick\Money\Money;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -141,6 +142,16 @@ class SalesOrder extends Model
                 $order->refreshPaymentStatus();
             }
         });
+    }
+
+    /**
+     * Orders placed through the API: the only ones an API token can see.
+     *
+     * @param  Builder<SalesOrder>  $query
+     */
+    public function scopeFromApi(Builder $query): void
+    {
+        $query->where('channel', SalesChannel::Api);
     }
 
     /**

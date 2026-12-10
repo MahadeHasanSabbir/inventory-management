@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToCompany;
+use App\Support\Tenancy\ActingUser;
 use Database\Factories\ExchangeRateFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -45,7 +46,7 @@ class ExchangeRate extends Model
     protected static function booted(): void
     {
         static::creating(function (ExchangeRate $rate): void {
-            $rate->created_by ??= auth()->id();
+            $rate->created_by ??= ActingUser::id();
         });
     }
 

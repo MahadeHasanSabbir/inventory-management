@@ -17,9 +17,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Laravel\Sanctum\HasApiTokens;
 
 /**
  * The tenant. Not itself tenant-scoped: access is checked through membership.
+ * It also owns the API tokens: an API request acts as the company, not as a user.
  *
  * @property int $id
  * @property string $name
@@ -40,7 +42,7 @@ use Illuminate\Support\Str;
 class Company extends Model implements HasCurrentTenantLabel, HasName
 {
     /** @use HasFactory<CompanyFactory> */
-    use HasFactory, SoftDeletes;
+    use HasApiTokens, HasFactory, SoftDeletes;
 
     public const string GATEWAY_STRIPE = 'stripe';
 

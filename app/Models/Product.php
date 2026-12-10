@@ -147,7 +147,8 @@ class Product extends Model
      */
     public function variants(): HasMany
     {
-        return $this->hasMany(ProductVariant::class);
+        // Variants loaded through the product get it as their `product` relation.
+        return $this->hasMany(ProductVariant::class)->chaperone('product');
     }
 
     /**
