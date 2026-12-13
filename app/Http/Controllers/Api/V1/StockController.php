@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Api\ApiExamples;
 use App\Http\Api\AvailabilityData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\StockCheckRequest;
@@ -25,8 +26,8 @@ class StockController extends Controller
      * Sellable stock of one variant, in total and per active warehouse. `availability` is null
      * when the item's stock is not tracked (it is always available).
      */
-    #[UrlParam('variant_id', 'integer', 'The variant id.', example: '31')]
-    #[Response(['data' => ['variant_id' => 31, 'sku' => 'TEA-100', 'track_stock' => true, 'availability' => ['total' => '40.000', 'warehouses' => [['id' => 1, 'code' => 'MAIN', 'name' => 'Main warehouse', 'available' => '40.000']]]]])]
+    #[UrlParam('variant_id', 'integer', 'The variant id.', example: ''.ApiExamples::VARIANT_ID)]
+    #[Response(['data' => ['variant_id' => ApiExamples::VARIANT_ID, 'sku' => ApiExamples::VARIANT_SKU, 'track_stock' => true, 'availability' => ['total' => '21.000', 'warehouses' => [['id' => 1, 'code' => 'MAIN', 'name' => 'Main warehouse', 'available' => '21.000']]]]])]
     public function availability(ProductVariant $variant): JsonResponse
     {
         $variant->load('product');
@@ -49,8 +50,8 @@ class StockController extends Controller
      * (inactive or deleted) or `insufficient`.
      */
     #[Response(['data' => ['ok' => false, 'warehouse' => ['id' => 1, 'code' => 'MAIN'], 'items' => [
-        ['variant_id' => 31, 'sku' => 'TEA-100', 'requested' => '2.000', 'available' => '40.000', 'ok' => true, 'reason' => null],
-        ['variant_id' => 32, 'sku' => 'TEA-250', 'requested' => '5.000', 'available' => '3.000', 'ok' => false, 'reason' => 'insufficient'],
+        ['variant_id' => ApiExamples::VARIANT_ID, 'sku' => ApiExamples::VARIANT_SKU, 'requested' => '2.000', 'available' => '21.000', 'ok' => true, 'reason' => null],
+        ['variant_id' => 3, 'sku' => ApiExamples::OTHER_SKU, 'requested' => '50.000', 'available' => '16.000', 'ok' => false, 'reason' => 'insufficient'],
     ]]])]
     public function check(StockCheckRequest $request, SellableStock $stock): JsonResponse
     {

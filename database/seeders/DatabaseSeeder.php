@@ -54,6 +54,7 @@ class DatabaseSeeder extends Seeder
             (new DemoPurchasingSeeder($owner))->run();
             (new DemoSalesSeeder($owner))->run();
             (new DemoPosSeeder($cashier))->run();
+            $this->call(DemoApiSeeder::class);
             app(VariantMetricsRefresher::class)->refresh();
         });
 

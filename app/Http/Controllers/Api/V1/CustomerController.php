@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Api\ApiExamples;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\UpsertCustomerRequest;
 use App\Http\Resources\V1\CustomerResource;
@@ -21,7 +22,7 @@ class CustomerController extends Controller
      * Keyed by `code`: creates the customer (201) or updates the one with that code (200). Fields
      * left out of an update keep their value.
      */
-    #[Response(['data' => ['id' => 7, 'code' => 'SHOP-881', 'name' => 'Rahim Store', 'contact_name' => null, 'email' => 'rahim@example.com', 'phone' => '+8801711000000', 'address' => null, 'tax_number' => null, 'currency' => 'BDT', 'payment_terms_days' => null, 'is_active' => true, 'created_at' => '2026-12-10T09:00:00+00:00', 'updated_at' => '2026-12-10T09:00:00+00:00']], 201)]
+    #[Response(['data' => ['id' => ApiExamples::CUSTOMER_ID, 'code' => ApiExamples::CUSTOMER['code'], 'name' => ApiExamples::CUSTOMER['name'], 'contact_name' => null, 'email' => 'rahim@example.com', 'phone' => '+8801711000000', 'address' => null, 'tax_number' => null, 'currency' => 'BDT', 'payment_terms_days' => null, 'is_active' => true, 'created_at' => '2026-12-10T09:00:00+00:00', 'updated_at' => '2026-12-10T09:00:00+00:00']], 201)]
     public function upsert(UpsertCustomerRequest $request, CurrencyConverter $converter): JsonResponse
     {
         $data = $request->validated();

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Http\Api\ApiExamples;
 use App\Http\Requests\Api\V1\Concerns\KeepsLineOrder;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -40,11 +41,11 @@ class StockCheckRequest extends FormRequest
     public function bodyParameters(): array
     {
         return [
-            'warehouse_id' => ['description' => 'Warehouse to check; the default warehouse when left out.', 'example' => 1],
+            'warehouse_id' => ['description' => 'Warehouse to check; the default warehouse when left out.', 'example' => ApiExamples::WAREHOUSE_ID],
             'items' => ['description' => 'Cart lines, each naming a variant by `variant_id` or `sku`.'],
-            'items.*.variant_id' => ['description' => 'Variant id (or give `sku`).', 'example' => 31],
+            'items.*.variant_id' => ['description' => 'Variant id (or give `sku`).', 'example' => ApiExamples::VARIANT_ID],
             'items.*.sku' => ['description' => 'Variant SKU (or give `variant_id`).', 'example' => 'No-example'],
-            'items.*.quantity' => ['description' => 'Quantity wanted, up to 3 decimals.', 'example' => 2],
+            'items.*.quantity' => ['description' => 'Quantity wanted, up to 3 decimals.', 'example' => ApiExamples::ORDER['items'][0]['quantity']],
         ];
     }
 }

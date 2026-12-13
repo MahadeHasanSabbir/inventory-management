@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Api\ApiExamples;
 use App\Http\Api\AvailabilityData;
 use App\Http\Api\DisplayCurrency;
 use App\Http\Api\EagerLoad;
@@ -27,27 +28,27 @@ use Spatie\QueryBuilder\QueryBuilder;
 class ProductController extends Controller
 {
     private const array EXAMPLE = [
-        'id' => 12,
-        'name' => 'Green Tea 100g',
+        'id' => ApiExamples::PRODUCT_ID,
+        'name' => 'Black Tea',
         'description' => null,
-        'category_id' => 1,
-        'brand' => 'Leafy',
-        'unit' => 'PCS',
-        'tax_rate' => '5.0000',
-        'tracking_mode' => 'batch',
+        'category_id' => ApiExamples::CATEGORY_ID,
+        'brand' => 'Demo Foods',
+        'unit' => 'pcs',
+        'tax_rate' => '15.0000',
+        'tracking_mode' => 'none',
         'track_stock' => true,
         'is_active' => true,
         'image_url' => null,
         'variants' => [[
-            'id' => 31,
-            'product_id' => 12,
-            'sku' => 'TEA-100',
-            'barcode' => '8901234567893',
-            'options' => null,
-            'name' => 'Green Tea 100g',
-            'price' => ['amount' => '4.50', 'currency' => 'USD', 'formatted' => '$4.50'],
+            'id' => ApiExamples::VARIANT_ID,
+            'product_id' => ApiExamples::PRODUCT_ID,
+            'sku' => ApiExamples::VARIANT_SKU,
+            'barcode' => '2000000000022',
+            'options' => ['Size' => '200 g'],
+            'name' => 'Black Tea · 200 g',
+            'price' => ['amount' => '0.98', 'currency' => 'USD', 'formatted' => '$0.98'],
             'is_active' => true,
-            'availability' => ['total' => '40.000', 'warehouses' => [['id' => 1, 'code' => 'MAIN', 'name' => 'Main warehouse', 'available' => '40.000']]],
+            'availability' => ['total' => '21.000', 'warehouses' => [['id' => 1, 'code' => 'MAIN', 'name' => 'Main warehouse', 'available' => '21.000']]],
         ]],
         'created_at' => '2026-12-01T08:00:00+00:00',
         'updated_at' => '2026-12-09T10:30:00+00:00',
@@ -60,10 +61,10 @@ class ProductController extends Controller
      * company's base currency unless `currency` asks for another one (converted at today's rate).
      */
     #[QueryParam('filter[search]', 'string', 'Part of the name (any language) or SKU, or an exact barcode.', required: false, example: 'tea')]
-    #[QueryParam('filter[category]', 'integer', 'Category id.', required: false, example: 1)]
-    #[QueryParam('filter[brand]', 'integer', 'Brand id.', required: false, example: 2)]
+    #[QueryParam('filter[category]', 'integer', 'Category id.', required: false, example: ApiExamples::CATEGORY_ID)]
+    #[QueryParam('filter[brand]', 'integer', 'Brand id.', required: false, example: ApiExamples::BRAND_ID)]
     #[QueryParam('filter[is_active]', 'boolean', 'Only active (1) or inactive (0) products.', required: false, example: 1)]
-    #[QueryParam('filter[sku]', 'string', 'Products with a variant having one of these SKUs (comma separated).', required: false, example: 'TEA-100,TEA-250')]
+    #[QueryParam('filter[sku]', 'string', 'Products with a variant having one of these SKUs (comma separated).', required: false, example: ApiExamples::VARIANT_SKU.','.ApiExamples::OTHER_SKU)]
     #[QueryParam('filter[updated_since]', 'string', 'Changed (product or a variant) at or after this ISO 8601 time, for syncing.', required: false, example: '2026-12-01T00:00:00Z')]
     #[QueryParam('include', 'string', 'Comma separated: `variants`, `availability` (implies variants), `translations`.', required: false, example: 'variants,availability')]
     #[QueryParam('sort', 'string', '`id`, `created_at` or `updated_at`; prefix with `-` for descending.', required: false, example: '-updated_at')]
@@ -120,7 +121,7 @@ class ProductController extends Controller
      *
      * One product with its variants.
      */
-    #[UrlParam('id', 'integer', 'The product id.', example: '12')]
+    #[UrlParam('id', 'integer', 'The product id.', example: ''.ApiExamples::PRODUCT_ID)]
     #[QueryParam('include', 'string', 'Comma separated: `availability`, `translations`.', required: false, example: 'availability')]
     #[QueryParam('currency', 'string', 'ISO currency code for prices.', required: false, example: 'USD')]
     #[Response(['data' => self::EXAMPLE])]
