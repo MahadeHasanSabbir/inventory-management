@@ -19,6 +19,12 @@ it('lets a member open their company', function () {
     expect($user->fresh()->last_company_id)->toBe($company->id);
 });
 
+it('opens the profile page, which has no company', function () {
+    [, $user] = companyWithMember(CompanyRole::Staff);
+
+    $this->actingAs($user)->get('/app/profile')->assertOk();
+});
+
 it('hides other companies from non-members', function () {
     [, $user] = companyWithMember();
     $other = Company::factory()->create();

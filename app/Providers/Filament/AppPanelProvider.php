@@ -43,7 +43,9 @@ class AppPanelProvider extends PanelProvider
             ->registration()
             ->passwordReset()
             ->emailVerification()
-            ->profile(EditProfile::class, isSimple: false)
+            // Simple (card) layout: the profile has no company, and the full layout
+            // needs one for its navigation and tenant menu.
+            ->profile(EditProfile::class)
             ->colors([
                 'primary' => Color::Indigo,
             ])
