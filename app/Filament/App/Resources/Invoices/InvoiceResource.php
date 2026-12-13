@@ -61,13 +61,13 @@ class InvoiceResource extends Resource
                     ->label(__('sales.fields.number'))
                     ->searchable()
                     ->weight('bold')
-                    ->description(fn (Invoice $record): string => $record->salesOrder->number.' · '.($record->salesOrder->customer->name ?? __('sales.walk_in'))),
+                    ->description(fn (Invoice $record): string => $record->salesOrder->number.' · '.($record->salesOrder->customer->name ?? __('sales.walk_in')))->wrap(),
                 TextColumn::make('issued_on')->label(__('sales.fields.issued_on'))->date()->sortable()->visibleFrom('md'),
                 TextColumn::make('due_on')
                     ->label(__('sales.fields.due_on'))
                     ->date()
                     ->sortable()
-                    ->color(fn (Invoice $record): ?string => $record->isOverdue() ? 'danger' : null),
+                    ->color(fn (Invoice $record): ?string => $record->isOverdue() ? 'danger' : null)->visibleFrom('md'),
                 TextColumn::make('total')
                     ->label(__('sales.fields.total'))
                     ->state(fn (Invoice $record): string => MoneyFormatter::format($record->salesOrder->total))

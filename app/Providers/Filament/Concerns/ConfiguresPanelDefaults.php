@@ -12,9 +12,11 @@ use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\Support\Icons\Heroicon;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Foundation\Vite;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
@@ -37,6 +39,7 @@ trait ConfiguresPanelDefaults
                 EmailAuthentication::make(),
             ])
             ->userMenuItems($this->localeMenuItems())
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => app(Vite::class)(['resources/css/panel.css']))
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

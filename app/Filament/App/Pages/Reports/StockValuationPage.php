@@ -50,7 +50,7 @@ class StockValuationPage extends ReportPage
                     ->label(__('reports.fields.on_hand'))
                     ->formatStateUsing(fn ($state): string => Quantity::format((string) $state))
                     ->sortable()
-                    ->alignEnd(),
+                    ->alignEnd()->visibleFrom('sm'),
                 TextColumn::make('avg_cost')
                     ->label(__('reports.fields.avg_cost'))
                     ->formatStateUsing(fn ($state): string => MoneyFormatter::unitAmount((string) $state, Tenant::baseCurrency()))

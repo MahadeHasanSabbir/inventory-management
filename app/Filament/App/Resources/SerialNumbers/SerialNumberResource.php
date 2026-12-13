@@ -6,12 +6,12 @@ use App\Enums\SerialStatus;
 use App\Filament\App\Resources\SerialNumbers\Pages\ListSerialNumbers;
 use App\Filament\App\Resources\SerialNumbers\Pages\ViewSerialNumber;
 use App\Filament\App\Support\Inventory\StockItem;
+use App\Filament\App\Support\LineItemTable;
 use App\Models\SerialNumber;
 use App\Models\StockMovement;
 use BackedEnum;
 use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\RepeatableEntry;
-use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
@@ -72,17 +72,13 @@ class SerialNumberResource extends Resource
                     ->label(__('inventory.movements'))
                     ->columnSpanFull()
                     ->state(fn (SerialNumber $record) => $record->movements()->with(['warehouse', 'reference', 'user'])->orderBy('id')->get())
-                    ->table([
-                        TableColumn::make(__('inventory.fields.date')),
-                        TableColumn::make(__('inventory.fields.type')),
-                        TableColumn::make(__('inventory.fields.warehouse')),
-                        TableColumn::make(__('inventory.fields.reference')),
-                    ])
+                    ->table(LineItemTable::columns())
                     ->schema([
-                        TextEntry::make('created_at')->dateTime(),
-                        TextEntry::make('type')->badge(),
-                        TextEntry::make('warehouse.name'),
+                        TextEntry::make('created_at')->label(__('inventory.fields.date'))->dateTime(),
+                        TextEntry::make('type')->label(__('inventory.fields.type'))->badge(),
+                        TextEntry::make('warehouse.name')->label(__('inventory.fields.warehouse')),
                         TextEntry::make('reference')
+                            ->label(__('inventory.fields.reference'))
                             ->state(fn (StockMovement $record): string => (string) ($record->reference?->getAttribute('number') ?? __('inventory.none'))),
                     ]),
             ]);

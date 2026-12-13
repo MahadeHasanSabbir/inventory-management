@@ -32,7 +32,7 @@ class CompaniesTable
                 IconColumn::make('suspended_at')
                     ->label(__('company.fields.active'))
                     ->state(fn (Company $record): bool => ! $record->isSuspended())
-                    ->boolean(),
+                    ->boolean()->visibleFrom('md'),
                 TextColumn::make('created_at')->label(__('company.fields.created_at'))->date()->sortable()->visibleFrom('lg'),
             ])
             ->filters([

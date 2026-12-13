@@ -6,6 +6,7 @@ use App\Filament\App\Resources\SalesOrders\SalesOrderResource;
 use App\Filament\App\Resources\SalesReturns\Pages\ListSalesReturns;
 use App\Filament\App\Resources\SalesReturns\Pages\ViewSalesReturn;
 use App\Filament\App\Support\Inventory\StockItem;
+use App\Filament\App\Support\LineItemTable;
 use App\Models\SalesReturn;
 use App\Models\SalesReturnItem;
 use App\Support\Inventory\Quantity;
@@ -14,7 +15,6 @@ use BackedEnum;
 use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\RepeatableEntry;
-use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
@@ -80,21 +80,17 @@ class SalesReturnResource extends Resource
                     ]),
                 RepeatableEntry::make('items')
                     ->label(__('sales.fields.items'))
-                    ->table([
-                        TableColumn::make(__('sales.fields.item')),
-                        TableColumn::make(__('sales.fields.quantity'))->alignEnd(),
-                        TableColumn::make(__('sales.fields.restock')),
-                        TableColumn::make(__('sales.fields.serials')),
-                        TableColumn::make(__('sales.fields.credit'))->alignEnd(),
-                    ])
+                    ->table(LineItemTable::columns())
                     ->schema([
                         TextEntry::make('item')
+                            ->label(__('sales.fields.item'))
                             ->state(fn (SalesReturnItem $record): string => (string) StockItem::label($record->variant))
                             ->belowContent(fn (SalesReturnItem $record): ?string => $record->batch?->label()),
-                        TextEntry::make('quantity')->formatStateUsing(fn ($state): string => Quantity::format($state))->alignEnd(),
-                        IconEntry::make('restock')->boolean(),
-                        TextEntry::make('serials')->state(fn (SalesReturnItem $record): string => implode(', ', $record->serials ?? []) ?: __('sales.none')),
+                        TextEntry::make('quantity')->label(__('sales.fields.quantity'))->formatStateUsing(fn ($state): string => Quantity::format($state))->alignEnd(),
+                        IconEntry::make('restock')->label(__('sales.fields.restock'))->boolean(),
+                        TextEntry::make('serials')->label(__('sales.fields.serials'))->state(fn (SalesReturnItem $record): string => implode(', ', $record->serials ?? []) ?: __('sales.none')),
                         TextEntry::make('credit')
+                            ->label(__('sales.fields.credit'))
                             ->state(fn (SalesReturnItem $record): string => MoneyFormatter::format($record->creditAmount()))
                             ->alignEnd(),
                     ]),
@@ -111,8 +107,8 @@ class SalesReturnResource extends Resource
                     ->label(__('sales.fields.number'))
                     ->searchable()
                     ->weight('bold')
-                    ->description(fn (SalesReturn $record): string => $record->salesOrder->number.' · '.($record->salesOrder->customer->name ?? __('sales.walk_in'))),
-                TextColumn::make('returned_on')->label(__('sales.fields.returned_on'))->date()->sortable(),
+                    ->description(fn (SalesReturn $record): string => $record->salesOrder->number.' · '.($record->salesOrder->customer->name ?? __('sales.walk_in')))->wrap(),
+                TextColumn::make('returned_on')->label(__('sales.fields.returned_on'))->date()->sortable()->visibleFrom('md'),
                 TextColumn::make('warehouse.name')->label(__('sales.fields.return_into'))->visibleFrom('md'),
                 TextColumn::make('credit_total')
                     ->label(__('sales.fields.credit'))

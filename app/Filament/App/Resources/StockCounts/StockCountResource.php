@@ -9,6 +9,7 @@ use App\Filament\App\Resources\StockCounts\Pages\ListStockCounts;
 use App\Filament\App\Resources\StockCounts\Pages\ViewStockCount;
 use App\Filament\App\Support\Inventory\StockItem;
 use App\Filament\App\Support\Inventory\WarehouseSelect;
+use App\Filament\App\Support\LineItemTable;
 use App\Models\Category;
 use App\Models\StockCount;
 use App\Models\StockCountLine;
@@ -20,7 +21,6 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\RepeatableEntry;
-use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
@@ -106,19 +106,14 @@ class StockCountResource extends Resource
                     ]),
                 RepeatableEntry::make('lines')
                     ->label(__('inventory.fields.lines'))
-                    ->table([
-                        TableColumn::make(__('inventory.fields.item')),
-                        TableColumn::make(__('inventory.fields.batch')),
-                        TableColumn::make(__('inventory.fields.expected'))->alignEnd(),
-                        TableColumn::make(__('inventory.fields.counted'))->alignEnd(),
-                        TableColumn::make(__('inventory.fields.difference'))->alignEnd(),
-                    ])
+                    ->table(LineItemTable::columns())
                     ->schema([
-                        TextEntry::make('item')->state(fn (StockCountLine $record): string => (string) StockItem::label($record->variant)),
-                        TextEntry::make('lot')->state(fn (StockCountLine $record): string => $record->batch->lot_number ?? __('inventory.none')),
-                        TextEntry::make('expected')->formatStateUsing(fn ($state): string => Quantity::format($state))->alignEnd(),
-                        TextEntry::make('counted')->formatStateUsing(fn ($state): string => Quantity::format($state))->placeholder(__('inventory.none'))->alignEnd(),
+                        TextEntry::make('item')->label(__('inventory.fields.item'))->state(fn (StockCountLine $record): string => (string) StockItem::label($record->variant)),
+                        TextEntry::make('lot')->label(__('inventory.fields.batch'))->state(fn (StockCountLine $record): string => $record->batch->lot_number ?? __('inventory.none')),
+                        TextEntry::make('expected')->label(__('inventory.fields.expected'))->formatStateUsing(fn ($state): string => Quantity::format($state))->alignEnd(),
+                        TextEntry::make('counted')->label(__('inventory.fields.counted'))->formatStateUsing(fn ($state): string => Quantity::format($state))->placeholder(__('inventory.none'))->alignEnd(),
                         TextEntry::make('difference')
+                            ->label(__('inventory.fields.difference'))
                             ->state(fn (StockCountLine $record): string => self::difference($record))
                             ->color(fn (StockCountLine $record): ?string => self::differenceColor($record))
                             ->alignEnd(),

@@ -77,7 +77,7 @@ class BatchResource extends Resource
                     ->label(__('inventory.fields.item'))
                     ->state(fn (Batch $record): string => $record->variant->displayName())
                     ->description(fn (Batch $record): string => $record->variant->sku)
-                    ->wrap(),
+                    ->wrap()->visibleFrom('md'),
                 TextColumn::make('manufactured_on')
                     ->label(__('inventory.fields.manufactured_on'))
                     ->date()
@@ -91,7 +91,7 @@ class BatchResource extends Resource
                 TextColumn::make('on_hand_total')
                     ->label(__('inventory.fields.on_hand'))
                     ->formatStateUsing(fn ($state): string => Quantity::format($state ?? 0))
-                    ->alignEnd(),
+                    ->alignEnd()->visibleFrom('md'),
             ])
             ->filters([
                 Filter::make('in_stock')

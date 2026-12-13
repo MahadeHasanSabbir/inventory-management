@@ -86,7 +86,7 @@ class WarehouseResource extends Resource
                     ->label(__('inventory.fields.address'))
                     ->limit(40)
                     ->visibleFrom('md'),
-                IconColumn::make('is_default')->label(__('inventory.fields.default'))->boolean(),
+                IconColumn::make('is_default')->label(__('inventory.fields.default'))->boolean()->visibleFrom('md'),
                 IconColumn::make('is_active')->label(__('inventory.fields.active'))->boolean()->visibleFrom('md'),
             ])
             ->recordActions([

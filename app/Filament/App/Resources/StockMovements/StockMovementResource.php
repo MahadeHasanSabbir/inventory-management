@@ -53,7 +53,7 @@ class StockMovementResource extends Resource
                 TextColumn::make('created_at')
                     ->label(__('inventory.fields.date'))
                     ->dateTime()
-                    ->sortable(query: fn (Builder $query, string $direction) => $query->orderBy('id', $direction)),
+                    ->sortable(query: fn (Builder $query, string $direction) => $query->orderBy('id', $direction))->visibleFrom('md'),
                 TextColumn::make('item')
                     ->label(__('inventory.fields.item'))
                     ->state(fn (StockMovement $record): string => $record->variant->displayName())
@@ -65,7 +65,7 @@ class StockMovementResource extends Resource
                     ->wrap(),
                 TextColumn::make('type')
                     ->label(__('inventory.fields.type'))
-                    ->badge(),
+                    ->badge()->visibleFrom('md'),
                 TextColumn::make('quantity')
                     ->label(__('inventory.fields.change'))
                     ->formatStateUsing(fn ($state): string => Quantity::signed($state))

@@ -110,7 +110,7 @@ class ExchangeRateResource extends Resource
                 TextColumn::make('effective_on')
                     ->label(__('currency.fields.effective_on'))
                     ->date()
-                    ->sortable(),
+                    ->sortable()->visibleFrom('md'),
                 TextColumn::make('creator.name')
                     ->label(__('currency.fields.created_by'))
                     ->visibleFrom('lg'),

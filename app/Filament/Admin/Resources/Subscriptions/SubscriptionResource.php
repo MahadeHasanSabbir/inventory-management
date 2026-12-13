@@ -83,13 +83,13 @@ class SubscriptionResource extends Resource
                 TextColumn::make('plan')
                     ->label(__('billing.fields.plan'))
                     ->formatStateUsing(fn (string $state): string => Plan::find($state)?->label() ?? $state)
-                    ->description(fn (Subscription $record): string => $record->interval->getLabel()),
+                    ->description(fn (Subscription $record): string => $record->interval->getLabel())->visibleFrom('md'),
                 TextColumn::make('status')->label(__('billing.fields.status'))->badge(),
                 TextColumn::make('gateway')->label(__('billing.fields.gateway'))
                     ->formatStateUsing(fn (string $state): string => Company::gatewayOptions()[$state] ?? $state)
                     ->visibleFrom('md'),
                 TextColumn::make('trial_ends_at')->label(__('billing.fields.trial_ends_at'))->date()->placeholder('—')->sortable()->visibleFrom('lg'),
-                TextColumn::make('current_period_end')->label(__('billing.fields.current_period_end'))->date()->placeholder('—')->sortable(),
+                TextColumn::make('current_period_end')->label(__('billing.fields.current_period_end'))->date()->placeholder('—')->sortable()->visibleFrom('md'),
             ])
             ->filters([
                 SelectFilter::make('status')->label(__('billing.fields.status'))->options(SubscriptionStatus::class),

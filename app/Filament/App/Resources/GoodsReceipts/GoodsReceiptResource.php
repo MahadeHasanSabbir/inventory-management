@@ -6,6 +6,7 @@ use App\Filament\App\Resources\GoodsReceipts\Pages\ListGoodsReceipts;
 use App\Filament\App\Resources\GoodsReceipts\Pages\ViewGoodsReceipt;
 use App\Filament\App\Resources\PurchaseOrders\PurchaseOrderResource;
 use App\Filament\App\Support\Inventory\StockItem;
+use App\Filament\App\Support\LineItemTable;
 use App\Filament\App\Support\Tenant;
 use App\Models\GoodsReceipt;
 use App\Models\GoodsReceiptItem;
@@ -14,7 +15,6 @@ use App\Support\Money\MoneyFormatter;
 use BackedEnum;
 use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\RepeatableEntry;
-use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
@@ -78,19 +78,13 @@ class GoodsReceiptResource extends Resource
                     ]),
                 RepeatableEntry::make('items')
                     ->label(__('purchasing.fields.items'))
-                    ->table([
-                        TableColumn::make(__('purchasing.fields.item')),
-                        TableColumn::make(__('inventory.fields.batch')),
-                        TableColumn::make(__('purchasing.fields.quantity'))->alignEnd(),
-                        TableColumn::make(__('purchasing.fields.landed_cost', ['currency' => Tenant::baseCurrency()]))->alignEnd(),
-                        TableColumn::make(__('inventory.fields.serials')),
-                    ])
+                    ->table(LineItemTable::columns())
                     ->schema([
-                        TextEntry::make('item')->state(fn (GoodsReceiptItem $record): string => (string) StockItem::label($record->variant)),
-                        TextEntry::make('lot')->state(fn (GoodsReceiptItem $record): string => $record->batch?->label() ?? __('purchasing.none')),
-                        TextEntry::make('quantity')->formatStateUsing(fn ($state): string => Quantity::format($state))->alignEnd(),
-                        TextEntry::make('unit_cost')->formatStateUsing(fn (string $state): string => MoneyFormatter::unitAmount($state, Tenant::baseCurrency()))->alignEnd(),
-                        TextEntry::make('serials')->state(fn (GoodsReceiptItem $record): string => implode(', ', $record->serials ?? []) ?: __('purchasing.none')),
+                        TextEntry::make('item')->label(__('purchasing.fields.item'))->state(fn (GoodsReceiptItem $record): string => (string) StockItem::label($record->variant)),
+                        TextEntry::make('lot')->label(__('inventory.fields.batch'))->state(fn (GoodsReceiptItem $record): string => $record->batch?->label() ?? __('purchasing.none')),
+                        TextEntry::make('quantity')->label(__('purchasing.fields.quantity'))->formatStateUsing(fn ($state): string => Quantity::format($state))->alignEnd(),
+                        TextEntry::make('unit_cost')->label(__('purchasing.fields.landed_cost', ['currency' => Tenant::baseCurrency()]))->formatStateUsing(fn (string $state): string => MoneyFormatter::unitAmount($state, Tenant::baseCurrency()))->alignEnd(),
+                        TextEntry::make('serials')->label(__('inventory.fields.serials'))->state(fn (GoodsReceiptItem $record): string => implode(', ', $record->serials ?? []) ?: __('purchasing.none')),
                     ]),
             ]);
     }
@@ -105,7 +99,7 @@ class GoodsReceiptResource extends Resource
                     ->label(__('purchasing.fields.number'))
                     ->searchable()
                     ->weight('bold')
-                    ->description(fn (GoodsReceipt $record): string => $record->purchaseOrder->number.' · '.$record->purchaseOrder->supplier->name),
+                    ->description(fn (GoodsReceipt $record): string => $record->purchaseOrder->number.' · '.$record->purchaseOrder->supplier->name)->wrap(),
                 TextColumn::make('received_on')->label(__('purchasing.fields.received_on'))->date()->sortable(),
                 TextColumn::make('warehouse.name')->label(__('purchasing.fields.warehouse'))->visibleFrom('md'),
                 TextColumn::make('items_count')->label(__('purchasing.fields.items'))->alignEnd()->visibleFrom('sm'),

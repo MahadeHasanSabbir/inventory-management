@@ -50,7 +50,7 @@ class LoginEventResource extends Resource
                 TextColumn::make('created_at')
                     ->label(__('security.login_events.fields.when'))
                     ->dateTime()
-                    ->sortable(query: fn (Builder $query, string $direction) => $query->orderBy('id', $direction)),
+                    ->sortable(query: fn (Builder $query, string $direction) => $query->orderBy('id', $direction))->visibleFrom('md'),
                 TextColumn::make('event')
                     ->label(__('security.login_events.fields.event'))
                     ->badge(),

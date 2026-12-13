@@ -71,7 +71,7 @@ class ActivityResource extends Resource
                     }),
                 TextColumn::make('subject_type')
                     ->label(__('activity.fields.record'))
-                    ->formatStateUsing(fn (Activity $record): string => self::subjectLabel($record)),
+                    ->formatStateUsing(fn (Activity $record): string => self::subjectLabel($record))->visibleFrom('md'),
                 TextColumn::make('causer')
                     ->label(__('activity.fields.by'))
                     ->state(fn (Activity $record): string => self::causerLabel($record))

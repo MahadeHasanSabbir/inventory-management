@@ -67,7 +67,7 @@ class LeadResource extends Resource
                     ->visibleFrom('lg'),
                 TextColumn::make('status')
                     ->label(__('site.admin.fields.status'))
-                    ->badge(),
+                    ->badge()->visibleFrom('sm'),
                 TextColumn::make('created_at')
                     ->label(__('site.admin.fields.received'))
                     ->since()

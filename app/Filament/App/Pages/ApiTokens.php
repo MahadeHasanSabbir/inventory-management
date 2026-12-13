@@ -113,7 +113,7 @@ class ApiTokens extends Page implements HasTable
                     ->label(__('api.tokens.fields.expires'))
                     ->date()
                     ->placeholder(__('api.tokens.never_expires'))
-                    ->color(fn (PersonalAccessToken $record): ?string => $record->expires_at?->isPast() ? 'danger' : null),
+                    ->color(fn (PersonalAccessToken $record): ?string => $record->expires_at?->isPast() ? 'danger' : null)->visibleFrom('md'),
             ])
             ->headerActions([
                 $this->createAction(),

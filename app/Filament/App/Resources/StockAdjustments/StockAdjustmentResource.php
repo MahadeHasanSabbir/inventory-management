@@ -11,6 +11,7 @@ use App\Filament\App\Resources\StockAdjustments\Pages\ListStockAdjustments;
 use App\Filament\App\Resources\StockAdjustments\Pages\ViewStockAdjustment;
 use App\Filament\App\Support\Inventory\StockItem;
 use App\Filament\App\Support\Inventory\WarehouseSelect;
+use App\Filament\App\Support\LineItemTable;
 use App\Filament\App\Support\Tenant;
 use App\Models\StockAdjustment;
 use App\Models\StockAdjustmentLine;
@@ -26,7 +27,6 @@ use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\RepeatableEntry;
-use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
@@ -174,17 +174,12 @@ class StockAdjustmentResource extends Resource
                     ]),
                 RepeatableEntry::make('lines')
                     ->label(__('inventory.fields.lines'))
-                    ->table([
-                        TableColumn::make(__('inventory.fields.item')),
-                        TableColumn::make(__('inventory.fields.batch')),
-                        TableColumn::make(__('inventory.fields.change'))->alignEnd(),
-                        TableColumn::make(__('inventory.fields.serials')),
-                    ])
+                    ->table(LineItemTable::columns())
                     ->schema([
-                        TextEntry::make('item')->state(fn (StockAdjustmentLine $record): string => (string) StockItem::label($record->variant)),
-                        TextEntry::make('lot')->state(fn (StockAdjustmentLine $record): string => $record->batch->lot_number ?? $record->lot_number ?? __('inventory.none')),
-                        TextEntry::make('quantity')->formatStateUsing(fn ($state): string => Quantity::signed($state))->alignEnd(),
-                        TextEntry::make('serials')->state(fn (StockAdjustmentLine $record): string => implode(', ', $record->serials ?? []) ?: __('inventory.none')),
+                        TextEntry::make('item')->label(__('inventory.fields.item'))->state(fn (StockAdjustmentLine $record): string => (string) StockItem::label($record->variant)),
+                        TextEntry::make('lot')->label(__('inventory.fields.batch'))->state(fn (StockAdjustmentLine $record): string => $record->batch->lot_number ?? $record->lot_number ?? __('inventory.none')),
+                        TextEntry::make('quantity')->label(__('inventory.fields.change'))->formatStateUsing(fn ($state): string => Quantity::signed($state))->alignEnd(),
+                        TextEntry::make('serials')->label(__('inventory.fields.serials'))->state(fn (StockAdjustmentLine $record): string => implode(', ', $record->serials ?? []) ?: __('inventory.none')),
                     ]),
             ]);
     }

@@ -80,7 +80,7 @@ class TeamMembers extends Page implements HasTable
                 TextColumn::make('role')
                     ->label(__('team.fields.role'))
                     ->badge()
-                    ->state(fn (User $record): ?string => $record->roleIn($this->company())?->getLabel()),
+                    ->state(fn (User $record): ?string => $record->roleIn($this->company())?->getLabel())->visibleFrom('md'),
                 TextColumn::make('created_at')
                     ->label(__('team.fields.member_since'))
                     ->date()

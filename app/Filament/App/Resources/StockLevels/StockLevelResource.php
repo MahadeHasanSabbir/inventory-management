@@ -74,7 +74,7 @@ class StockLevelResource extends Resource
                     ->label(__('inventory.fields.on_hand'))
                     ->formatStateUsing(fn ($state): string => Quantity::format($state))
                     ->alignEnd()
-                    ->sortable(),
+                    ->sortable()->visibleFrom('md'),
                 TextColumn::make('reserved')
                     ->label(__('inventory.fields.reserved'))
                     ->formatStateUsing(fn ($state): string => Quantity::format($state))

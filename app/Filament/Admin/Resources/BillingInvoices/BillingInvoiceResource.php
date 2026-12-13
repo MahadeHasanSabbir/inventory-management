@@ -48,7 +48,7 @@ class BillingInvoiceResource extends Resource
             ->defaultSort('id', 'desc')
             ->columns([
                 TextColumn::make('number')->label(__('billing.fields.number'))->searchable(),
-                TextColumn::make('company.name')->label(__('company.company'))->searchable(),
+                TextColumn::make('company.name')->label(__('company.company'))->searchable()->visibleFrom('md'),
                 TextColumn::make('plan')
                     ->label(__('billing.fields.plan'))
                     ->state(fn (BillingInvoice $record): string => $record->planLabel().' · '.$record->interval->getLabel())
@@ -61,7 +61,7 @@ class BillingInvoiceResource extends Resource
                 TextColumn::make('gateway')->label(__('billing.fields.gateway'))
                     ->formatStateUsing(fn (string $state): string => Company::gatewayOptions()[$state] ?? $state)
                     ->visibleFrom('lg'),
-                TextColumn::make('paid_at')->label(__('billing.fields.paid_at'))->dateTime()->placeholder('—')->sortable(),
+                TextColumn::make('paid_at')->label(__('billing.fields.paid_at'))->dateTime()->placeholder('—')->sortable()->visibleFrom('md'),
             ])
             ->filters([
                 SelectFilter::make('status')->label(__('billing.fields.status'))->options(BillingInvoiceStatus::class),

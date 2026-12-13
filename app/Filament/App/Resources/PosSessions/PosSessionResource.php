@@ -157,7 +157,7 @@ class PosSessionResource extends Resource
                     ->weight('bold')
                     ->description(fn (PosSession $record): string => $record->register->name),
                 TextColumn::make('cashier.name')->label(__('pos.fields.cashier'))->visibleFrom('sm'),
-                TextColumn::make('opened_at')->label(__('pos.fields.opened_at'))->dateTime()->sortable(),
+                TextColumn::make('opened_at')->label(__('pos.fields.opened_at'))->dateTime()->sortable()->visibleFrom('md'),
                 TextColumn::make('closed_at')
                     ->label(__('pos.fields.closed_at'))
                     ->dateTime()

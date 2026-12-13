@@ -16,6 +16,7 @@ use App\Filament\App\Support\CustomerSelect;
 use App\Filament\App\Support\DocumentCurrency;
 use App\Filament\App\Support\Inventory\StockItem;
 use App\Filament\App\Support\Inventory\WarehouseSelect;
+use App\Filament\App\Support\LineItemTable;
 use App\Filament\App\Support\Tenant;
 use App\Http\Controllers\InvoicePdfController;
 use App\Models\Customer;
@@ -38,7 +39,6 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\RepeatableEntry;
-use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
@@ -224,29 +224,25 @@ class SalesOrderResource extends Resource
                     ]),
                 RepeatableEntry::make('items')
                     ->label(__('sales.fields.items'))
-                    ->table([
-                        TableColumn::make(__('sales.fields.item')),
-                        TableColumn::make(__('sales.fields.quantity'))->alignEnd(),
-                        TableColumn::make(__('sales.fields.returned'))->alignEnd(),
-                        TableColumn::make(__('sales.fields.unit_price'))->alignEnd(),
-                        TableColumn::make(__('sales.fields.discount'))->alignEnd(),
-                        TableColumn::make(__('sales.fields.tax_rate'))->alignEnd(),
-                        TableColumn::make(__('sales.fields.line_total'))->alignEnd(),
-                    ])
+                    ->table(LineItemTable::columns())
                     ->schema([
                         TextEntry::make('item')
+                            ->label(__('sales.fields.item'))
                             ->state(fn (SalesOrderItem $record): string => (string) StockItem::label($record->variant))
                             ->belowContent(fn (SalesOrderItem $record): ?string => $record->batch?->label()),
-                        TextEntry::make('quantity')->formatStateUsing(fn ($state): string => Quantity::format($state))->alignEnd(),
+                        TextEntry::make('quantity')->label(__('sales.fields.quantity'))->formatStateUsing(fn ($state): string => Quantity::format($state))->alignEnd(),
                         TextEntry::make('returned_quantity')
+                            ->label(__('sales.fields.returned'))
                             ->formatStateUsing(fn ($state): string => (float) $state > 0 ? Quantity::format($state) : __('sales.none'))
                             ->alignEnd(),
                         TextEntry::make('unit_price')
+                            ->label(__('sales.fields.unit_price'))
                             ->state(fn (SalesOrderItem $record): string => MoneyFormatter::unitAmount($record->unit_price, $record->order->currency))
                             ->alignEnd(),
-                        TextEntry::make('discount_rate')->formatStateUsing(fn (string $state): string => TaxRate::formatRate($state))->alignEnd(),
-                        TextEntry::make('tax_rate')->formatStateUsing(fn (string $state): string => TaxRate::formatRate($state))->alignEnd(),
+                        TextEntry::make('discount_rate')->label(__('sales.fields.discount'))->formatStateUsing(fn (string $state): string => TaxRate::formatRate($state))->alignEnd(),
+                        TextEntry::make('tax_rate')->label(__('sales.fields.tax_rate'))->formatStateUsing(fn (string $state): string => TaxRate::formatRate($state))->alignEnd(),
                         TextEntry::make('line_total')
+                            ->label(__('sales.fields.line_total'))
                             ->state(fn (SalesOrderItem $record): string => MoneyFormatter::format($record->lineTotal()))
                             ->alignEnd(),
                     ]),
@@ -257,17 +253,13 @@ class SalesOrderResource extends Resource
                                 RepeatableEntry::make('payments')
                                     ->label(__('sales.payments'))
                                     ->placeholder(__('sales.help.no_payments'))
-                                    ->table([
-                                        TableColumn::make(__('sales.fields.number')),
-                                        TableColumn::make(__('sales.fields.paid_on')),
-                                        TableColumn::make(__('sales.fields.method')),
-                                        TableColumn::make(__('sales.fields.amount'))->alignEnd(),
-                                    ])
+                                    ->table(LineItemTable::columns())
                                     ->schema([
-                                        TextEntry::make('number')->belowContent(fn (SalesPayment $record): ?string => $record->reference),
-                                        TextEntry::make('paid_on')->date(),
-                                        TextEntry::make('method')->badge()->color(fn (SalesPayment $record): string => $record->kind->getColor()),
+                                        TextEntry::make('number')->label(__('sales.fields.number'))->belowContent(fn (SalesPayment $record): ?string => $record->reference),
+                                        TextEntry::make('paid_on')->label(__('sales.fields.paid_on'))->date(),
+                                        TextEntry::make('method')->label(__('sales.fields.method'))->badge()->color(fn (SalesPayment $record): string => $record->kind->getColor()),
                                         TextEntry::make('amount')
+                                            ->label(__('sales.fields.amount'))
                                             ->state(fn (SalesPayment $record): string => ($record->kind === PaymentKind::Refund ? '−' : '').MoneyFormatter::format($record->amount))
                                             ->alignEnd(),
                                     ]),
@@ -275,17 +267,15 @@ class SalesOrderResource extends Resource
                                     ->label(__('sales.returns'))
                                     ->placeholder(__('sales.help.no_returns'))
                                     ->visible(fn (SalesOrder $record): bool => $record->status->isFulfilled())
-                                    ->table([
-                                        TableColumn::make(__('sales.fields.number')),
-                                        TableColumn::make(__('sales.fields.returned_on')),
-                                        TableColumn::make(__('sales.fields.credit'))->alignEnd(),
-                                    ])
+                                    ->table(LineItemTable::columns())
                                     ->schema([
                                         TextEntry::make('number')
+                                            ->label(__('sales.fields.number'))
                                             ->url(fn (SalesReturn $record): string => SalesReturnResource::getUrl('view', ['record' => $record]))
                                             ->color('primary'),
-                                        TextEntry::make('returned_on')->date(),
+                                        TextEntry::make('returned_on')->label(__('sales.fields.returned_on'))->date(),
                                         TextEntry::make('credit_total')
+                                            ->label(__('sales.fields.credit'))
                                             ->state(fn (SalesReturn $record): string => MoneyFormatter::format($record->credit_total))
                                             ->alignEnd(),
                                     ]),
@@ -327,7 +317,7 @@ class SalesOrderResource extends Resource
                     ->label(__('sales.fields.number'))
                     ->searchable(['number', 'customer_reference', 'external_ref'])
                     ->weight('bold')
-                    ->description(fn (SalesOrder $record): string => $record->customer->name ?? __('sales.walk_in')),
+                    ->description(fn (SalesOrder $record): string => $record->customer->name ?? __('sales.walk_in'))->wrap(),
                 TextColumn::make('status')->label(__('sales.fields.status'))->badge(),
                 TextColumn::make('payment_status')
                     ->label(__('sales.fields.payment_status'))
@@ -336,7 +326,7 @@ class SalesOrderResource extends Resource
                 TextColumn::make('total')
                     ->label(__('sales.fields.total'))
                     ->state(fn (SalesOrder $record): string => MoneyFormatter::format($record->total))
-                    ->alignEnd(),
+                    ->alignEnd()->visibleFrom('md'),
                 TextColumn::make('ordered_on')->label(__('sales.fields.ordered_on'))->date()->sortable()->visibleFrom('md'),
             ])
             ->filters([

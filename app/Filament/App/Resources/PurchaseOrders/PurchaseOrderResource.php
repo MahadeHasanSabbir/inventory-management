@@ -12,6 +12,7 @@ use App\Filament\App\Resources\PurchaseOrders\Pages\ViewPurchaseOrder;
 use App\Filament\App\Support\DocumentCurrency;
 use App\Filament\App\Support\Inventory\StockItem;
 use App\Filament\App\Support\Inventory\WarehouseSelect;
+use App\Filament\App\Support\LineItemTable;
 use App\Filament\App\Support\Tenant;
 use App\Models\GoodsReceipt;
 use App\Models\PurchaseOrder;
@@ -32,7 +33,6 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\RepeatableEntry;
-use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
@@ -225,26 +225,22 @@ class PurchaseOrderResource extends Resource
                     ]),
                 RepeatableEntry::make('items')
                     ->label(__('purchasing.fields.items'))
-                    ->table([
-                        TableColumn::make(__('purchasing.fields.item')),
-                        TableColumn::make(__('purchasing.fields.quantity'))->alignEnd(),
-                        TableColumn::make(__('purchasing.fields.received'))->alignEnd(),
-                        TableColumn::make(__('purchasing.fields.unit_cost'))->alignEnd(),
-                        TableColumn::make(__('purchasing.fields.tax_rate'))->alignEnd(),
-                        TableColumn::make(__('purchasing.fields.line_total'))->alignEnd(),
-                    ])
+                    ->table(LineItemTable::columns())
                     ->schema([
-                        TextEntry::make('item')->state(fn (PurchaseOrderItem $record): string => (string) StockItem::label($record->variant)),
-                        TextEntry::make('quantity')->formatStateUsing(fn ($state): string => Quantity::format($state))->alignEnd(),
+                        TextEntry::make('item')->label(__('purchasing.fields.item'))->state(fn (PurchaseOrderItem $record): string => (string) StockItem::label($record->variant)),
+                        TextEntry::make('quantity')->label(__('purchasing.fields.quantity'))->formatStateUsing(fn ($state): string => Quantity::format($state))->alignEnd(),
                         TextEntry::make('received_quantity')
+                            ->label(__('purchasing.fields.received'))
                             ->formatStateUsing(fn ($state): string => Quantity::format($state))
                             ->color(fn (PurchaseOrderItem $record): string => $record->outstanding()->isZero() ? 'success' : 'warning')
                             ->alignEnd(),
                         TextEntry::make('unit_cost')
+                            ->label(__('purchasing.fields.unit_cost'))
                             ->state(fn (PurchaseOrderItem $record): string => MoneyFormatter::unitAmount($record->unit_cost, $record->order->currency))
                             ->alignEnd(),
-                        TextEntry::make('tax_rate')->formatStateUsing(fn (string $state): string => TaxRate::formatRate($state))->alignEnd(),
+                        TextEntry::make('tax_rate')->label(__('purchasing.fields.tax_rate'))->formatStateUsing(fn (string $state): string => TaxRate::formatRate($state))->alignEnd(),
                         TextEntry::make('line_total')
+                            ->label(__('purchasing.fields.line_total'))
                             ->state(fn (PurchaseOrderItem $record): string => MoneyFormatter::format($record->lineTotal()))
                             ->alignEnd(),
                     ]),
@@ -253,17 +249,14 @@ class PurchaseOrderResource extends Resource
                         RepeatableEntry::make('receipts')
                             ->label(__('purchasing.receipts'))
                             ->placeholder(__('purchasing.help.no_receipts'))
-                            ->table([
-                                TableColumn::make(__('purchasing.fields.number')),
-                                TableColumn::make(__('purchasing.fields.received_on')),
-                                TableColumn::make(__('purchasing.fields.warehouse')),
-                            ])
+                            ->table(LineItemTable::columns())
                             ->schema([
                                 TextEntry::make('number')
+                                    ->label(__('purchasing.fields.number'))
                                     ->url(fn (GoodsReceipt $record): string => GoodsReceiptResource::getUrl('view', ['record' => $record]))
                                     ->color('primary'),
-                                TextEntry::make('received_on')->date(),
-                                TextEntry::make('warehouse.name'),
+                                TextEntry::make('received_on')->label(__('purchasing.fields.received_on'))->date(),
+                                TextEntry::make('warehouse.name')->label(__('purchasing.fields.warehouse')),
                             ]),
                         Section::make()
                             ->schema([
@@ -288,12 +281,12 @@ class PurchaseOrderResource extends Resource
                     ->label(__('purchasing.fields.number'))
                     ->searchable()
                     ->weight('bold')
-                    ->description(fn (PurchaseOrder $record): string => $record->supplier->name),
+                    ->description(fn (PurchaseOrder $record): string => $record->supplier->name)->wrap(),
                 TextColumn::make('status')->label(__('purchasing.fields.status'))->badge(),
                 TextColumn::make('total')
                     ->label(__('purchasing.fields.total'))
                     ->state(fn (PurchaseOrder $record): string => MoneyFormatter::format($record->total))
-                    ->alignEnd(),
+                    ->alignEnd()->visibleFrom('md'),
                 TextColumn::make('ordered_on')->label(__('purchasing.fields.ordered_on'))->date()->sortable()->visibleFrom('md'),
                 TextColumn::make('expected_on')
                     ->label(__('purchasing.fields.expected_on'))

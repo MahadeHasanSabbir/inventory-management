@@ -51,7 +51,7 @@ class ProductsTable
                 TextColumn::make('price')
                     ->label(__('catalog.fields.price'))
                     ->state(fn (Product $record): string => self::priceRange($record))
-                    ->alignEnd(),
+                    ->alignEnd()->visibleFrom('sm'),
                 TextColumn::make('available_total')
                     ->label(__('inventory.fields.available'))
                     ->state(fn (Product $record): ?string => $record->track_stock ? Quantity::format($record->getAttribute('available_total') ?? 0) : null)

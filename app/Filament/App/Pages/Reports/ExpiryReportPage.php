@@ -53,7 +53,7 @@ class ExpiryReportPage extends ReportPage
                     ->wrap(),
                 TextColumn::make('lot')
                     ->label(__('reports.fields.lot'))
-                    ->sortable(),
+                    ->sortable()->visibleFrom('md'),
                 TextColumn::make('warehouse')
                     ->label(__('reports.fields.warehouse'))
                     ->sortable()
@@ -70,7 +70,7 @@ class ExpiryReportPage extends ReportPage
                     ->label(__('reports.fields.on_hand'))
                     ->formatStateUsing(fn ($state): string => Quantity::format((string) $state))
                     ->sortable()
-                    ->alignEnd(),
+                    ->alignEnd()->visibleFrom('md'),
                 TextColumn::make('value')
                     ->label(__('reports.fields.value'))
                     ->formatStateUsing(fn ($state): string => Tenant::money((string) $state))

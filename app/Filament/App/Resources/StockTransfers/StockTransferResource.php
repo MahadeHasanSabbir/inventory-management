@@ -10,6 +10,7 @@ use App\Filament\App\Resources\StockTransfers\Pages\ListStockTransfers;
 use App\Filament\App\Resources\StockTransfers\Pages\ViewStockTransfer;
 use App\Filament\App\Support\Inventory\StockItem;
 use App\Filament\App\Support\Inventory\WarehouseSelect;
+use App\Filament\App\Support\LineItemTable;
 use App\Models\StockTransfer;
 use App\Models\StockTransferLine;
 use App\Support\Inventory\Quantity;
@@ -22,7 +23,6 @@ use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\RepeatableEntry;
-use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
@@ -141,23 +141,18 @@ class StockTransferResource extends Resource
                     ]),
                 RepeatableEntry::make('lines')
                     ->label(__('inventory.fields.lines'))
-                    ->table([
-                        TableColumn::make(__('inventory.fields.item')),
-                        TableColumn::make(__('inventory.fields.batch')),
-                        TableColumn::make(__('inventory.fields.quantity'))->alignEnd(),
-                        TableColumn::make(__('inventory.fields.received'))->alignEnd(),
-                        TableColumn::make(__('inventory.fields.serials')),
-                    ])
+                    ->table(LineItemTable::columns())
                     ->schema([
-                        TextEntry::make('item')->state(fn (StockTransferLine $record): string => (string) StockItem::label($record->variant)),
-                        TextEntry::make('lot')->state(fn (StockTransferLine $record): string => $record->batch->lot_number ?? __('inventory.none')),
-                        TextEntry::make('quantity')->formatStateUsing(fn ($state): string => Quantity::format($state))->alignEnd(),
+                        TextEntry::make('item')->label(__('inventory.fields.item'))->state(fn (StockTransferLine $record): string => (string) StockItem::label($record->variant)),
+                        TextEntry::make('lot')->label(__('inventory.fields.batch'))->state(fn (StockTransferLine $record): string => $record->batch->lot_number ?? __('inventory.none')),
+                        TextEntry::make('quantity')->label(__('inventory.fields.quantity'))->formatStateUsing(fn ($state): string => Quantity::format($state))->alignEnd(),
                         TextEntry::make('received_quantity')
+                            ->label(__('inventory.fields.received'))
                             ->formatStateUsing(fn ($state): string => Quantity::format($state))
                             ->color(fn (StockTransferLine $record): ?string => $record->received_quantity !== null && (float) $record->received_quantity < (float) $record->quantity ? 'danger' : null)
                             ->placeholder(__('inventory.none'))
                             ->alignEnd(),
-                        TextEntry::make('serials')->state(fn (StockTransferLine $record): string => implode(', ', $record->serials ?? []) ?: __('inventory.none')),
+                        TextEntry::make('serials')->label(__('inventory.fields.serials'))->state(fn (StockTransferLine $record): string => implode(', ', $record->serials ?? []) ?: __('inventory.none')),
                     ]),
             ]);
     }
@@ -172,7 +167,7 @@ class StockTransferResource extends Resource
                     ->label(__('inventory.fields.number'))
                     ->searchable()
                     ->weight('bold')
-                    ->description(fn (StockTransfer $record): string => "{$record->fromWarehouse->name} → {$record->toWarehouse->name}"),
+                    ->description(fn (StockTransfer $record): string => "{$record->fromWarehouse->name} → {$record->toWarehouse->name}")->wrap(),
                 TextColumn::make('status')->label(__('inventory.fields.status'))->badge(),
                 TextColumn::make('lines_count')->label(__('inventory.fields.lines'))->alignEnd()->visibleFrom('sm'),
                 TextColumn::make('dispatched_at')->label(__('inventory.fields.dispatched_at'))->dateTime()->placeholder(__('inventory.none'))->visibleFrom('md'),
