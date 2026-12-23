@@ -7,6 +7,7 @@ use App\Enums\TrackingMode;
 use App\Filament\App\Resources\Brands\BrandResource;
 use App\Filament\App\Resources\Categories\CategoryResource;
 use App\Filament\App\Resources\Units\UnitResource;
+use App\Filament\App\Support\Forms\ImageUpload;
 use App\Filament\App\Support\Forms\MoneyInput;
 use App\Filament\App\Support\Forms\TranslatableInput;
 use App\Filament\App\Support\Tenant;
@@ -20,7 +21,6 @@ use App\Models\Unit;
 use App\Rules\ValidBarcode;
 use App\Support\Barcodes\InternalBarcode;
 use Filament\Actions\Action;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Repeater;
@@ -79,12 +79,10 @@ class ProductForm
                     ->options(fn (): array => TaxRate::query()->where('is_active', true)->orderBy('name')->get()->mapWithKeys(fn (TaxRate $rate): array => [$rate->id => $rate->label()])->all())
                     ->placeholder(__('catalog.no_tax')),
                 TranslatableInput::make('description', __('catalog.fields.description'), required: false, multiline: true, maxLength: 5000),
-                FileUpload::make('image_path')
+                ImageUpload::make('image_path')
                     ->label(__('catalog.fields.image'))
-                    ->image()
                     ->disk(Product::IMAGE_DISK)
                     ->directory(fn (): string => Product::imageDirectory(Tenant::company()->id))
-                    ->visibility('public')
                     ->maxSize(2048),
                 Toggle::make('is_active')
                     ->label(__('catalog.fields.active'))

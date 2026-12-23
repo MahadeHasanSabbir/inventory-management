@@ -100,6 +100,7 @@ return [
         'no_session' => 'আগে কাউন্টার খুলুন।',
         'empty_cart' => 'কার্ট খালি।',
         'item_not_found' => 'কার্টের একটি পণ্য আর নেই।',
+        'customer_not_found' => 'এই গ্রাহক আর নেই। অন্য গ্রাহক বেছে নিন।',
         'invalid_discount' => 'ছাড় ০ থেকে ১০০% এর মধ্যে হতে হবে।',
         'invalid_amount' => 'শূন্যের বেশি পরিমাণ লিখুন।',
         'payment_mismatch' => 'পেমেন্ট মোট :paid, কিন্তু বিক্রয় :total।',

@@ -94,6 +94,13 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-fzw3-cjhk-3239": "openspout: only its ODS/XLSX readers are affected and the app only writes files. Filament 5 needs openspout 4.x, which has no fix. Remove this before adding a spreadsheet import."
+                }
+            }
         }
     },
     "minimum-stability": "stable",

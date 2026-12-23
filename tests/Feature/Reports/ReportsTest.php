@@ -328,3 +328,26 @@ it('fills the dashboard', function () {
     Livewire::test(TopItems::class)->assertSee($this->soap->displayName())->assertSee(bdt('630.00'));
     Livewire::test(LowStockItems::class)->assertSee('RICE-5')->assertDontSee('SOAP-1');
 });
+
+it('exports text that looks like a formula as text', function () {
+    $rows = array_map(fn (string $name): array => ['name' => $name], ['=1+1', '+1+1', '-1+1', '@SUM(1)', '-5.000', '+8801712345678']);
+    $export = function (string $format) use ($rows): string {
+        ob_start();
+        SpreadsheetExport::download('test', $format, ['name' => 'Name'], $rows)->sendContent();
+
+        return (string) ob_get_clean();
+    };
+
+    // Plain numbers and phone numbers are left as they are.
+    expect($export('csv'))->toBe("\u{FEFF}Name\n'=1+1\n'+1+1\n'-1+1\n'@SUM(1)\n-5.000\n+8801712345678\n");
+
+    $file = tempnam(sys_get_temp_dir(), 'xlsx');
+    file_put_contents($file, $export('xlsx'));
+    $zip = new ZipArchive;
+    $zip->open($file);
+    $sheet = (string) $zip->getFromName('xl/worksheets/sheet1.xml');
+    $zip->close();
+    unlink($file);
+
+    expect($sheet)->toContain('<t>=1+1</t>')->not->toContain('<f>');
+});

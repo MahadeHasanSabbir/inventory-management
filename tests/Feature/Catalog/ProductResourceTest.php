@@ -11,6 +11,8 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
 use Filament\Forms\Components\Repeater;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -141,4 +143,43 @@ it('lets a cashier see products but not create, edit or delete them', function (
     $this->get("/app/{$this->company->slug}/products")->assertOk();
     $this->get("/app/{$this->company->slug}/products/create")->assertForbidden();
     $this->get("/app/{$this->company->slug}/products/{$product->id}/edit")->assertForbidden();
+});
+
+it('accepts photos but not SVG files as the product image', function () {
+    Storage::fake(Product::IMAGE_DISK);
+    $product = stockItem()->product;
+    $svg = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>';
+
+    Livewire::test(EditProduct::class, ['record' => $product->getKey()])
+        ->fillForm(['image_path' => UploadedFile::fake()->createWithContent('logo.svg', $svg)->mimeType('image/svg+xml')])
+        ->call('save')
+        ->assertHasFormErrors(['image_path']);
+    expect($product->fresh()->image_path)->toBeNull();
+
+    Livewire::test(EditProduct::class, ['record' => $product->getKey()])
+        ->fillForm(['image_path' => UploadedFile::fake()->image('photo.png')])
+        ->call('save')
+        ->assertHasNoFormErrors();
+    $path = $product->fresh()->image_path;
+    expect($path)->toStartWith(Product::imageDirectory($this->company->id));
+    Storage::disk(Product::IMAGE_DISK)->assertExists($path);
+
+    // Saving again keeps the picture.
+    Livewire::test(EditProduct::class, ['record' => $product->getKey()])->call('save')->assertHasNoFormErrors();
+    expect($product->fresh()->image_path)->toBe($path);
+});
+
+it('refuses an image path sent by the browser', function () {
+    Storage::fake(Product::IMAGE_DISK);
+    $product = stockItem()->product;
+    $foreign = Product::imageDirectory(Company::factory()->create()->id).'/theirs.png';
+    Storage::disk(Product::IMAGE_DISK)->put($foreign, 'x');
+
+    Livewire::test(EditProduct::class, ['record' => $product->getKey()])
+        ->set('data.image_path', ['x' => $foreign])
+        ->call('save')
+        ->assertHasFormErrors(['image_path']);
+
+    expect($product->fresh()->image_path)->toBeNull();
+    Storage::disk(Product::IMAGE_DISK)->assertExists($foreign);
 });

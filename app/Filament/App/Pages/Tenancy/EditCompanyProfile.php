@@ -3,9 +3,9 @@
 namespace App\Filament\App\Pages\Tenancy;
 
 use App\Filament\App\Concerns\CompanyFormFields;
+use App\Filament\App\Support\Forms\ImageUpload;
 use App\Models\Company;
 use App\Models\User;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -71,10 +71,8 @@ class EditCompanyProfile extends EditTenantProfile
                 ->columns(['default' => 1, 'md' => 2])
                 ->schema([
                     static::nameField(),
-                    FileUpload::make('logo_path')
+                    ImageUpload::make('logo_path')
                         ->label(__('company.fields.logo'))
-                        ->image()
-                        ->disk('public')
                         ->directory('company-logos')
                         ->maxSize(1024),
                     TextInput::make('email')->label(__('company.fields.email'))->email()->maxLength(255),

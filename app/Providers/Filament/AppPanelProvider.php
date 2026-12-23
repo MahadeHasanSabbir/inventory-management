@@ -59,11 +59,17 @@ class AppPanelProvider extends PanelProvider
             ->authenticatedRoutes(function (): void {
                 Route::get('invitations/{token}', AcceptInvitation::class)->name('invitations.accept');
             })
-            ->authenticatedTenantRoutes(function (): void {
-                Route::get('labels', LabelSheetController::class)->name('labels');
-                Route::get('purchase-orders/{purchaseOrder}/pdf', PurchaseOrderPdfController::class)->name('purchase-orders.pdf')->whereNumber('purchaseOrder');
-                Route::get('invoices/{invoice}/pdf', InvoicePdfController::class)->name('invoices.pdf')->whereNumber('invoice');
-                Route::get('pos/receipts/{order}', PosReceiptController::class)->name('pos.receipt')->whereNumber('order');
+            ->authenticatedTenantRoutes(function (Panel $panel): void {
+                // Filament adds these two checks to its own pages only.
+                Route::middleware([
+                    $panel->getEmailVerifiedMiddleware(),
+                    $panel->getMultiFactorAuthenticationRequiredMiddleware(),
+                ])->group(function (): void {
+                    Route::get('labels', LabelSheetController::class)->name('labels');
+                    Route::get('purchase-orders/{purchaseOrder}/pdf', PurchaseOrderPdfController::class)->name('purchase-orders.pdf')->whereNumber('purchaseOrder');
+                    Route::get('invoices/{invoice}/pdf', InvoicePdfController::class)->name('invoices.pdf')->whereNumber('invoice');
+                    Route::get('pos/receipts/{order}', PosReceiptController::class)->name('pos.receipt')->whereNumber('order');
+                });
             })
             // The camera barcode scanner, on the till only.
             ->renderHook(PanelsRenderHook::BODY_END, fn () => PointOfSale::scannerScript(), scopes: PointOfSale::class)

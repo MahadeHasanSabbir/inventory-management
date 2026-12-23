@@ -2,6 +2,8 @@
 
 namespace App\Support\Reports;
 
+use OpenSpout\Common\Entity\Cell;
+use OpenSpout\Common\Entity\Cell\StringCell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\CSV\Writer as CsvWriter;
 use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
@@ -29,7 +31,7 @@ final class SpreadsheetExport
         return response()->streamDownload(function () use ($format, $columns, $rows, $numeric): void {
             $writer = $format === 'csv' ? new CsvWriter : new XlsxWriter;
             $writer->openToFile('php://output');
-            $writer->addRow(Row::fromValues(array_values($columns)));
+            $writer->addRow(self::row(array_values($columns), $format));
             $keys = array_keys($columns);
             $numeric = array_flip($numeric);
 
@@ -46,7 +48,7 @@ final class SpreadsheetExport
                     };
                 }
 
-                $writer->addRow(Row::fromValues($values));
+                $writer->addRow(self::row($values, $format));
             }
 
             $writer->close();
@@ -55,5 +57,27 @@ final class SpreadsheetExport
                 ? 'text/csv; charset=UTF-8'
                 : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ]);
+    }
+
+    /**
+     * Text stays text: names typed by users must never run as formulas in the
+     * reader's spreadsheet. A workbook marks the cell as text; a CSV has no
+     * cell types, so text that would start a formula gets a leading apostrophe.
+     *
+     * @param  list<bool|float|int|string|null>  $values
+     */
+    private static function row(array $values, string $format): Row
+    {
+        return new Row(array_map(static function (bool|float|int|string|null $value) use ($format): Cell {
+            if (! is_string($value) || $value === '') {
+                return Cell::fromValue($value);
+            }
+
+            if ($format === 'csv' && ! is_numeric($value) && preg_match('/^[=+\-@\t\r]/', $value) === 1) {
+                $value = "'".$value;
+            }
+
+            return new StringCell($value, null);
+        }, $values));
     }
 }

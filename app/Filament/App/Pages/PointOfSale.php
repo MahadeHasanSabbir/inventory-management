@@ -44,6 +44,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Vite;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 
 /**
  * The till, built for a phone or tablet: scan (USB scanner, keyboard or the
@@ -76,8 +77,10 @@ class PointOfSale extends Page
      */
     public array $cart = [];
 
+    #[Locked]
     public ?int $customerId = null;
 
+    #[Locked]
     public ?string $customerName = null;
 
     /** The scan box. */

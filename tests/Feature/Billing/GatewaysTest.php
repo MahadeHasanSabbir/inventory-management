@@ -320,3 +320,16 @@ it('only accepts known gateways', function () {
     $this->post('/billing/paypal/webhook')->assertNotFound();
     expect(Company::GATEWAY_STRIPE)->toBe('stripe');
 });
+
+it('limits how often one address may call the payment routes', function () {
+    foreach (range(1, 120) as $i) {
+        stripeEvent('invoice.paid', [], 'whsec_wrong')->assertStatus(400);
+    }
+
+    stripeEvent('invoice.paid', [], 'whsec_wrong')->assertTooManyRequests();
+
+    // Counted apart from the page customers come back to, and from other addresses.
+    $this->get('/billing/sslcommerz/return/cancel')->assertRedirect('/');
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9']);
+    $this->post('/billing/stripe/webhook')->assertStatus(400);
+});

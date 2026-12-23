@@ -13,6 +13,8 @@ use App\Enums\SalesOrderStatus;
 use App\Enums\SerialStatus;
 use App\Enums\TrackingMode;
 use App\Models\Batch;
+use App\Models\Company;
+use App\Models\Customer;
 use App\Models\Invoice;
 use App\Models\PosRegister;
 use App\Models\PosSession;
@@ -187,4 +189,22 @@ it('closes a session with the cash counted against the cash expected', function 
         ->and((string) $closed->cashDifference()?->getAmount())->toBe('-10.00')
         ->and($closed->closing_note)->toBe('Short 10')
         ->and(fn () => app(ClosePosSession::class)($closed, $this->cashier, '990'))->toThrow(PosException::class);
+});
+
+it('refuses a customer of another company', function () {
+    $soap = stockItem(variant: ['price' => '100']);
+    receiveStock($soap, $this->shop, '5');
+    useCompany(Company::factory()->create());
+    $foreign = Customer::factory()->create();
+    useCompany($this->company);
+
+    $sell = fn (int $customerId): SalesOrder => app(CompletePosSale::class)(
+        $this->session, $this->cashier, [['variant_id' => $soap->id, 'quantity' => '1']], [['method' => 'cash', 'amount' => '100']], $customerId,
+    );
+
+    expect(fn () => $sell($foreign->id))->toThrow(PosException::class, __('pos.errors.customer_not_found'))
+        ->and(SalesOrder::query()->count())->toBe(0);
+
+    $own = Customer::factory()->create();
+    expect($sell($own->id)->customer_id)->toBe($own->id);
 });

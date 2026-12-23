@@ -155,6 +155,13 @@ it('checks webhook URLs', function (string $url, ?string $problem) {
     'loopback ip' => ['https://127.0.0.1/hooks', 'private'],
     'metadata ip' => ['https://169.254.169.254/latest', 'private'],
     'ipv6 loopback' => ['https://[::1]/hooks', 'private'],
+    'nat64 loopback' => ['https://[64:ff9b::7f00:1]/hooks', 'private'],
+    'nat64 metadata ip' => ['https://[64:ff9b::a9fe:a9fe]/latest', 'private'],
+    'nat64 public ip' => ['https://[64:ff9b::808:808]/hooks', null],
+    'local nat64' => ['https://[64:ff9b:1::a00:5]/hooks', 'private'],
+    'multicast' => ['https://224.0.0.1/hooks', 'private'],
+    'ipv6 multicast' => ['https://[ff02::1]/hooks', 'private'],
+    'public ipv6' => ['https://[2606:4700:4700::1111]/hooks', null],
     'credentials' => ['https://user:pass@shop.example/', 'invalid'],
 ]);
 

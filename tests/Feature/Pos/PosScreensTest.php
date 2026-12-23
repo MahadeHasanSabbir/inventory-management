@@ -21,6 +21,7 @@ use Brick\Money\Money;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\Testing\TestAction;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -183,3 +184,9 @@ it('lets managers set up registers and review sessions, and not cashiers', funct
     $this->get("/app/{$this->company->slug}/pos-registers")->assertForbidden();
     $this->get("/app/{$this->company->slug}/pos-sessions")->assertForbidden();
 });
+
+it('does not let the browser set the customer directly', function () {
+    openTill();
+
+    Livewire::test(PointOfSale::class)->set('customerId', 1);
+})->throws(CannotUpdateLockedPropertyException::class);

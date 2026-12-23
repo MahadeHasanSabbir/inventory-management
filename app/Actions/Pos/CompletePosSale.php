@@ -9,6 +9,7 @@ use App\Enums\PaymentKind;
 use App\Enums\PaymentMethod;
 use App\Enums\SalesChannel;
 use App\Enums\TrackingMode;
+use App\Models\Customer;
 use App\Models\PosSession;
 use App\Models\ProductVariant;
 use App\Models\SalesOrder;
@@ -112,6 +113,11 @@ final class CompletePosSale
 
         if ($lines === []) {
             throw PosException::because('empty_cart');
+        }
+
+        // The id comes from the browser; only this company's customers are found.
+        if ($customerId !== null && Customer::query()->whereKey($customerId)->doesntExist()) {
+            throw PosException::because('customer_not_found');
         }
 
         $variants = ProductVariant::query()->with('product.taxRate')

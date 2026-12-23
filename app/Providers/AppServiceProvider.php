@@ -36,6 +36,11 @@ class AppServiceProvider extends ServiceProvider
         // Lazy loading, silently discarded attributes and missing attributes are bugs.
         Model::shouldBeStrict(! $this->app->isProduction());
 
+        // Payment gateway calls, per address and route: far above what a gateway
+        // sends, because a refused payment notice may not be sent again.
+        RateLimiter::for('billing', fn (Request $request): Limit => Limit::perMinute(120)
+            ->by($request->route()?->getName().':'.$request->ip()));
+
         // API requests per token per minute, as the company's plan allows.
         RateLimiter::for('api', function (Request $request): Limit {
             $company = ApiCompany::of($request);
