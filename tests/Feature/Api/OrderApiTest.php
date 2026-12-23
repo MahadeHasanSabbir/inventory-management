@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Sales\IdempotencyConflict;
 use App\Enums\ApiAbility;
 use App\Enums\CompanyRole;
 use App\Enums\SalesChannel;
@@ -15,8 +16,10 @@ use App\Models\StockMovement;
 use App\Models\StockReservation;
 use App\Models\TaxRate;
 use App\Models\Warehouse;
+use App\Support\Errors\UserFacingException;
 use App\Support\Money\MoneyFormatter;
 use Brick\Money\Money;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Testing\TestResponse;
 
 beforeEach(function () {
@@ -145,6 +148,17 @@ it('replays a repeated request and refuses a reused key', function () {
         ->assertJsonPath('error.code', 'idempotency_key_reused');
 
     placeOrder($body, null)->assertStatus(400)->assertJsonPath('error.code', 'idempotency_key_missing');
+});
+
+it('answers business-rule refusals without reporting them as errors', function () {
+    Exceptions::fake();
+
+    placeOrder(['items' => [['sku' => 'TEA-100', 'quantity' => 50]]])->assertUnprocessable();
+    placeOrder(['items' => [['sku' => 'TEA-100', 'quantity' => 1]]], 'key-b')->assertCreated();
+    placeOrder(['items' => [['sku' => 'TEA-100', 'quantity' => 2]]], 'key-b')->assertStatus(409);
+
+    Exceptions::assertNotReported(UserFacingException::class);
+    Exceptions::assertNotReported(IdempotencyConflict::class);
 });
 
 it('reports unknown items, customers and warehouses as validation errors', function () {

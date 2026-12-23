@@ -1,9 +1,11 @@
 <?php
 
+use App\Actions\Sales\IdempotencyConflict;
 use App\Http\Api\ApiErrors;
 use App\Http\Middleware\Api\SetApiCompany;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
+use App\Support\Errors\UserFacingException;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -36,6 +38,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : route('filament.app.auth.login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Business-rule refusals are answers (422/409), not faults: don't log them as errors.
+        $exceptions->dontReport([UserFacingException::class, IdempotencyConflict::class]);
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

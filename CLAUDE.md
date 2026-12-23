@@ -71,7 +71,7 @@ Feature tests use `RefreshDatabase` and sync permissions before each test. The h
 **Localization (en + bn):**
 - Every key in `lang/en/*.php` must exist in `lang/bn/*.php` with the same placeholders. `TranslationParityTest` enforces this.
 - `lang/bn.json` holds JSON strings.
-- PDFs use mPDF (`App\Support\Pdf\PdfFactory`) with Noto Sans Bengali. Don't switch to dompdf, because it can't shape Bangla conjuncts.
+- PDFs use mPDF (`App\Support\Pdf\PdfFactory`) with Hind Siliguri for Bangla (`config/pdf.php`; mPDF can't read Noto Sans Bengali's GPOS tables). Don't switch to dompdf, because it can't shape Bangla conjuncts.
 
 **Mobile:** every screen must work at 360px wide. Use responsive table columns (`visibleFrom('md')`), single-column forms on mobile, and `inputMode('decimal')` for quantities and prices.
 
