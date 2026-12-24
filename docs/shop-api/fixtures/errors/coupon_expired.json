@@ -1,0 +1,9 @@
+{
+  "status": 422,
+  "body": {
+    "error": {
+      "code": "coupon_expired",
+      "message": "This coupon has expired."
+    }
+  }
+}

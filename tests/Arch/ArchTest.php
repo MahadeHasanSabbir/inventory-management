@@ -9,11 +9,14 @@ use App\Models\Concerns\ScopedToCompany;
 use App\Models\Concerns\WrittenByStockService;
 use App\Models\FailedJob;
 use App\Models\GoodsReceiptItem;
+use App\Models\ImageRendition;
 use App\Models\Lead;
 use App\Models\LoginEvent;
 use App\Models\NumberSequence;
+use App\Models\ProductSlug;
 use App\Models\SalesOrderItemAllocation;
 use App\Models\SerialNumber;
+use App\Models\ShopCouponUse;
 use App\Models\StockCountLine;
 use App\Models\StockLevel;
 use App\Models\StockMovement;
@@ -74,6 +77,11 @@ arch('tenant records keep an audit trail')
         VariantMetric::class,
         NumberSequence::class,
         WebhookDelivery::class,
+        ImageRendition::class,
+        // Kept by Product, whose own trail has the slug change.
+        ProductSlug::class,
+        // Kept by the order.
+        ShopCouponUse::class,
     ]);
 
 arch('no debugging leftovers')

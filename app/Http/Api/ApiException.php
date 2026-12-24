@@ -10,7 +10,10 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
  */
 final class ApiException extends HttpException
 {
-    public function __construct(int $status, public readonly string $errorCode, string $message)
+    /**
+     * @param  array<string, mixed>  $details  added next to the code and message
+     */
+    public function __construct(int $status, public readonly string $errorCode, string $message, public readonly array $details = [])
     {
         parent::__construct($status, $message);
     }

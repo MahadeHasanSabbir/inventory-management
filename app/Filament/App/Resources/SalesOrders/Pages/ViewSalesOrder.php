@@ -6,11 +6,14 @@ use App\Actions\Sales\CancelSalesOrder;
 use App\Actions\Sales\ConfirmSalesOrder;
 use App\Actions\Sales\FulfilSalesOrder;
 use App\Actions\Sales\RecordSalesPayment;
+use App\Actions\Sales\UpdateDelivery;
+use App\Enums\DeliveryStatus;
 use App\Enums\PaymentKind;
 use App\Enums\PaymentMethod;
 use App\Enums\SerialStatus;
 use App\Enums\TrackingMode;
 use App\Filament\App\Resources\SalesOrders\SalesOrderResource;
+use App\Filament\App\Resources\SalesOrders\Schemas\OnlineOrder;
 use App\Filament\App\Support\DomainActionRunner;
 use App\Filament\App\Support\Inventory\StockItem;
 use App\Filament\App\Support\Tenant;
@@ -20,6 +23,7 @@ use App\Models\Invoice;
 use App\Models\SalesOrder;
 use App\Models\SalesOrderItem;
 use App\Models\SerialNumber;
+use App\Services\Shop\ShopPayments;
 use App\Support\Inventory\Quantity;
 use Brick\Money\Money;
 use Closure;
@@ -43,7 +47,7 @@ class ViewSalesOrder extends ViewRecord
     protected function resolveRecord(int|string $key): Model
     {
         return parent::resolveRecord($key)->load([
-            'customer', 'warehouse', 'invoice', 'items.variant.product', 'items.batch', 'payments', 'returns',
+            'customer', 'warehouse', 'invoice', 'items.variant.product', 'items.batch', 'payments', 'returns', 'delivery', 'shopPayments',
         ]);
     }
 
@@ -66,10 +70,35 @@ class ViewSalesOrder extends ViewRecord
                 ->authorize('fulfil')
                 ->modalDescription(fn (SalesOrder $record): string => __('sales.help.fulfil', ['warehouse' => $record->warehouse->name]))
                 ->modalSubmitActionLabel(__('sales.actions.fulfil'))
-                ->schema(fn (SalesOrder $record): array => $this->serialFields($record))
+                ->schema(fn (SalesOrder $record): array => [
+                    ...$this->serialFields($record),
+                    ...($record->delivery === null ? [] : OnlineOrder::trackingFields($record->delivery)),
+                ])
                 ->action(fn (SalesOrder $record, array $data, FulfilSalesOrder $fulfil) => $this->runAndReload(
-                    fn (): Invoice => $fulfil($record, Tenant::user(), $data['serials'] ?? []),
+                    fn (): Invoice => $fulfil($record, Tenant::user(), $data['serials'] ?? [], OnlineOrder::tracking($data)),
                     fn (Invoice $invoice): string => __('sales.notifications.fulfilled', ['number' => $invoice->number]),
+                )),
+            Action::make('updateDelivery')
+                ->label(__('shop.order.update_delivery'))
+                ->icon(Heroicon::OutlinedMapPin)
+                ->color('gray')
+                ->authorize('updateDelivery')
+                ->schema(fn (SalesOrder $record): array => $record->delivery === null ? [] : [
+                    OnlineOrder::statusField($record->delivery),
+                    ...OnlineOrder::trackingFields($record->delivery),
+                ])
+                ->action(fn (SalesOrder $record, array $data, UpdateDelivery $update) => $this->runAndReload(
+                    fn () => $update($record, DeliveryStatus::from($data['status']), OnlineOrder::tracking($data)), __('shop.order.delivery_updated'),
+                )),
+            Action::make('markRefunded')
+                ->label(__('shop.order.mark_refunded'))
+                ->icon(Heroicon::OutlinedReceiptRefund)
+                ->color('warning')
+                ->requiresConfirmation()
+                ->modalDescription(__('shop.order.mark_refunded_help'))
+                ->visible(fn (SalesOrder $record): bool => OnlineOrder::refundsDue($record)->isNotEmpty() && Tenant::allows('sales.payments'))
+                ->action(fn (SalesOrder $record, ShopPayments $payments) => $this->runAndReload(
+                    fn () => OnlineOrder::refundsDue($record)->each($payments->markRefunded(...)), __('shop.order.marked_refunded'),
                 )),
             Action::make('recordPayment')
                 ->label(__('sales.actions.record_payment'))

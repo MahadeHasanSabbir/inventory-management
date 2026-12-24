@@ -251,5 +251,5 @@ it('prunes old delivery logs across companies', function () {
 });
 
 it('lists every event in the enum', function () {
-    expect(WebhookEvent::values())->toBe(['stock.changed', 'product.updated', 'order.status_changed']);
+    expect(WebhookEvent::values())->toBe(['stock.changed', 'product.updated', 'order.status_changed', 'shop.updated', 'order.delivery_changed']);
 });

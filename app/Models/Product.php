@@ -5,8 +5,11 @@ namespace App\Models;
 use App\Billing\PlanLimits;
 use App\Enums\TrackingMode;
 use App\Models\Concerns\BelongsToCompany;
+use App\Models\Concerns\HasCompanySlug;
+use App\Models\Concerns\HasImages;
 use App\Models\Concerns\RecordsActivity;
 use App\Models\Concerns\Translatable;
+use App\Support\Images\ResponsiveImages;
 use App\Support\Tenancy\CurrentCompany;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -16,7 +19,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * A sellable item. Stock, prices and barcodes live on its variants; a simple
@@ -34,24 +36,32 @@ use Illuminate\Support\Facades\Storage;
  * @property bool $track_stock
  * @property bool $is_active
  * @property string|null $image_path
+ * @property string $slug
+ * @property bool $is_online listed in the online shop
+ * @property bool $is_featured
+ * @property list<string>|null $gallery more pictures, by path
+ * @property list<array{name: array<string, string|null>, value: array<string, string|null>}>|null $specifications
+ * @property string|null $meta_title
+ * @property string|null $meta_description
  */
 #[Fillable([
     'category_id', 'brand_id', 'unit_id', 'tax_rate_id', 'name', 'description',
     'tracking_mode', 'track_stock', 'is_active', 'image_path',
+    'slug', 'is_online', 'is_featured', 'gallery', 'specifications', 'meta_title', 'meta_description',
 ])]
 class Product extends Model
 {
-    use BelongsToCompany, RecordsActivity, SoftDeletes, Translatable;
+    use BelongsToCompany, HasCompanySlug, HasImages, RecordsActivity, SoftDeletes, Translatable;
 
     /** @use HasFactory<ProductFactory> */
     use HasFactory;
 
-    public const string IMAGE_DISK = 'public';
+    public const string IMAGE_DISK = ResponsiveImages::DISK;
 
     /**
      * @var list<string>
      */
-    public array $translatable = ['name', 'description'];
+    public array $translatable = ['name', 'description', 'meta_title', 'meta_description'];
 
     /**
      * @var array<string, mixed>
@@ -66,6 +76,12 @@ class Product extends Model
         'track_stock' => true,
         'is_active' => true,
         'image_path' => null,
+        'is_online' => false,
+        'is_featured' => false,
+        'gallery' => null,
+        'specifications' => null,
+        'meta_title' => null,
+        'meta_description' => null,
     ];
 
     protected function casts(): array
@@ -74,6 +90,10 @@ class Product extends Model
             'tracking_mode' => TrackingMode::class,
             'track_stock' => 'boolean',
             'is_active' => 'boolean',
+            'is_online' => 'boolean',
+            'is_featured' => 'boolean',
+            'gallery' => 'array',
+            'specifications' => 'array',
         ];
     }
 
@@ -91,19 +111,43 @@ class Product extends Model
             $product->variants()->delete();
         });
 
-        static::updated(function (Product $product): void {
-            $previous = $product->getOriginal('image_path');
+        // Old shop links keep working, unless another product has taken the address.
+        static::saved(function (Product $product): void {
+            $previous = $product->getOriginal('slug');
 
-            if ($product->wasChanged('image_path') && is_string($previous)) {
-                Storage::disk(self::IMAGE_DISK)->delete($previous);
+            if ($previous === $product->slug) {
+                return;
+            }
+
+            ProductSlug::query()->where('slug', $product->slug)->delete();
+
+            if (is_string($previous)) {
+                ProductSlug::query()->updateOrCreate(['slug' => $previous], ['product_id' => $product->id]);
             }
         });
+    }
 
-        static::forceDeleted(function (Product $product): void {
-            if ($product->image_path !== null) {
-                Storage::disk(self::IMAGE_DISK)->delete($product->image_path);
-            }
-        });
+    /**
+     * @return list<string>
+     */
+    protected static function imageColumns(): array
+    {
+        return ['image_path', 'gallery'];
+    }
+
+    protected function slugSource(): string
+    {
+        return (string) $this->getTranslation('name', 'en');
+    }
+
+    /**
+     * Its pictures in order, the main one first.
+     *
+     * @return list<string>
+     */
+    public function images(): array
+    {
+        return array_values(array_filter([$this->image_path, ...($this->gallery ?? [])]));
     }
 
     public static function imageDirectory(int $companyId): string

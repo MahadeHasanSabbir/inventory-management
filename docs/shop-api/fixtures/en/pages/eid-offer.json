@@ -1,0 +1,19 @@
+{
+  "data": {
+    "slug": "eid-offer",
+    "type": "landing",
+    "title": "Eid offer",
+    "excerpt": "10% off with EID10.",
+    "image": {
+      "url": "/fixtures/images/cotton-panjabi-800.webp",
+      "srcset": "/fixtures/images/cotton-panjabi-400.webp 400w, /fixtures/images/cotton-panjabi-800.webp 800w, /fixtures/images/cotton-panjabi-1200.webp 1200w",
+      "alt": "Eid offer"
+    },
+    "published_at": "2026-12-20T04:00:00+00:00",
+    "html": "<h1>10% off everything</h1><p>Use the code <strong>EID10</strong> at checkout.</p>",
+    "seo": {
+      "title": "Eid offer",
+      "description": "10% off with EID10."
+    }
+  }
+}

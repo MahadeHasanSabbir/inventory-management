@@ -1,0 +1,9 @@
+{
+  "status": 422,
+  "body": {
+    "error": {
+      "code": "coupon_invalid",
+      "message": "This coupon does not exist."
+    }
+  }
+}

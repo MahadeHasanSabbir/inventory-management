@@ -130,7 +130,8 @@ return [
     'channels' => [
         'manual' => 'Manual',
         'pos' => 'Point of sale',
-        'api' => 'Online shop',
+        'api' => 'Connected shop (API)',
+        'shop' => 'Online shop',
     ],
 
     'payment_methods' => [
@@ -168,6 +169,8 @@ return [
         'warehouse_inactive' => ':warehouse is inactive.',
         'invalid_rate' => 'Enter an exchange rate above zero.',
         'item_inactive' => ':item is no longer sold.',
+        'awaits_payment' => 'The customer has not paid for this order online yet.',
+        'delivery_status' => 'The delivery can’t be set to “:status” now.',
         'not_confirmed' => 'Only confirmed orders can be shipped.',
         'cannot_cancel' => 'Only drafts and confirmed orders can be cancelled. Take shipped goods back with a return.',
         'has_payments' => 'Refund the money taken for this order before cancelling it.',

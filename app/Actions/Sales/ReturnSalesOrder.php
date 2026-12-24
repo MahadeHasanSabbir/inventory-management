@@ -2,6 +2,7 @@
 
 namespace App\Actions\Sales;
 
+use App\Enums\DeliveryStatus;
 use App\Enums\StockMovementType;
 use App\Enums\TrackingMode;
 use App\Models\SalesOrder;
@@ -23,6 +24,7 @@ use Illuminate\Support\Facades\DB;
  * the cost it shipped at, into the lot it came from) or is written off, and
  * the customer is credited its share of the line with tax. The credit lowers
  * what the order owes; money already paid beyond that is refunded separately.
+ * An online order is returned once all of its goods are.
  */
 final class ReturnSalesOrder
 {
@@ -112,6 +114,13 @@ final class ReturnSalesOrder
 
             $order->returned_total = $order->returned_total->plus($return->credit_total);
             $order->save();
+
+            $delivery = $order->shopDelivery();
+
+            if ($delivery !== null && collect($items)->every(fn (SalesOrderItem $item): bool => $item->id === $delivery->sales_order_item_id || $item->returnable()->isZero())) {
+                $delivery->moveTo(DeliveryStatus::Returned);
+                $delivery->save();
+            }
 
             return $return;
         });

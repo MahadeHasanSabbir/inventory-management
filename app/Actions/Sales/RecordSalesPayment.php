@@ -25,9 +25,10 @@ final class RecordSalesPayment
      * Taken at a till: pos_session_id is the order's own till session (still open), and
      * tendered the cash handed over for a cash payment, at least its amount.
      *
+     * @param  User|null  $user  null when the payment gateway confirmed it
      * @param  array{amount: Money|string|int, method: PaymentMethod|string, paid_on?: string|null, reference?: string|null, note?: string|null, pos_session_id?: int|null, tendered?: Money|string|int|null}  $data
      */
-    public function __invoke(SalesOrder $order, User $user, PaymentKind $kind, array $data): SalesPayment
+    public function __invoke(SalesOrder $order, ?User $user, PaymentKind $kind, array $data): SalesPayment
     {
         return DB::transaction(function () use ($order, $user, $kind, $data): SalesPayment {
             $order = SalesOrder::query()->lockForUpdate()->findOrFail($order->id);
@@ -61,11 +62,18 @@ final class RecordSalesPayment
                 'paid_on' => filled($data['paid_on'] ?? null) ? $data['paid_on'] : app(CurrentCompany::class)->require()->today()->toDateString(),
                 'reference' => filled($data['reference'] ?? null) ? trim((string) $data['reference']) : null,
                 'note' => filled($data['note'] ?? null) ? $data['note'] : null,
-                'created_by' => $user->id,
+                'created_by' => $user?->id,
             ]);
 
             $order->paid_total = $kind === PaymentKind::Payment ? $order->paid_total->plus($amount) : $order->paid_total->minus($amount);
             $order->save();
+
+            // An online order with money in it no longer cancels itself.
+            $delivery = $order->shopDelivery();
+
+            if ($kind === PaymentKind::Payment && $delivery?->awaitsPayment()) {
+                $delivery->update(['payment_expires_at' => null]);
+            }
 
             return $payment;
         });

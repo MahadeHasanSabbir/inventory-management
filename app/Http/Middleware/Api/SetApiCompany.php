@@ -24,7 +24,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class SetApiCompany
 {
-    private const array READ_ONLY_POSTS = ['api.v1.stock.check'];
+    /** POSTs that change nothing, and the one that only records money already taken. */
+    private const array READ_ONLY_POSTS = ['api.v1.stock.check', 'api.v1.shop.quote', 'api.v1.shop.orders.track', 'api.v1.shop.orders.payment.check'];
 
     public function __construct(private readonly CurrentCompany $current) {}
 
@@ -60,7 +61,7 @@ final class SetApiCompany
     }
 
     /**
-     * GET requests, and POSTs that only look things up (checking a cart).
+     * GET requests, and the POSTs above.
      */
     private function onlyReads(Request $request): bool
     {

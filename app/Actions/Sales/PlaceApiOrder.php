@@ -11,7 +11,6 @@ use App\Support\Localization\Regions;
 use App\Support\Money\CurrencyConverter;
 use App\Support\Tenancy\CurrentCompany;
 use Brick\Math\BigDecimal;
-use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -20,9 +19,7 @@ use Illuminate\Validation\ValidationException;
  * at once, so its stock is reserved (lots first-expiry-first-out). Either
  * all of that happens or nothing does.
  *
- * Safe to retry: the shop sends an idempotency key, and a repeat of the same
- * request returns the order already made. The same key with a different
- * request is refused.
+ * Safe to retry: the shop sends an idempotency key (OrderIdempotency).
  *
  * Lines without a price use the catalog price, converted into the order's
  * currency; tax comes from the product's tax rate.
@@ -47,48 +44,16 @@ final class PlaceApiOrder
      */
     public function __invoke(array $data, string $idempotencyKey): array
     {
-        $hash = self::fingerprint($data);
-
-        if ($existing = $this->existing($idempotencyKey)) {
-            return [$this->replay($existing, $hash), false];
-        }
-
-        try {
-            return [$this->place($data, $idempotencyKey, $hash), true];
-        } catch (UniqueConstraintViolationException $e) {
-            // Another request with the same key got there first.
-            $existing = $this->existing($idempotencyKey) ?? throw $e;
-
-            return [$this->replay($existing, $hash), false];
-        }
+        return OrderIdempotency::once($idempotencyKey, $data, fn (array $key): SalesOrder => $this->place($data, $key));
     }
 
     /**
      * @param  array<string, mixed>  $data
+     * @param  array{idempotency_key: string, idempotency_hash: string}  $key
      */
-    private static function fingerprint(array $data): string
+    private function place(array $data, array $key): SalesOrder
     {
-        $canonical = function (mixed $value) use (&$canonical): mixed {
-            if (! is_array($value)) {
-                return is_int($value) || is_float($value) ? (string) $value : $value;
-            }
-
-            if (! array_is_list($value)) {
-                ksort($value);
-            }
-
-            return array_map($canonical, $value);
-        };
-
-        return hash('sha256', (string) json_encode($canonical($data)));
-    }
-
-    /**
-     * @param  array<string, mixed>  $data
-     */
-    private function place(array $data, string $idempotencyKey, string $hash): SalesOrder
-    {
-        return DB::transaction(function () use ($data, $idempotencyKey, $hash): SalesOrder {
+        return DB::transaction(function () use ($data, $key): SalesOrder {
             $customer = $this->customer($data);
             $warehouse = $this->warehouse($data['warehouse_id'] ?? null);
             $currency = $this->currency($data['currency'] ?? null, $customer);
@@ -107,8 +72,7 @@ final class PlaceApiOrder
             $order->forceFill([
                 'channel' => SalesChannel::Api,
                 'external_ref' => $data['external_ref'] ?? null,
-                'idempotency_key' => $idempotencyKey,
-                'idempotency_hash' => $hash,
+                ...$key,
             ])->save();
 
             foreach ($data['items'] as $index => $line) {
@@ -127,20 +91,6 @@ final class PlaceApiOrder
 
             return $order->refresh();
         });
-    }
-
-    private function existing(string $idempotencyKey): ?SalesOrder
-    {
-        return SalesOrder::query()->where('idempotency_key', $idempotencyKey)->first();
-    }
-
-    private function replay(SalesOrder $order, string $hash): SalesOrder
-    {
-        if ($order->getAttribute('idempotency_hash') !== $hash) {
-            throw IdempotencyConflict::forKey();
-        }
-
-        return $order;
     }
 
     /**

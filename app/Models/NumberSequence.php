@@ -34,18 +34,17 @@ class NumberSequence extends Model
     public static function next(string $key, string $prefix, int $digits = 6): string
     {
         return DB::transaction(function () use ($key, $prefix, $digits): string {
-            static::query()->insertOrIgnore([
-                'company_id' => app(CurrentCompany::class)->require()->getKey(),
-                'key' => $key,
-                'last_number' => 0,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+            // One statement, which takes the exclusive lock at once. An insert that finds the row takes
+            // a shared lock, and two transactions that both want more than that deadlock.
+            static::query()->upsert(
+                ['company_id' => app(CurrentCompany::class)->require()->getKey(), 'key' => $key, 'last_number' => 1],
+                ['company_id', 'key'],
+                ['last_number' => DB::raw('last_number + 1')],
+            );
 
-            $sequence = static::query()->where('key', $key)->lockForUpdate()->firstOrFail();
-            $sequence->increment('last_number');
+            $number = static::query()->where('key', $key)->lockForUpdate()->firstOrFail()->last_number;
 
-            return $prefix.str_pad((string) $sequence->last_number, $digits, '0', STR_PAD_LEFT);
+            return $prefix.str_pad((string) $number, $digits, '0', STR_PAD_LEFT);
         });
     }
 }

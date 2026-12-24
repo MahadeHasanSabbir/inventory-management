@@ -16,6 +16,8 @@ enum WebhookEvent: string implements HasDescription, HasLabel
     case StockChanged = 'stock.changed';
     case ProductUpdated = 'product.updated';
     case OrderStatusChanged = 'order.status_changed';
+    case ShopUpdated = 'shop.updated';
+    case OrderDeliveryChanged = 'order.delivery_changed';
 
     public function getLabel(): string
     {

@@ -1,0 +1,9 @@
+{
+  "status": 422,
+  "body": {
+    "error": {
+      "code": "not_sellable",
+      "message": "Black Tea · 200 g is no longer sold."
+    }
+  }
+}

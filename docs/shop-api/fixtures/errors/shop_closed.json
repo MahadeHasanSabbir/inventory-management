@@ -1,0 +1,9 @@
+{
+  "status": 404,
+  "body": {
+    "error": {
+      "code": "shop_closed",
+      "message": "The shop is closed for now."
+    }
+  }
+}

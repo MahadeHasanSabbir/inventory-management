@@ -1,0 +1,9 @@
+{
+  "status": 429,
+  "body": {
+    "error": {
+      "code": "too_many_requests",
+      "message": "Too many requests. Wait a moment and try again."
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "data": [
+    {
+      "slug": "eid-offer",
+      "type": "landing",
+      "title": "ঈদ অফার",
+      "excerpt": "EID10 কোডে ১০% ছাড়।",
+      "image": {
+        "url": "/fixtures/images/cotton-panjabi-800.webp",
+        "srcset": "/fixtures/images/cotton-panjabi-400.webp 400w, /fixtures/images/cotton-panjabi-800.webp 800w, /fixtures/images/cotton-panjabi-1200.webp 1200w",
+        "alt": "ঈদ অফার"
+      },
+      "published_at": "2026-12-20T04:00:00+00:00"
+    },
+    {
+      "slug": "how-to-brew-tea",
+      "type": "post",
+      "title": "ভালো চা বানানোর উপায়",
+      "excerpt": "ছোট তিনটি পরিবর্তনেই বড় পার্থক্য।",
+      "image": {
+        "url": "/fixtures/images/black-tea-800.webp",
+        "srcset": "/fixtures/images/black-tea-400.webp 400w, /fixtures/images/black-tea-800.webp 800w, /fixtures/images/black-tea-1200.webp 1200w",
+        "alt": "ভালো চা বানানোর উপায়"
+      },
+      "published_at": "2026-12-15T04:00:00+00:00"
+    },
+    {
+      "slug": "about-us",
+      "type": "page",
+      "title": "আমাদের সম্পর্কে",
+      "excerpt": "আমরা কারা।",
+      "image": null,
+      "published_at": "2026-11-01T06:00:00+00:00"
+    },
+    {
+      "slug": "return-policy",
+      "type": "page",
+      "title": "ফেরত নীতি",
+      "excerpt": "৭ দিনের মধ্যে ফেরত।",
+      "image": null,
+      "published_at": "2026-11-01T06:00:00+00:00"
+    }
+  ],
+  "links": {
+    "first": "http://127.0.0.1:8000/api/v1/shop/pages?locale=bn&page=1",
+    "last": "http://127.0.0.1:8000/api/v1/shop/pages?locale=bn&page=1",
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "current_page": 1,
+    "last_page": 1,
+    "per_page": 24,
+    "total": 4
+  }
+}

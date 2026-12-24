@@ -2,6 +2,7 @@
 
 namespace App\Actions\Sales;
 
+use App\Enums\DeliveryStatus;
 use App\Enums\SalesOrderStatus;
 use App\Enums\StockMovementType;
 use App\Models\Invoice;
@@ -18,7 +19,8 @@ use Illuminate\Support\Facades\DB;
  * Ships a confirmed order in full: its reserved stock is issued (serial items
  * need one serial per unit), each line's cost is taken for profit reports,
  * what shipped from which lot is recorded for returns, and the invoice is
- * issued, due after the customer's payment terms.
+ * issued, due after the customer's payment terms. An online order's delivery
+ * becomes shipped.
  */
 final class FulfilSalesOrder
 {
@@ -26,14 +28,21 @@ final class FulfilSalesOrder
 
     /**
      * @param  array<int|string, array<int, string>|null>  $serials  by sales order item id
+     * @param  array{courier?: string|null, tracking_code?: string|null, tracking_url?: string|null}  $shipment  online orders
      */
-    public function __invoke(SalesOrder $order, User $user, array $serials = []): Invoice
+    public function __invoke(SalesOrder $order, User $user, array $serials = [], array $shipment = []): Invoice
     {
-        return DB::transaction(function () use ($order, $user, $serials): Invoice {
+        return DB::transaction(function () use ($order, $user, $serials, $shipment): Invoice {
             $order = SalesOrder::query()->with(['customer', 'warehouse'])->lockForUpdate()->findOrFail($order->id);
 
             if ($order->status !== SalesOrderStatus::Confirmed) {
                 throw SalesException::because('not_confirmed');
+            }
+
+            $delivery = $order->shopDelivery();
+
+            if ($delivery?->awaitsPayment()) {
+                throw SalesException::because('awaits_payment');
             }
 
             $items = $order->items()->with(['variant.product.unit', 'batch'])->get();
@@ -57,6 +66,11 @@ final class FulfilSalesOrder
                 'fulfilled_at' => now(),
                 'fulfilled_by' => $user->id,
             ])->save();
+
+            if ($delivery !== null) {
+                $delivery->fill($shipment)->moveTo(DeliveryStatus::Shipped);
+                $delivery->save();
+            }
 
             return $invoice;
         });

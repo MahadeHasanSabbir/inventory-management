@@ -1,0 +1,9 @@
+{
+  "status": 409,
+  "body": {
+    "error": {
+      "code": "idempotency_key_reused",
+      "message": "This Idempotency-Key was already used for a different order."
+    }
+  }
+}

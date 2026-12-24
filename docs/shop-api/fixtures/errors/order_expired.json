@@ -1,0 +1,9 @@
+{
+  "status": 422,
+  "body": {
+    "error": {
+      "code": "order_expired",
+      "message": "The time to pay for this order has passed."
+    }
+  }
+}

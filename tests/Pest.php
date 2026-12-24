@@ -18,8 +18,11 @@ use App\Services\Inventory\StockService;
 use App\Support\Permissions\SyncPermissions;
 use App\Support\Tenancy\CurrentCompany;
 use Filament\Facades\Filament;
+use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+
+require_once __DIR__.'/Feature/Shop/helpers.php';
 
 /*
 | Feature tests run against the MySQL test database (see phpunit.xml),
@@ -129,6 +132,7 @@ function inAppPanel(Company $company): void
     Filament::setCurrentPanel('app');
     Filament::setTenant($company);
     Filament::bootCurrentPanel();
+    FilamentTimezone::set($company->timezone);
     useCompany($company);
 }
 

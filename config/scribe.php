@@ -24,13 +24,14 @@ return [
 
             `Authorization: Bearer <token>`
 
-            A token belongs to one company and can only do what its abilities allow (`catalog:read`, `stock:read`, `orders:read`, `orders:write`, `customers:write`). Revoke it there at any time.
+            A token belongs to one company and can only do what its abilities allow (`catalog:read`, `stock:read`, `orders:read`, `orders:write`, `customers:write`, and `shop:read` and `shop:write` for the *Online shop* endpoints). Revoke it there at any time.
 
             ## Conventions
 
-            - **Money** is an object: `{"amount": "12.50", "currency": "USD", "formatted": "$12.50"}`. The amount is a decimal string, so nothing is lost to rounding. Prices exclude tax.
+            - **Money** is an object: `{"amount": "12.50", "currency": "USD", "formatted": "$12.50"}`. The amount is a decimal string, so nothing is lost to rounding. Prices exclude tax, except in the *Online shop* endpoints.
             - **Quantities** are decimal strings with 3 decimals (`"2.000"`).
             - **Language**: names come in `?locale=en|bn`, else the `Accept-Language` header, else the company's language. `?include=translations` adds every language.
+            - **Two ways to sell**: *Online shop* is for a website that is managed here (its pages, banners, coupons, delivery and payments). The other endpoints are for a shop system that has all that itself.
             - **Currency**: catalog prices are in the company's base currency; `?currency=USD` converts them at today's rate.
             - **Lists** are paginated (`per_page` up to 100) with `links` and `meta`.
             - **Rate limit**: per token per minute, set by the plan (`X-RateLimit-Limit` and `X-RateLimit-Remaining` headers; 429 when exceeded). Repeated requests with a missing or invalid token are limited per address too (429), and in the end the address is blocked for a while (403, `ip_blocked`).
@@ -54,6 +55,8 @@ return [
             | `stock.changed` | `variant_id`, `product_id`, `sku`, `track_stock`, `availability` (as in *Variant availability*) |
             | `product.updated` | `product` (as in *Get a product*, with variants and translations), `deleted` |
             | `order.status_changed` | `order` (as in *Get an order*), `previous_status` |
+            | `order.delivery_changed` | `order_id`, `number`, `delivery` (as in *Get a shop order*) |
+            | `shop.updated` | `areas`: which of `shop`, `categories` and `pages` to read again |
 
             Each is a POST with the JSON body `{"id", "event", "created_at", "data"}` and the headers `X-Webhook-Id` (the same on retries: use it to drop repeats), `X-Webhook-Event` and `X-Webhook-Signature: t=<unix time>,v1=<signature>`.
 
@@ -229,7 +232,15 @@ return [
         // You can override this by listing the groups, subgroups and endpoints here in the order you want them.
         // See https://scribe.knuckles.wtf/blog/laravel-v4#easier-sorting and https://scribe.knuckles.wtf/laravel/reference/config#order for details
         // Note: does not work for `external` docs types
-        'order' => ['Catalog', 'Stock', 'Orders', 'Customers'],
+        'order' => ['Catalog', 'Stock', 'Orders', 'Customers',
+            // In the order the Postman collection must run them.
+            'Online shop' => [
+                'GET /api/v1/shop', 'GET /api/v1/shop/categories', 'GET /api/v1/shop/products', 'GET /api/v1/shop/products/{slug}',
+                'GET /api/v1/shop/filters', 'GET /api/v1/shop/pages', 'GET /api/v1/shop/pages/{slug}', 'POST /api/v1/shop/quote',
+                'POST /api/v1/shop/orders', 'GET /api/v1/shop/orders/{id}', 'POST /api/v1/shop/orders/track',
+                'POST /api/v1/shop/orders/{id}/payment', 'POST /api/v1/shop/orders/{id}/payment/check',
+            ],
+        ],
     ],
 
     // Custom logo path. This will be used as the value of the src attribute for the <img> tag,
@@ -276,9 +287,11 @@ return [
         'urlParameters' => [
             ...Defaults::URL_PARAMETERS_STRATEGIES,
         ],
-        'queryParameters' => [
-            ...Defaults::QUERY_PARAMETERS_STRATEGIES,
-        ],
+        // Not from form requests: they name filter[x] "filter.x", which the API doesn't know.
+        'queryParameters' => removeStrategies(
+            Defaults::QUERY_PARAMETERS_STRATEGIES,
+            [Strategies\QueryParameters\GetFromFormRequest::class],
+        ),
         'bodyParameters' => [
             ...Defaults::BODY_PARAMETERS_STRATEGIES,
         ],

@@ -4,6 +4,7 @@ namespace App\Actions\Sales;
 
 use App\Enums\SalesOrderStatus;
 use App\Models\SalesOrder;
+use App\Models\ShopCouponUse;
 use App\Models\User;
 use App\Services\Inventory\StockService;
 use Illuminate\Support\Facades\DB;
@@ -30,6 +31,12 @@ final class CancelSalesOrder
 
             if (! $order->paid_total->isZero()) {
                 throw SalesException::because('has_payments');
+            }
+
+            // An online order gives its coupon back, and stops waiting for its payment.
+            if (($delivery = $order->shopDelivery()) !== null) {
+                ShopCouponUse::query()->where('sales_order_id', $order->id)->delete();
+                $delivery->update(['payment_expires_at' => null]);
             }
 
             $this->stock->release($order);

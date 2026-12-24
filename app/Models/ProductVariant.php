@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
  * @property string|null $barcode
  * @property array<string, string>|null $options
  * @property Money $price
+ * @property Money|null $compare_at_price before an offer; shown crossed out when above the price
  * @property Money $cost
  * @property string $avg_cost
  * @property string $reorder_point
@@ -39,7 +40,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
  * @property-read Supplier|null $preferredSupplier
  */
 #[Fillable([
-    'sku', 'barcode', 'options', 'price', 'cost',
+    'sku', 'barcode', 'options', 'price', 'compare_at_price', 'cost',
     'reorder_point', 'safety_stock', 'lead_time_days', 'preferred_supplier_id', 'is_active',
 ])]
 class ProductVariant extends Model
@@ -56,6 +57,7 @@ class ProductVariant extends Model
         'barcode' => null,
         'options' => null,
         'price' => 0,
+        'compare_at_price' => null,
         'cost' => 0,
         'avg_cost' => '0',
         'reorder_point' => '0',
@@ -80,6 +82,7 @@ class ProductVariant extends Model
         return [
             'options' => 'array',
             'price' => MoneyCast::class,
+            'compare_at_price' => MoneyCast::class,
             'cost' => MoneyCast::class,
             'avg_cost' => 'decimal:6',
             'reorder_point' => 'decimal:3',
@@ -134,10 +137,23 @@ class ProductVariant extends Model
      */
     public static function whereMatching(Builder $query, string $search): Builder
     {
+        return $query->where(fn (Builder $query) => self::whereCode($query, $search)
+            ->orWhereHas('product', fn (Builder $product) => $product->whereTranslationLike('name', $search)));
+    }
+
+    /**
+     * Part of a SKU, or a barcode. Static like whereMatching().
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
+     */
+    public static function whereCode(Builder $query, string $search): Builder
+    {
         return $query->where(fn (Builder $query) => $query
             ->where('sku', 'like', '%'.addcslashes($search, '%_\\').'%')
-            ->orWhere('barcode', $search)
-            ->orWhereHas('product', fn (Builder $product) => $product->whereTranslationLike('name', $search)));
+            ->orWhere('barcode', $search));
     }
 
     /**

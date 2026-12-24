@@ -2,8 +2,10 @@
 
 namespace App\Filament\App\Resources\SalesOrders;
 
+use App\Enums\DeliveryStatus;
 use App\Enums\PaymentKind;
 use App\Enums\PaymentStatus;
+use App\Enums\SalesChannel;
 use App\Enums\SalesOrderStatus;
 use App\Enums\TrackingMode;
 use App\Filament\App\Resources\SalesOrders\Pages\CreateSalesOrder;
@@ -11,6 +13,7 @@ use App\Filament\App\Resources\SalesOrders\Pages\EditSalesOrder;
 use App\Filament\App\Resources\SalesOrders\Pages\ListSalesOrders;
 use App\Filament\App\Resources\SalesOrders\Pages\ReturnGoods;
 use App\Filament\App\Resources\SalesOrders\Pages\ViewSalesOrder;
+use App\Filament\App\Resources\SalesOrders\Schemas\OnlineOrder;
 use App\Filament\App\Resources\SalesReturns\SalesReturnResource;
 use App\Filament\App\Support\CustomerSelect;
 use App\Filament\App\Support\DocumentCurrency;
@@ -21,13 +24,16 @@ use App\Filament\App\Support\Tenant;
 use App\Http\Controllers\InvoicePdfController;
 use App\Models\Customer;
 use App\Models\SalesOrder;
+use App\Models\SalesOrderDelivery;
 use App\Models\SalesOrderItem;
 use App\Models\SalesPayment;
 use App\Models\SalesReturn;
+use App\Models\Storefront;
 use App\Models\TaxRate;
 use App\Support\Decimal;
 use App\Support\Inventory\Quantity;
 use App\Support\Money\MoneyFormatter;
+use App\Support\Shop\BdPhone;
 use BackedEnum;
 use Brick\Money\Money;
 use Closure;
@@ -79,7 +85,11 @@ class SalesOrderResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        $waiting = SalesOrder::query()->where('status', SalesOrderStatus::Confirmed)->count();
+        $waiting = SalesOrder::query()
+            ->where('status', SalesOrderStatus::Confirmed)
+            // Not yet to be shipped: waiting for an online payment.
+            ->whereDoesntHave('delivery', fn (Builder $query) => SalesOrderDelivery::whereAwaitingPayment($query))
+            ->count();
 
         return $waiting > 0 ? (string) $waiting : null;
     }
@@ -195,7 +205,7 @@ class SalesOrderResource extends Resource
                             ->label(__('sales.fields.payment_status'))
                             ->badge()
                             ->visible(fn (SalesOrder $record): bool => ! $record->isDraft()),
-                        TextEntry::make('customer.name')->label(__('sales.customer'))->placeholder(__('sales.walk_in')),
+                        TextEntry::make('customer.name')->label(__('sales.customer'))->placeholder(fn (SalesOrder $record): string => $record->customerName()),
                         TextEntry::make('warehouse.name')->label(__('sales.fields.ship_from')),
                         TextEntry::make('ordered_on')->label(__('sales.fields.ordered_on'))->date(),
                         TextEntry::make('exchange_rate')
@@ -219,9 +229,10 @@ class SalesOrderResource extends Resource
                             ->visible(fn (SalesOrder $record): bool => $record->fulfilled_at !== null),
                         TextEntry::make('channel')
                             ->label(__('sales.fields.channel'))
-                            ->visible(fn (SalesOrder $record): bool => $record->external_ref !== null),
+                            ->visible(fn (SalesOrder $record): bool => $record->external_ref !== null || $record->delivery !== null),
                         TextEntry::make('note')->label(__('sales.fields.note'))->placeholder(__('sales.none'))->columnSpanFull(),
                     ]),
+                OnlineOrder::section(),
                 RepeatableEntry::make('items')
                     ->label(__('sales.fields.items'))
                     ->table(LineItemTable::columns())
@@ -309,20 +320,35 @@ class SalesOrderResource extends Resource
 
     public static function table(Table $table): Table
     {
+        $hasShop = Storefront::current() !== null;
+
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with('customer'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['customer', 'delivery']))
             ->defaultSort('id', 'desc')
             ->columns([
                 TextColumn::make('number')
                     ->label(__('sales.fields.number'))
-                    ->searchable(['number', 'customer_reference', 'external_ref'])
+                    ->searchable(query: fn (Builder $query, string $search) => $query->where(fn (Builder $query) => $query
+                        ->whereAny(['number', 'customer_reference', 'external_ref'], 'like', "%{$search}%")
+                        // Customers of the online shop call with their name or number.
+                        ->orWhereHas('delivery', fn (Builder $query) => $query
+                            ->where('name', 'like', "%{$search}%")
+                            ->orWhere('phone', 'like', '%'.(BdPhone::normalise($search) ?? $search).'%'))))
                     ->weight('bold')
-                    ->description(fn (SalesOrder $record): string => $record->customer->name ?? __('sales.walk_in'))->wrap(),
+                    ->description(fn (SalesOrder $record): string => $record->customerName())->wrap(),
                 TextColumn::make('status')->label(__('sales.fields.status'))->badge(),
                 TextColumn::make('payment_status')
                     ->label(__('sales.fields.payment_status'))
                     ->badge()
                     ->visibleFrom('sm'),
+                TextColumn::make('delivery_status')
+                    ->label(__('shop.order.delivery'))
+                    ->state(fn (SalesOrder $record): ?string => OnlineOrder::deliveryLabel($record))
+                    ->badge()
+                    ->color(fn (SalesOrder $record): string => OnlineOrder::deliveryColor($record))
+                    ->placeholder(__('sales.none'))
+                    ->visible($hasShop)
+                    ->visibleFrom('lg'),
                 TextColumn::make('total')
                     ->label(__('sales.fields.total'))
                     ->state(fn (SalesOrder $record): string => MoneyFormatter::format($record->total))
@@ -332,6 +358,14 @@ class SalesOrderResource extends Resource
             ->filters([
                 SelectFilter::make('status')->label(__('sales.fields.status'))->options(SalesOrderStatus::class)->multiple(),
                 SelectFilter::make('payment_status')->label(__('sales.fields.payment_status'))->options(PaymentStatus::class)->multiple(),
+                SelectFilter::make('channel')->label(__('sales.fields.channel'))->options(SalesChannel::class),
+                SelectFilter::make('delivery')
+                    ->label(__('shop.order.delivery'))
+                    ->options(DeliveryStatus::class)
+                    ->visible($hasShop)
+                    ->query(fn (Builder $query, array $data) => $query->when($data['value'] ?? null, fn (Builder $query, string $status) => $query
+                        ->whereNot('status', SalesOrderStatus::Cancelled)
+                        ->whereHas('delivery', fn (Builder $query) => SalesOrderDelivery::whereAwaitingPayment($query, false)->where('status', $status)))),
                 SelectFilter::make('customer_id')->label(__('sales.customer'))->relationship('customer', 'name')->searchable()->preload(),
             ])
             ->recordActions([

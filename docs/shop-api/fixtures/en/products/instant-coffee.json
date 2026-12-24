@@ -1,0 +1,120 @@
+{
+  "data": {
+    "id": 102,
+    "slug": "instant-coffee",
+    "name": "Instant Coffee 100 g",
+    "brand": {
+      "id": 1,
+      "name": "Demo Foods"
+    },
+    "category_id": 2,
+    "image": {
+      "url": "/fixtures/images/instant-coffee-800.webp",
+      "srcset": "/fixtures/images/instant-coffee-400.webp 400w, /fixtures/images/instant-coffee-800.webp 800w, /fixtures/images/instant-coffee-1200.webp 1200w",
+      "alt": "Instant Coffee 100 g"
+    },
+    "price_from": {
+      "amount": "320.00",
+      "currency": "BDT",
+      "formatted": "BDT 320.00"
+    },
+    "price_to": {
+      "amount": "320.00",
+      "currency": "BDT",
+      "formatted": "BDT 320.00"
+    },
+    "compare_at_from": null,
+    "in_stock": true,
+    "is_featured": false,
+    "default_variant_id": 203,
+    "unit": {
+      "code": "pcs",
+      "name": "Piece",
+      "allows_decimal": false
+    },
+    "description": null,
+    "images": [
+      {
+        "url": "/fixtures/images/instant-coffee-800.webp",
+        "srcset": "/fixtures/images/instant-coffee-400.webp 400w, /fixtures/images/instant-coffee-800.webp 800w, /fixtures/images/instant-coffee-1200.webp 1200w",
+        "alt": "Instant Coffee 100 g"
+      }
+    ],
+    "specifications": [],
+    "options": [],
+    "variants": [
+      {
+        "id": 203,
+        "sku": "COF-100",
+        "barcode": null,
+        "options": {},
+        "price": {
+          "amount": "320.00",
+          "currency": "BDT",
+          "formatted": "BDT 320.00"
+        },
+        "compare_at_price": null,
+        "in_stock": true,
+        "available": "14.000",
+        "max_quantity": "14.000"
+      }
+    ],
+    "seo": {
+      "title": "Instant Coffee 100 g",
+      "description": null
+    },
+    "related": [
+      {
+        "id": 101,
+        "slug": "black-tea",
+        "name": "Black Tea",
+        "brand": {
+          "id": 1,
+          "name": "Demo Foods"
+        },
+        "category_id": 2,
+        "image": {
+          "url": "/fixtures/images/black-tea-800.webp",
+          "srcset": "/fixtures/images/black-tea-400.webp 400w, /fixtures/images/black-tea-800.webp 800w, /fixtures/images/black-tea-1200.webp 1200w",
+          "alt": "Black Tea"
+        },
+        "price_from": {
+          "amount": "120.00",
+          "currency": "BDT",
+          "formatted": "BDT 120.00"
+        },
+        "price_to": {
+          "amount": "230.00",
+          "currency": "BDT",
+          "formatted": "BDT 230.00"
+        },
+        "compare_at_from": {
+          "amount": "140.00",
+          "currency": "BDT",
+          "formatted": "BDT 140.00"
+        },
+        "in_stock": true,
+        "is_featured": true,
+        "default_variant_id": null,
+        "unit": {
+          "code": "pcs",
+          "name": "Piece",
+          "allows_decimal": false
+        }
+      }
+    ],
+    "category_path": [
+      {
+        "id": 1,
+        "slug": "grocery",
+        "name": "Grocery"
+      },
+      {
+        "id": 2,
+        "slug": "tea-coffee",
+        "name": "Tea & Coffee"
+      }
+    ],
+    "updated_at": "2026-12-20T09:30:00+00:00"
+  }
+}

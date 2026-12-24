@@ -1,0 +1,22 @@
+{
+  "id": "fb5d2cd6-3b1c-5967-bd7a-8a02d25232ad",
+  "event": "stock.changed",
+  "created_at": "2026-12-23T08:00:01+00:00",
+  "data": {
+    "variant_id": 201,
+    "product_id": 101,
+    "sku": "TEA-200",
+    "track_stock": true,
+    "availability": {
+      "total": "19.000",
+      "warehouses": [
+        {
+          "id": 1,
+          "code": "MAIN",
+          "name": "Main warehouse",
+          "available": "19.000"
+        }
+      ]
+    }
+  }
+}

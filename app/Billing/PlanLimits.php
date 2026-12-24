@@ -28,6 +28,7 @@ final class PlanLimits
         'exchange_rates' => 'multi_currency',
         'api' => 'api',
         'webhooks' => 'webhooks',
+        'shop' => 'api',
     ];
 
     /**
@@ -43,6 +44,14 @@ final class PlanLimits
     public static function hasFeature(Company $company, string $feature): bool
     {
         return self::plan($company)->hasFeature($feature);
+    }
+
+    /**
+     * Whether the plan includes the online shop.
+     */
+    public static function hasShop(Company $company): bool
+    {
+        return self::hasFeature($company, self::FEATURE_PERMISSIONS['shop']);
     }
 
     /**

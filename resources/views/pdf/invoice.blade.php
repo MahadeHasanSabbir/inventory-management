@@ -34,6 +34,10 @@
                 @if ($order->customer->tax_number)
                     <br><span class="small">{{ __('sales.fields.tax_number') }}: {{ $order->customer->tax_number }}</span>
                 @endif
+            @elseif ($order->delivery)
+                <strong>{{ $order->delivery->name }}</strong><br>
+                <span class="small">{!! nl2br(e($order->delivery->fullAddress())) !!}</span><br>
+                <span class="small muted">{{ collect([$order->delivery->phone, $order->delivery->email])->filter()->implode(' · ') }}</span>
             @else
                 <strong>{{ __('sales.walk_in') }}</strong>
             @endif

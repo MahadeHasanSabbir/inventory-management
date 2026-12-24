@@ -2,6 +2,7 @@
 
 namespace App\Filament\App\Support;
 
+use App\Billing\PlanLimits;
 use App\Models\Company;
 use App\Models\User;
 use App\Support\Money\MoneyFormatter;
@@ -42,6 +43,14 @@ final class Tenant
     public static function today(): string
     {
         return self::company()->today()->toDateString();
+    }
+
+    /**
+     * Whether the company's plan includes the online shop.
+     */
+    public static function hasShop(): bool
+    {
+        return PlanLimits::hasShop(self::company());
     }
 
     /**

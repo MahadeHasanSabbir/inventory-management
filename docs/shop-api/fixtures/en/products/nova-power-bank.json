@@ -1,0 +1,89 @@
+{
+  "data": {
+    "id": 106,
+    "slug": "nova-power-bank",
+    "name": "Nova Power Bank 20000 mAh",
+    "brand": {
+      "id": 2,
+      "name": "Nova"
+    },
+    "category_id": 4,
+    "image": {
+      "url": "/fixtures/images/nova-power-bank-800.webp",
+      "srcset": "/fixtures/images/nova-power-bank-400.webp 400w, /fixtures/images/nova-power-bank-800.webp 800w, /fixtures/images/nova-power-bank-1200.webp 1200w",
+      "alt": "Nova Power Bank 20000 mAh"
+    },
+    "price_from": {
+      "amount": "2150.00",
+      "currency": "BDT",
+      "formatted": "BDT 2,150.00"
+    },
+    "price_to": {
+      "amount": "2150.00",
+      "currency": "BDT",
+      "formatted": "BDT 2,150.00"
+    },
+    "compare_at_from": {
+      "amount": "2500.00",
+      "currency": "BDT",
+      "formatted": "BDT 2,500.00"
+    },
+    "in_stock": true,
+    "is_featured": false,
+    "default_variant_id": 209,
+    "unit": {
+      "code": "pcs",
+      "name": "Piece",
+      "allows_decimal": false
+    },
+    "description": null,
+    "images": [
+      {
+        "url": "/fixtures/images/nova-power-bank-800.webp",
+        "srcset": "/fixtures/images/nova-power-bank-400.webp 400w, /fixtures/images/nova-power-bank-800.webp 800w, /fixtures/images/nova-power-bank-1200.webp 1200w",
+        "alt": "Nova Power Bank 20000 mAh"
+      }
+    ],
+    "specifications": [
+      {
+        "name": "Capacity",
+        "value": "20000 mAh"
+      }
+    ],
+    "options": [],
+    "variants": [
+      {
+        "id": 209,
+        "sku": "NPB-20K",
+        "barcode": null,
+        "options": {},
+        "price": {
+          "amount": "2150.00",
+          "currency": "BDT",
+          "formatted": "BDT 2,150.00"
+        },
+        "compare_at_price": {
+          "amount": "2500.00",
+          "currency": "BDT",
+          "formatted": "BDT 2,500.00"
+        },
+        "in_stock": true,
+        "available": "30.000",
+        "max_quantity": "30.000"
+      }
+    ],
+    "seo": {
+      "title": "Nova Power Bank 20000 mAh",
+      "description": null
+    },
+    "related": [],
+    "category_path": [
+      {
+        "id": 4,
+        "slug": "electronics",
+        "name": "Electronics"
+      }
+    ],
+    "updated_at": "2026-12-20T09:30:00+00:00"
+  }
+}

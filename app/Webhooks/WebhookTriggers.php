@@ -3,11 +3,19 @@
 namespace App\Webhooks;
 
 use App\Enums\WebhookEvent;
+use App\Models\Category;
+use App\Models\DeliveryZone;
+use App\Models\ImageRendition;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\SalesOrder;
+use App\Models\SalesOrderDelivery;
+use App\Models\ShopBanner;
+use App\Models\ShopPage;
 use App\Models\StockLevel;
+use App\Models\Storefront;
 use App\Models\WebhookEndpoint;
+use App\Support\Tenancy\CurrentCompany;
 
 /**
  * What sends each webhook event:
@@ -19,6 +27,10 @@ use App\Models\WebhookEndpoint;
  * - product.updated: a product or variant was added, removed, or changed in
  *   what a shop shows (name, price, SKU, barcode, options, active...)
  * - order.status_changed: a sales order moved to another status
+ * - order.delivery_changed: an online shop order's delivery status or tracking
+ *   changed
+ * - shop.updated: the online shop's settings, banners, delivery areas, pages
+ *   or categories changed
  */
 final class WebhookTriggers
 {
@@ -28,9 +40,22 @@ final class WebhookTriggers
     private const array PRODUCT_FIELDS = [
         'name', 'description', 'category_id', 'brand_id', 'unit_id', 'tax_rate_id',
         'tracking_mode', 'track_stock', 'is_active', 'image_path',
+        'slug', 'is_online', 'is_featured', 'gallery', 'specifications', 'meta_title', 'meta_description',
     ];
 
-    private const array VARIANT_FIELDS = ['sku', 'barcode', 'options', 'price', 'is_active'];
+    private const array VARIANT_FIELDS = ['sku', 'barcode', 'options', 'price', 'compare_at_price', 'is_active'];
+
+    /**
+     * What a shop should read again when one of these changes.
+     */
+    private const array SHOP_AREAS = [
+        Storefront::class => ['shop'],
+        ShopBanner::class => ['shop'],
+        DeliveryZone::class => ['shop'],
+        // Pages are in the shop's menu too.
+        ShopPage::class => ['shop', 'pages'],
+        Category::class => ['categories'],
+    ];
 
     public static function register(): void
     {
@@ -68,6 +93,29 @@ final class WebhookTriggers
             }
         });
 
+        // The smaller copies of a picture were made: its address in the shop's pages changes.
+        ImageRendition::created(function (ImageRendition $rendition): void {
+            $company = app(CurrentCompany::class)->require();
+
+            if (self::dispatcher()->wanted(WebhookEvent::ProductUpdated, $company)) {
+                Product::query()->usingImage($rendition->path)->pluck('id')->each(fn (int $id) => self::productChanged($id));
+            }
+
+            if (self::dispatcher()->wanted(WebhookEvent::ShopUpdated, $company)) {
+                foreach (self::SHOP_AREAS as $model => $areas) {
+                    if (method_exists($model, 'scopeUsingImage') && $model::query()->usingImage($rendition->path)->exists()) {
+                        self::shopChanged($areas);
+                    }
+                }
+            }
+        });
+
+        foreach (self::SHOP_AREAS as $model => $areas) {
+            foreach (['created', 'updated', 'deleted'] as $modelEvent) {
+                $model::{$modelEvent}(fn () => self::shopChanged($areas));
+            }
+        }
+
         SalesOrder::updated(function (SalesOrder $order): void {
             if (! $order->wasChanged('status')) {
                 return;
@@ -83,6 +131,18 @@ final class WebhookTriggers
                 fn (): ?array => WebhookPayloads::order($orderId, $previous),
             );
         });
+
+        SalesOrderDelivery::updated(function (SalesOrderDelivery $delivery): void {
+            if ($delivery->wasChanged(SalesOrderDelivery::TRACKED)) {
+                $orderId = $delivery->sales_order_id;
+
+                self::dispatcher()->dispatch(
+                    WebhookEvent::OrderDeliveryChanged,
+                    'delivery:'.$orderId,
+                    fn (): ?array => WebhookPayloads::delivery($orderId),
+                );
+            }
+        });
     }
 
     private static function productChanged(int $productId): void
@@ -91,6 +151,18 @@ final class WebhookTriggers
             WebhookEvent::ProductUpdated,
             'product:'.$productId,
             fn (): ?array => WebhookPayloads::product($productId),
+        );
+    }
+
+    /**
+     * @param  list<string>  $areas  some of: shop, categories, pages
+     */
+    public static function shopChanged(array $areas): void
+    {
+        self::dispatcher()->dispatch(
+            WebhookEvent::ShopUpdated,
+            'shop:'.implode(',', $areas),
+            fn (): array => ['areas' => $areas],
         );
     }
 
