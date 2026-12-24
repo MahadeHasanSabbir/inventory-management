@@ -6,6 +6,7 @@ use App\Actions\Sales\IdempotencyConflict;
 use App\Billing\BillingException;
 use App\Support\Errors\UserFacingException;
 use App\Support\Money\MissingExchangeRate;
+use App\Support\Security\IpBlocked;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
@@ -42,6 +43,7 @@ final class ApiErrors
 
         [$status, $code, $message, $details] = match (true) {
             $e instanceof ApiException => [$e->getStatusCode(), $e->errorCode, $e->getMessage(), []],
+            $e instanceof IpBlocked => [403, 'ip_blocked', $e->getMessage(), []],
             $e instanceof IdempotencyConflict => [409, 'idempotency_key_reused', $e->getMessage(), []],
             $e instanceof ValidationException => [422, 'validation_failed', __('api.errors.validation_failed'), ['fields' => $e->errors()]],
             $e instanceof AuthenticationException => [401, 'unauthenticated', __('api.errors.unauthenticated'), []],

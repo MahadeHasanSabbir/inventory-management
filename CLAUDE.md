@@ -66,6 +66,11 @@ Feature tests use `RefreshDatabase` and sync permissions before each test. The h
 - `App\Support\Permissions\PermissionRegistry` is the single source of `resource.action` permissions and of what each role gets.
 - After changing it, run `php artisan app:sync-permissions` (the seeder runs it too). Policies check these permissions.
 
+**IP blocking:**
+- `App\Support\Security\IpBlocklist` is the way to read and write blocks. Settings are in `config/security.php`.
+- A manual block refuses every request (`RefuseBlockedIps`, global). An automatic block refuses guests only (`RefuseBlockedGuests` on web and panel routes, `LimitFailedApiTokens` on the API), because many shops share one address. Keep it that way.
+- `LimitFailedApiTokens` must stay before authentication in the middleware priority list (`bootstrap/app.php`).
+
 **Activity log:** tenant models use `RecordsActivity`. The exceptions are listed in `tests/Arch/ArchTest.php`.
 
 **Localization (en + bn):**
@@ -80,11 +85,14 @@ Feature tests use `RefreshDatabase` and sync permissions before each test. The h
 - `inventory:send-digests`: runs hourly and sends each company its low-stock and expiry digest at 08:00 in the company's timezone.
 - `inventory:compute-metrics`: runs at 01:30 and rebuilds forecasts and reorder suggestions.
 - `billing:renewals`: runs at 06:00 and issues SSLCommerz renewal invoices.
-- `model:prune`: runs daily on webhook deliveries, the activity log and login events.
+- `app:record-health`: runs every minute. Stores CPU, memory and disk use for `/admin/system-health`, proves the scheduler and a queue worker are alive, and emails super admins about lasting problems (`HealthAlerts`, sent without the queue on purpose).
+- `model:prune`: runs daily on webhook deliveries, the activity log, login events, ended IP blocks and health samples.
 
-Other commands: `app:super-admin` and `app:sync-permissions`.
+Other commands: `app:super-admin`, `app:sync-permissions` and `app:unblock-ip`.
 
 ## Production (hosting not chosen yet)
+
+Behind a proxy, `TRUSTED_PROXIES` must be set, or every visitor has the proxy's address and one attacker gets everyone blocked.
 
 The code is driver-agnostic. Redis, Horizon, S3 and Supervisor are switched on through `.env` at deploy time.
 - The Stripe webhook is `POST /billing/stripe/webhook` and needs `STRIPE_*` keys.

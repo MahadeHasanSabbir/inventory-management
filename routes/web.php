@@ -4,6 +4,7 @@ use App\Http\Controllers\Billing\BillingWebhookController;
 use App\Http\Controllers\Billing\SslCommerzReturnController;
 use App\Http\Controllers\Site\SiteController;
 use App\Http\Controllers\SwitchLocaleController;
+use App\Http\Middleware\RefuseBlockedGuests;
 use App\Models\Company;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
@@ -17,7 +18,8 @@ Route::post('/contact', [SiteController::class, 'storeContact'])->middleware('th
 Route::post('/locale/{locale}', SwitchLocaleController::class)->name('locale.switch');
 
 // Payment gateways post here without a CSRF token; each gateway verifies what it receives.
-Route::withoutMiddleware(ValidateCsrfToken::class)->middleware('throttle:billing')->group(function (): void {
+// Customers come back from SSLCommerz without their session, so they look like guests here.
+Route::withoutMiddleware([ValidateCsrfToken::class, RefuseBlockedGuests::class])->middleware('throttle:billing')->group(function (): void {
     Route::post('/billing/{gateway}/webhook', BillingWebhookController::class)
         ->whereIn('gateway', array_keys(Company::gatewayOptions()))
         ->name('billing.webhook');

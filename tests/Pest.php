@@ -133,6 +133,20 @@ function inAppPanel(Company $company): void
 }
 
 /**
+ * Sign in as a platform admin and prepare Filament for Livewire tests of
+ * admin panel pages.
+ */
+function inAdminPanel(?User $admin = null): User
+{
+    $admin ??= User::factory()->superAdmin()->create(['has_email_authentication' => true]);
+    test()->actingAs($admin);
+    Filament::setCurrentPanel('admin');
+    Filament::bootCurrentPanel();
+
+    return $admin;
+}
+
+/**
  * Run a callback as another company (both our scope and Filament's tenant),
  * then switch back. For seeding "foreign" data inside panel tests: once the
  * panel is booted, Filament assigns its own tenant to new resource models.

@@ -1,11 +1,13 @@
 <?php
 
 use App\Models\Activity;
+use App\Models\BlockedIp;
 use App\Models\Company;
 use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\RecordsActivity;
 use App\Models\Concerns\ScopedToCompany;
 use App\Models\Concerns\WrittenByStockService;
+use App\Models\FailedJob;
 use App\Models\GoodsReceiptItem;
 use App\Models\Lead;
 use App\Models\LoginEvent;
@@ -16,6 +18,7 @@ use App\Models\StockCountLine;
 use App\Models\StockLevel;
 use App\Models\StockMovement;
 use App\Models\StockReservation;
+use App\Models\SystemSample;
 use App\Models\User;
 use App\Models\VariantMetric;
 use App\Models\WebhookDelivery;
@@ -33,6 +36,10 @@ arch('tenant models are scoped to a company')
         // Sign-ins happen before any company is chosen; leads come from the public site.
         LoginEvent::class,
         Lead::class,
+        // The platform's own security and health.
+        BlockedIp::class,
+        FailedJob::class,
+        SystemSample::class,
         // Scoped for reads, but filed under its subject's company (see the model).
         Activity::class,
     ]);
@@ -50,6 +57,10 @@ arch('tenant records keep an audit trail')
         Lead::class,
         LoginEvent::class,
         User::class,
+        // Platform data; blocks keep who made them.
+        BlockedIp::class,
+        FailedJob::class,
+        SystemSample::class,
         // Stock state: the stock ledger (stock_movements) is its history.
         StockLevel::class,
         StockMovement::class,

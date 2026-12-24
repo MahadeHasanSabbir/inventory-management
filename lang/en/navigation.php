@@ -7,4 +7,5 @@ return [
     'reports' => 'Reports',
     'sales' => 'Sales',
     'settings' => 'Settings',
+    'system' => 'System',
 ];

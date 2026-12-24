@@ -4,6 +4,7 @@ namespace App\Providers\Filament\Concerns;
 
 use App\Filament\Auth\MultiFactor\AppAuthentication;
 use App\Filament\Auth\MultiFactor\EmailAuthentication;
+use App\Http\Middleware\RefuseBlockedGuests;
 use App\Http\Middleware\SetLocale;
 use App\Support\Localization\Locales;
 use Filament\Actions\Action;
@@ -45,6 +46,7 @@ trait ConfiguresPanelDefaults
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
                 AuthenticateSession::class,
+                RefuseBlockedGuests::class,
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,
                 SubstituteBindings::class,

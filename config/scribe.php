@@ -33,7 +33,7 @@ return [
             - **Language**: names come in `?locale=en|bn`, else the `Accept-Language` header, else the company's language. `?include=translations` adds every language.
             - **Currency**: catalog prices are in the company's base currency; `?currency=USD` converts them at today's rate.
             - **Lists** are paginated (`per_page` up to 100) with `links` and `meta`.
-            - **Rate limit**: per token per minute, set by the plan (`X-RateLimit-Limit` and `X-RateLimit-Remaining` headers; 429 when exceeded).
+            - **Rate limit**: per token per minute, set by the plan (`X-RateLimit-Limit` and `X-RateLimit-Remaining` headers; 429 when exceeded). Repeated requests with a missing or invalid token are limited per address too (429), and in the end the address is blocked for a while (403, `ip_blocked`).
 
             ## Errors
 

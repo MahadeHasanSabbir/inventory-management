@@ -2,7 +2,10 @@
 
 use App\Actions\Sales\IdempotencyConflict;
 use App\Http\Api\ApiErrors;
+use App\Http\Middleware\Api\LimitFailedApiTokens;
 use App\Http\Middleware\Api\SetApiCompany;
+use App\Http\Middleware\RefuseBlockedGuests;
+use App\Http\Middleware\RefuseBlockedIps;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Support\Errors\UserFacingException;
@@ -21,9 +24,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->append(SecurityHeaders::class);
+        $middleware->append([SecurityHeaders::class, RefuseBlockedIps::class]);
 
         $middleware->web(append: [
+            RefuseBlockedGuests::class,
             SetLocale::class,
         ]);
 
@@ -34,6 +38,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // The API's company must be set right after authentication: route model
         // binding queries tenant models, which refuse to run without a company.
         $middleware->appendToPriorityList(AuthenticatesRequests::class, SetApiCompany::class);
+
+        // Around authentication, to see the tokens it refuses.
+        $middleware->prependToPriorityList(AuthenticatesRequests::class, LimitFailedApiTokens::class);
 
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : route('filament.app.auth.login'));
     })

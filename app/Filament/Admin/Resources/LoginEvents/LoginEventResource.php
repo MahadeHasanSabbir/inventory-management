@@ -4,11 +4,15 @@ namespace App\Filament\Admin\Resources\LoginEvents;
 
 use App\Enums\LoginEventType;
 use App\Filament\Admin\Resources\LoginEvents\Pages\ListLoginEvents;
+use App\Filament\Admin\Support\BlockIpForm;
 use App\Filament\Support\DateRangeFilter;
 use App\Models\LoginEvent;
 use App\Support\Security\UserAgent;
 use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -25,6 +29,11 @@ class LoginEventResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
 
     protected static ?int $navigationSort = 40;
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('navigation.system');
+    }
 
     public static function getModelLabel(): string
     {
@@ -74,6 +83,22 @@ class LoginEventResource extends Resource
                     ->options(LoginEventType::class)
                     ->multiple(),
                 DateRangeFilter::make(__('security.login_events.fields.when')),
+            ])
+            ->recordActions([
+                Action::make('blockIp')
+                    ->label(__('security.blocked_ips.block'))
+                    ->icon(Heroicon::OutlinedNoSymbol)
+                    ->color('danger')
+                    ->visible(fn (LoginEvent $record): bool => $record->ip_address !== null && $record->ip_address !== request()->ip())
+                    ->modalWidth(Width::Medium)
+                    ->modalSubmitActionLabel(__('security.blocked_ips.block'))
+                    ->fillForm(fn (LoginEvent $record): array => ['address' => $record->ip_address, 'hours' => 24])
+                    ->schema(BlockIpForm::components())
+                    ->action(function (array $data): void {
+                        BlockIpForm::save($data);
+
+                        Notification::make()->success()->title(__('security.blocked_ips.blocked'))->send();
+                    }),
             ])
             ->emptyStateIcon(Heroicon::OutlinedShieldCheck);
     }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\StockController;
+use App\Http\Middleware\Api\LimitFailedApiTokens;
 use App\Http\Middleware\Api\SetApiCompany;
 use Illuminate\Support\Facades\Route;
 
@@ -17,7 +18,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')
     ->name('api.v1.')
-    ->middleware(['auth:sanctum', SetApiCompany::class, 'throttle:api'])
+    ->middleware([LimitFailedApiTokens::class, 'auth:sanctum', SetApiCompany::class, 'throttle:api'])
     ->group(function (): void {
         Route::middleware(ApiAbility::CatalogRead->middleware())->group(function (): void {
             Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
