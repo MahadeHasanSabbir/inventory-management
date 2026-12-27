@@ -1,4 +1,4 @@
-# Shop API contract, version 1.2
+# Shop API contract, version 1.3
 
 The API between the inventory system (this repo, which implements it) and an online shop (which uses it). `fixtures/` holds an example of every response. The inventory system's tests check its answers against those fixtures, and a shop can be built against them before the API is ready.
 
@@ -147,7 +147,7 @@ Header `Idempotency-Key`: a UUID made when the checkout form is first shown and 
 - The stock is reserved at once. If any line is short, nothing is ordered (`insufficient`).
 - `sslcommerz` orders wait 45 minutes for the payment, then are cancelled and their stock is released. SSLCommerz takes 10 to 500,000 BDT at a time: outside that, ordering with it answers `payment_unavailable`.
 - A quantity that isn't a whole number, for an item sold only whole, is `validation_failed` on `items.N.quantity`. An item the shop doesn't have is `not_sellable`.
-- One phone number can have 5 orders waiting to be shipped; then `too_many_orders`.
+- One phone number can have 5 orders waiting to be shipped, and only 2 `cod` ones until an order of that number was delivered or paid; then `too_many_orders`.
 - `customer.name`, `address.area` and `address.city` are one line each (120, 100 and 100 characters); `address.line` is up to 255 and `note` up to 1000.
 
 ### The order
@@ -167,7 +167,11 @@ For the confirmation page. The id is guessable, so the shop shows an order only 
 
 ### `POST /orders/track`
 
-`{"number": "SO-000123", "phone": "01711000000"}`. `404 not_found` whether the number or the phone is wrong. The shop must limit attempts per visitor. After 10 wrong numbers for one phone number it answers `429` for that phone for 10 minutes.
+`{"number": "SO-000123", "phone": "01711000000", "visitor": "k3Jx…"}`. `404 not_found` whether the number or the phone is wrong. The shop must limit attempts per visitor.
+
+`visitor` (optional) tells visitors apart: up to 64 letters, digits, `-` and `_`, the same for every request of one visitor. Don't send an IP address; send an HMAC of it (for IPv6, of its /64) under a secret of the shop.
+
+After 10 wrong numbers for one phone number within 10 minutes, a visitor who sent one of them gets `429`, and so does every request without `visitor`. Others can still track, so a stranger can't keep a customer from their order.
 
 ### `POST /orders/{id}/payment`
 
@@ -210,6 +214,7 @@ Webhooks can be late or lost, so cached data also expires after 5 minutes.
 - **1.0** (2026-12-24): first version.
 - **1.1** (2026-12-24): `GET /products?include=details`.
 - **1.1, clarified** (2026-12-24): limits and errors of placing and paying orders, now that they are built. No field changed.
+- **1.3** (2026-12-27): the optional `visitor` of `orders/track`, so that wrong numbers from one visitor don't stop others; a phone number without a delivered or paid order can have 2 `cod` orders waiting (`too_many_orders`).
 - **1.2** (2026-12-24): the error `too_many_orders`; limits on tracking and paying (`429`); `quote` and `orders` have a rate limit of their own. No field changed.
 - **1.0, clarified** (2026-12-24): how `quote` compares coupon minimums and `free_from`, and which of its problems are errors. A line is `not_sellable` when the item was taken off sale, `not_found` when the shop never had it or no longer shows it. No field changed.
 - **1.0, fixtures corrected** (2026-12-24): the space in `formatted` is non-breaking, brands in `filters` are sorted by name, as the API answers, and the demo barcodes have valid check digits. No field changed.

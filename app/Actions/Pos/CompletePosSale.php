@@ -9,6 +9,7 @@ use App\Enums\PaymentKind;
 use App\Enums\PaymentMethod;
 use App\Enums\SalesChannel;
 use App\Enums\TrackingMode;
+use App\Models\Company;
 use App\Models\Customer;
 use App\Models\PosSession;
 use App\Models\ProductVariant;
@@ -33,7 +34,7 @@ use Illuminate\Support\Facades\DB;
  * profit, invoices and returns work as for any other order.
  *
  * Prices and tax come from the catalog; the cashier may give a discount per
- * line. Payments may be split between methods; cash may be tendered above
+ * line, up to MAX_DISCOUNT without the pos.discount permission. Payments may be split between methods; cash may be tendered above
  * its amount (the difference is change).
  *
  * The cart's key makes the sale safe to submit twice: the second submit
@@ -41,6 +42,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class CompletePosSale
 {
+    /** The most a cashier can take off a line, in percent. */
+    public const int MAX_DISCOUNT = 10;
+
     public function __construct(
         private readonly ConfirmSalesOrder $confirm,
         private readonly FulfilSalesOrder $fulfil,
@@ -69,6 +73,14 @@ final class CompletePosSale
             // The same cart submitted twice at the same moment: the other request made the sale.
             return $this->alreadyRungUp($session, $key) ?? throw $exception;
         }
+    }
+
+    /**
+     * The most this user can take off a line, in percent.
+     */
+    public static function maxDiscount(User $user, Company $company): int
+    {
+        return $user->hasCompanyPermission($company, 'pos.discount') ? 100 : self::MAX_DISCOUNT;
     }
 
     /**
@@ -139,6 +151,7 @@ final class CompletePosSale
 
         $serials = [];
         $items = [];
+        $maxDiscount = self::maxDiscount($user, $company);
 
         foreach ($lines as $line) {
             $variant = $variants->get((int) $line['variant_id']) ?? throw PosException::because('item_not_found');
@@ -149,6 +162,10 @@ final class CompletePosSale
                 ? BigDecimal::of(count($lineSerials))
                 : Quantity::parse($line['quantity'] ?? null);
             $discount = Percent::parse($line['discount_rate'] ?? null) ?? throw PosException::because('invalid_discount');
+
+            if ($discount->isGreaterThan($maxDiscount)) {
+                throw PosException::because('discount_limit', ['max' => $maxDiscount]);
+            }
 
             $item = $order->items()->save(SalesOrderItem::fromCatalog($variant, $quantity, $discount));
             $serials[$item->id] = $lineSerials;

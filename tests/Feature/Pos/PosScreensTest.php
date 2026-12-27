@@ -101,6 +101,11 @@ it('changes quantities in the cart and drops a line stepped down to zero', funct
     $page->set("cart.{$key}.discount_rate", '150');
     expect($page->get('cart')[$key]['discount_rate'])->toBe('0');
 
+    $page->set("cart.{$key}.discount_rate", '10')->assertNotNotified();
+    expect($page->get('cart')[$key]['discount_rate'])->toBe('10');
+    $page->set("cart.{$key}.discount_rate", '10.5')->assertNotified(__('pos.errors.discount_limit', ['max' => 10]));
+    expect($page->get('cart')[$key]['discount_rate'])->toBe('10');
+
     $page->call('decrement', $key);
     expect($page->get('cart'))->toBe([]);
 });

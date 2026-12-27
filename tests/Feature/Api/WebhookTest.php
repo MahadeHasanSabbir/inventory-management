@@ -163,6 +163,10 @@ it('checks webhook URLs', function (string $url, ?string $problem) {
     'ipv6 multicast' => ['https://[ff02::1]/hooks', 'private'],
     'public ipv6' => ['https://[2606:4700:4700::1111]/hooks', null],
     'credentials' => ['https://user:pass@shop.example/', 'invalid'],
+    'letters another program may read differently' => ['https://bücher.example/hooks', 'host_characters'],
+    'the same host in ASCII' => ['https://xn--bcher-kva.example/hooks', null],
+    'percent-encoded host' => ['https://ex%61mple.com/hooks', 'host_characters'],
+    'full-width digits' => ['https://１２７.0.0.1/hooks', 'host_characters'],
 ]);
 
 it('allows http and private hosts only when configured (local development)', function () {

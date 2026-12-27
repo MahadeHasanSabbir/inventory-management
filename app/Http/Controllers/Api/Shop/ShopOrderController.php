@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Shop;
 
 use App\Actions\Sales\PlaceShopOrder;
 use App\Http\Api\ApiExamples;
+use App\Http\Api\ApiException;
 use App\Http\Api\IdempotencyKey;
 use App\Http\Api\Shop\OrderData;
 use App\Http\Controllers\Controller;
@@ -13,6 +14,7 @@ use App\Rules\OnShopAddress;
 use App\Services\Shop\ShopPayments;
 use App\Support\Shop\BdPhone;
 use App\Support\Tenancy\CurrentCompany;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -51,7 +53,12 @@ class ShopOrderController extends Controller
     #[Response(['error' => ['code' => 'insufficient', 'message' => 'Not enough Black Tea · 200 g at Main warehouse: 1 available, 2 needed.']], 422, 'Not enough stock')]
     public function store(ShopOrderRequest $request, PlaceShopOrder $place): JsonResponse
     {
-        [$order, $created] = $place($request->order(), IdempotencyKey::of($request));
+        try {
+            [$order, $created] = $place($request->order(), IdempotencyKey::of($request));
+        } catch (LockTimeoutException) {
+            // Not a refusal: the shop must repeat it with the same key.
+            throw new ApiException(503, 'server_error', __('api.errors.server_error'));
+        }
 
         return $this->answer($order)
             ->setStatusCode($created ? 201 : 200)
@@ -75,6 +82,7 @@ class ShopOrderController extends Controller
      */
     #[BodyParam('number', 'string', 'The order number.', example: ApiExamples::SHOP_ORDER_NUMBER)]
     #[BodyParam('phone', 'string', 'The phone number given with the order.', example: ApiExamples::SHOP_PHONE)]
+    #[BodyParam('visitor', 'string', 'An opaque key for the visitor asking (never an address or a name), so that wrong tries of others don\'t count against them.', required: false, example: 'v1_8c1f0a7d52')]
     #[ResponseFromFile('docs/shop-api/fixtures/en/order-shipped.json')]
     #[Response(['error' => ['code' => 'not_found', 'message' => 'Not found.']], 404, 'The number or the phone is wrong; which one is not told')]
     public function track(Request $request, CurrentCompany $current): JsonResponse
@@ -82,11 +90,14 @@ class ShopOrderController extends Controller
         $data = $request->validate([
             'number' => ['required', 'string', 'max:30'],
             'phone' => ['required', 'string', 'max:30'],
+            'visitor' => ['nullable', 'string', 'regex:/\A[A-Za-z0-9_-]{1,64}\z/'],
         ]);
         $phone = BdPhone::normalise($data['phone']) ?? throw new NotFoundHttpException;
         $tries = 'shop-track:'.$current->require()->id.':'.$phone;
+        $own = isset($data['visitor']) ? $tries.':'.$data['visitor'] : null;
 
-        if (RateLimiter::tooManyAttempts($tries, self::WRONG_NUMBERS)) {
+        // A visitor without a wrong try is always answered, or strangers could keep the customer out.
+        if (RateLimiter::tooManyAttempts($tries, self::WRONG_NUMBERS) && ($own === null || RateLimiter::attempts($own) > 0)) {
             throw new ThrottleRequestsException(headers: ['Retry-After' => RateLimiter::availableIn($tries)]);
         }
 
@@ -99,6 +110,10 @@ class ShopOrderController extends Controller
         // The same answer whichever is wrong.
         if ($order === null) {
             RateLimiter::hit($tries, 600);
+
+            if ($own !== null) {
+                RateLimiter::hit($own, 600);
+            }
 
             throw new NotFoundHttpException;
         }

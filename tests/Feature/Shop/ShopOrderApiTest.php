@@ -33,9 +33,11 @@ use App\Notifications\ShopOrderNotification;
 use App\Support\Sales\InvoicePdf;
 use App\Webhooks\WebhookUrlGuard;
 use Database\Seeders\ShopDemoSeeder;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Sleep;
 
 beforeEach(function () {
     Storage::fake('public');
@@ -356,6 +358,9 @@ it('puts the customer on the invoice', function () {
 it('takes only so many orders at once for one phone number', function () {
     shopWithOrders();
     receiveStock($this->tea, $this->warehouse, '100');
+    // A customer the shop knows: an earlier order arrived.
+    app(FulfilSalesOrder::class)($first = placedShopOrder(key: 'first'), memberWith($this->company, CompanyRole::Manager));
+    app(UpdateDelivery::class)($first, DeliveryStatus::Delivered, []);
     $orders = array_map(fn (int $n): SalesOrder => placedShopOrder(key: "order-{$n}"), range(1, PlaceShopOrder::MAX_OPEN_PER_PHONE));
 
     placeShopOrder(key: 'one-more')->assertUnprocessable()->assertExactJson(shopFixture('../errors/too_many_orders')['body']);
@@ -365,6 +370,63 @@ it('takes only so many orders at once for one phone number', function () {
 
     app(CancelSalesOrder::class)($orders[0], null);
     placeShopOrder(key: 'one-more')->assertCreated();
+});
+
+it('lets a phone number nobody knows have two cash orders waiting', function () {
+    shopWithOrders();
+    receiveStock($this->tea, $this->warehouse, '100');
+    placedShopOrder();
+    $second = placedShopOrder();
+
+    // Other ways of writing the number are the same number.
+    placeShopOrder(['customer' => ['name' => 'Rahim', 'phone' => '+880 1711 000000']])->assertUnprocessable()->assertJsonPath('error.code', 'too_many_orders');
+    expect(teaLeft())->toBe('106.000');
+
+    // An online order holds stock only until its payment is due.
+    placeShopOrder(['payment_method' => 'sslcommerz'])->assertCreated();
+
+    // Money makes the number known.
+    app(RecordSalesPayment::class)($second, null, PaymentKind::Payment, ['amount' => '300', 'method' => 'cash']);
+    placeShopOrder()->assertCreated();
+});
+
+it('takes the orders of one phone number one at a time', function () {
+    shopWithOrders();
+    Sleep::fake(syncWithCarbon: true);
+    $lock = Cache::lock("shop-order:{$this->company->id}:+8801711000000", 60);
+    expect($lock->get())->toBeTrue();
+
+    // Another order of this number takes too long. It may be this very one, sent before, so this is no refusal.
+    placeShopOrder(key: 'slow')->assertServiceUnavailable()->assertJsonPath('error.code', 'server_error');
+    expect(SalesOrder::query()->count())->toBe(0);
+
+    $lock->release();
+    placeShopOrder(key: 'slow')->assertCreated();
+    placeShopOrder(key: 'slow')->assertOk()->assertHeader('Idempotent-Replayed', 'true');
+    expect(SalesOrder::query()->count())->toBe(1);
+});
+
+it('does not let strangers keep a customer from tracking', function () {
+    shopWithOrders();
+    $order = placedShopOrder();
+    $track = fn (string $number, ?string $visitor) => api($this->token)->postJson('/api/v1/shop/orders/track', ['number' => $number, 'phone' => '01711000000', 'visitor' => $visitor]);
+
+    foreach (range(1, 10) as $try) {
+        $track("SO-9{$try}", 'stranger')->assertNotFound();
+    }
+
+    $track($order->number, 'stranger')->assertTooManyRequests()->assertHeader('Retry-After');
+    $track($order->number, null)->assertTooManyRequests();
+    $track($order->number, 'customer')->assertOk();
+
+    // Changing visitors gives one try each, not ten more.
+    $track('SO-999', 'another')->assertNotFound();
+    $track($order->number, 'another')->assertTooManyRequests();
+    $track($order->number, 'customer')->assertOk();
+
+    foreach (['', '1.2.3.4', str_repeat('a', 65)] as $bad) {
+        $track($order->number, $bad)->assertStatus($bad === '' ? 429 : 422);
+    }
 });
 
 it('stops someone trying order numbers for a phone number', function () {

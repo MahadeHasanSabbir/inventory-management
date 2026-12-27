@@ -66,6 +66,15 @@ final class Tenant
     }
 
     /**
+     * Whether the signed-in user may know what goods were bought for: those who
+     * see purchase orders or profit reports do, cashiers don't.
+     */
+    public static function seesCosts(): bool
+    {
+        return self::allows('purchasing.view') || self::allows('reports.view');
+    }
+
+    /**
      * The signed-in user (tenant panel pages require one).
      */
     public static function user(): User

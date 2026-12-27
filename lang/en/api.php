@@ -49,6 +49,7 @@ return [
     'webhook_url_errors' => [
         'https_required' => 'The URL must start with https://.',
         'invalid' => 'Enter a URL with a host name and no user name or password.',
+        'host_characters' => 'Write the host name with plain letters, digits, dots and hyphens (an international name in its xn-- form).',
         'unresolvable' => 'The host name could not be found.',
         'private' => 'The URL points at a private or local network address, which cannot receive webhooks.',
     ],

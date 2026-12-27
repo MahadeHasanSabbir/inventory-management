@@ -294,8 +294,16 @@ class PointOfSale extends Page
             $this->cart[$key]['quantity'] = '1';
         }
 
-        if ($field === 'discount_rate' && Percent::parse((string) $value) === null) {
-            $this->cart[$key]['discount_rate'] = '0';
+        if ($field === 'discount_rate') {
+            $discount = Percent::parse((string) $value);
+            $max = CompletePosSale::maxDiscount(Tenant::user(), Tenant::company());
+
+            if ($discount === null) {
+                $this->cart[$key]['discount_rate'] = '0';
+            } elseif ($discount->isGreaterThan($max)) {
+                $this->cart[$key]['discount_rate'] = (string) $max;
+                $this->fail(__('pos.errors.discount_limit', ['max' => $max]));
+            }
         }
     }
 

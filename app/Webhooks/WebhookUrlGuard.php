@@ -50,7 +50,15 @@ final class WebhookUrlGuard
         }
 
         $host = trim($host, '[]');
-        $addresses = filter_var($host, FILTER_VALIDATE_IP) !== false ? [$host] : self::resolve($host);
+        $isAddress = filter_var($host, FILTER_VALIDATE_IP) !== false;
+
+        // curl rewrites other names ("bücher", "%61") before looking them up, and would then not
+        // connect to the address checked here.
+        if (! $isAddress && preg_match('/\A[a-z0-9._-]+\z/i', $host) !== 1) {
+            throw UnsafeWebhookUrl::because('host_characters');
+        }
+
+        $addresses = $isAddress ? [$host] : self::resolve($host);
 
         if ($addresses === []) {
             throw UnsafeWebhookUrl::because('unresolvable');
