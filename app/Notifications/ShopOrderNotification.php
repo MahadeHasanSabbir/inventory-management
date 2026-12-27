@@ -22,6 +22,8 @@ class ShopOrderNotification extends Notification implements ShouldQueue
 
     public const string NEW_ORDER = 'new_order';
 
+    public const string UNPACKED = 'unpacked';
+
     public const string REFUND_DUE = 'refund_due';
 
     public const string RISKY = 'risky';

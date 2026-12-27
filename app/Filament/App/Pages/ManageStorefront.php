@@ -145,6 +145,15 @@ class ManageStorefront extends Page
                     ->columns($columns)
                     ->schema([
                         Toggle::make('cod_enabled')->label(__('shop.settings.cod'))->columnSpanFull(),
+                        TextInput::make('cod_cancel_days')
+                            ->label(__('shop.settings.cod_cancel_days'))
+                            ->helperText(__('shop.settings.cod_cancel_days_help'))
+                            ->integer()
+                            ->minValue(1)
+                            ->maxValue(60)
+                            ->inputMode('numeric')
+                            ->suffix(__('shop.settings.days'))
+                            ->columnSpanFull(),
                         Toggle::make('sslcommerz_enabled')
                             ->label(__('shop.settings.sslcommerz'))
                             ->helperText(__('shop.settings.sslcommerz_help'))

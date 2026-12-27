@@ -10,6 +10,7 @@ use App\Filament\App\Support\Tenant;
 use App\Models\SalesOrder;
 use App\Models\SalesOrderDelivery;
 use App\Models\ShopPayment;
+use App\Models\Storefront;
 use App\Support\Money\MoneyFormatter;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\TextInput;
@@ -81,6 +82,7 @@ final class OnlineOrder
                     ->state(fn (SalesOrder $record): ?string => self::deliveryLabel($record))
                     ->badge()
                     ->color(fn (SalesOrder $record): string => self::deliveryColor($record))
+                    ->belowContent(fn (SalesOrder $record): ?string => self::packBy($record))
                     ->placeholder(__('sales.none')),
                 TextEntry::make('delivery.courier')->label(__('shop.order.courier'))->placeholder(__('sales.none')),
                 TextEntry::make('delivery.tracking_code')
@@ -124,6 +126,18 @@ final class OnlineOrder
             $order->delivery->awaitsPayment() => __('shop.order.awaits_payment'),
             default => $order->delivery->status->getLabel(),
         };
+    }
+
+    /**
+     * When the order is cancelled if nobody packs it.
+     */
+    private static function packBy(SalesOrder $order): ?string
+    {
+        $until = $order->delivery?->unpackedUntil(Storefront::current()?->cod_cancel_days);
+
+        return $until === null ? null : __('shop.order.pack_by', [
+            'time' => $until->timezone(Tenant::company()->timezone)->translatedFormat('j M Y, H:i'),
+        ]);
     }
 
     public static function deliveryColor(SalesOrder $order): string

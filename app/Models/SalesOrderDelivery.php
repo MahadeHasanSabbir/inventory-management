@@ -43,6 +43,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $delivered_at
  * @property Carbon|null $returned_at
  * @property Carbon|null $changed_at when the status or tracking last changed
+ * @property Carbon|null $created_at
  * @property-read SalesOrder $salesOrder
  */
 #[Fillable([
@@ -132,6 +133,23 @@ class SalesOrderDelivery extends Model
     public function awaitsPayment(): bool
     {
         return $this->payment_expires_at !== null;
+    }
+
+    /**
+     * Until when staff can pack a cash order before it is cancelled (see
+     * CancelUnpackedShopOrder), or null when it isn't waiting for that. A
+     * change of the delivery starts the days again.
+     *
+     * @param  int|null  $days  the shop's; null: never cancelled
+     */
+    public function unpackedUntil(?int $days): ?Carbon
+    {
+        $waits = $this->payment_method === ShopPaymentMethod::CashOnDelivery
+            && $this->status === DeliveryStatus::Pending
+            && $this->salesOrder->status === SalesOrderStatus::Confirmed
+            && $this->salesOrder->paid_total->isZero();
+
+        return $waits && $days !== null ? ($this->changed_at ?? $this->created_at)?->copy()->addDays($days) : null;
     }
 
     /**

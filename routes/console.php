@@ -25,6 +25,9 @@ Schedule::command('billing:renewals')->dailyAt('06:00')->withoutOverlapping();
 // Online orders nobody paid for in time give their stock back.
 Schedule::command('shop:expire-orders')->everyMinute()->withoutOverlapping(10);
 
+// So do cash orders nobody packed in the days their shop allows.
+Schedule::command('shop:cancel-unpacked')->hourly()->withoutOverlapping(30);
+
 // Numbers and signs of life for the admin panel's system health page.
 Schedule::command('app:record-health', ['--scheduled'])->everyMinute()->withoutOverlapping(5);
 

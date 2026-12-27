@@ -38,6 +38,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $url where the shop runs
  * @property int|null $delivery_variant_id see DeliveryCharge
  * @property bool $cod_enabled
+ * @property int|null $cod_cancel_days after how many days an unpacked cash order is cancelled; null: never
  * @property bool $sslcommerz_enabled
  * @property bool $sslcommerz_sandbox
  * @property string|null $sslcommerz_store_id
@@ -47,7 +48,7 @@ use Illuminate\Support\Carbon;
 #[Fillable([
     'is_open', 'name', 'tagline', 'notice', 'logo_path', 'primary_color', 'accent_color',
     'phone', 'email', 'address', 'facebook_url', 'instagram_url', 'youtube_url', 'whatsapp',
-    'ga4_id', 'meta_pixel_id', 'url', 'cod_enabled',
+    'ga4_id', 'meta_pixel_id', 'url', 'cod_enabled', 'cod_cancel_days',
     'sslcommerz_enabled', 'sslcommerz_sandbox', 'sslcommerz_store_id', 'sslcommerz_store_password',
 ])]
 #[Hidden(['sslcommerz_store_password'])]
@@ -82,6 +83,7 @@ class Storefront extends Model
         'url' => null,
         'delivery_variant_id' => null,
         'cod_enabled' => true,
+        'cod_cancel_days' => 3,
         'sslcommerz_enabled' => false,
         'sslcommerz_sandbox' => true,
         'sslcommerz_store_id' => null,
@@ -94,6 +96,7 @@ class Storefront extends Model
         return [
             'is_open' => 'boolean',
             'cod_enabled' => 'boolean',
+            'cod_cancel_days' => 'integer',
             'sslcommerz_enabled' => 'boolean',
             'sslcommerz_sandbox' => 'boolean',
             'sslcommerz_store_password' => 'encrypted',

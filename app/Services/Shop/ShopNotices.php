@@ -27,6 +27,14 @@ final class ShopNotices
     }
 
     /**
+     * A cash order was cancelled because nobody packed it in time.
+     */
+    public function unpacked(SalesOrder $order): void
+    {
+        $this->send(ShopOrderNotification::UNPACKED, 'sales.fulfil', $order, $order->total);
+    }
+
+    /**
      * Money arrived that the order could not take.
      */
     public function refundDue(ShopPayment $payment): void

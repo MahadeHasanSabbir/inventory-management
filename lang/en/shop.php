@@ -131,6 +131,9 @@ return [
         'whatsapp_help' => 'A Bangladeshi mobile number, for example 01711000000.',
         'payment' => 'Payment',
         'cod' => 'Cash on delivery',
+        'cod_cancel_days' => 'Cancel unpacked cash orders after',
+        'cod_cancel_days_help' => 'A cash on delivery order that nobody packed by then is cancelled, and its stock can be sold again. Packed, shipped and paid orders are never cancelled. Leave empty to never cancel.',
+        'days' => 'days',
         'sslcommerz' => 'Online payment with SSLCommerz',
         'sslcommerz_help' => 'Card, bKash, Nagad and more. Needs your own SSLCommerz store.',
         'sslcommerz_store_id' => 'Store ID',
@@ -173,6 +176,7 @@ return [
         'address' => 'Address',
         'payment' => 'Payment',
         'awaits_payment' => 'Waiting for payment',
+        'pack_by' => 'Cancelled automatically if not packed by :time',
         'pay_until' => 'Waiting for payment until :time',
         'delivery' => 'Delivery',
         'courier' => 'Courier',
@@ -202,6 +206,10 @@ return [
         'new_order' => [
             'title' => 'New online order :number',
             'body' => ':company has a new online order, :number, for :amount. It is ready to pack.',
+        ],
+        'unpacked' => [
+            'title' => 'Order :number was cancelled: not packed in time',
+            'body' => 'Nobody packed the cash on delivery order :number (:company, :amount) in the days set in the shop settings. It was cancelled and its stock can be sold again.',
         ],
         'refund_due' => [
             'title' => 'Send back a payment for :number',
