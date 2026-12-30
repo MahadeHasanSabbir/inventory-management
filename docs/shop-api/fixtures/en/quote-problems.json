@@ -1,0 +1,94 @@
+{
+  "data": {
+    "ok": false,
+    "lines": [
+      {
+        "variant_id": 201,
+        "product_slug": "black-tea",
+        "name": "Black Tea · 200 g",
+        "image": {
+          "url": "/fixtures/images/black-tea-800.webp",
+          "srcset": "/fixtures/images/black-tea-400.webp 400w, /fixtures/images/black-tea-800.webp 800w, /fixtures/images/black-tea-1200.webp 1200w",
+          "alt": "Black Tea"
+        },
+        "quantity": "1.000",
+        "unit_price": {
+          "amount": "120.00",
+          "currency": "BDT",
+          "formatted": "BDT 120.00"
+        },
+        "line_total": {
+          "amount": "120.00",
+          "currency": "BDT",
+          "formatted": "BDT 120.00"
+        },
+        "ok": true,
+        "reason": null,
+        "available": "21.000"
+      },
+      {
+        "variant_id": 205,
+        "product_slug": "red-lentils",
+        "name": "Red Lentils",
+        "image": {
+          "url": "/fixtures/images/red-lentils-800.webp",
+          "srcset": "/fixtures/images/red-lentils-400.webp 400w, /fixtures/images/red-lentils-800.webp 800w, /fixtures/images/red-lentils-1200.webp 1200w",
+          "alt": "Red Lentils"
+        },
+        "quantity": "1.000",
+        "unit_price": {
+          "amount": "135.00",
+          "currency": "BDT",
+          "formatted": "BDT 135.00"
+        },
+        "line_total": {
+          "amount": "135.00",
+          "currency": "BDT",
+          "formatted": "BDT 135.00"
+        },
+        "ok": false,
+        "reason": "insufficient",
+        "available": "0.000"
+      },
+      {
+        "variant_id": 999,
+        "product_slug": null,
+        "name": null,
+        "image": null,
+        "quantity": "1.000",
+        "unit_price": null,
+        "line_total": null,
+        "ok": false,
+        "reason": "not_found",
+        "available": null
+      }
+    ],
+    "subtotal": {
+      "amount": "120.00",
+      "currency": "BDT",
+      "formatted": "BDT 120.00"
+    },
+    "discount": {
+      "amount": "0.00",
+      "currency": "BDT",
+      "formatted": "BDT 0.00"
+    },
+    "delivery": null,
+    "tax_included": {
+      "amount": "5.71",
+      "currency": "BDT",
+      "formatted": "BDT 5.71"
+    },
+    "total": {
+      "amount": "120.00",
+      "currency": "BDT",
+      "formatted": "BDT 120.00"
+    },
+    "coupon": {
+      "code": "OLD5",
+      "ok": false,
+      "reason": "coupon_expired",
+      "message": "This coupon has expired."
+    }
+  }
+}

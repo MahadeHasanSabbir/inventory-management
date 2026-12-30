@@ -1,0 +1,19 @@
+{
+  "data": {
+    "slug": "how-to-brew-tea",
+    "type": "post",
+    "title": "ভালো চা বানানোর উপায়",
+    "excerpt": "ছোট তিনটি পরিবর্তনেই বড় পার্থক্য।",
+    "image": {
+      "url": "/fixtures/images/black-tea-800.webp",
+      "srcset": "/fixtures/images/black-tea-400.webp 400w, /fixtures/images/black-tea-800.webp 800w, /fixtures/images/black-tea-1200.webp 1200w",
+      "alt": "ভালো চা বানানোর উপায়"
+    },
+    "published_at": "2026-12-15T04:00:00+00:00",
+    "html": "<p>টাটকা পানি নিন।</p><h2>সময় মাপুন</h2><p>চার মিনিটই যথেষ্ট। আমাদের <a href=\"/product/black-tea\">ব্ল্যাক টি</a> দেখুন।</p>",
+    "seo": {
+      "title": "ভালো চা বানানোর উপায়",
+      "description": "ছোট তিনটি পরিবর্তনেই বড় পার্থক্য।"
+    }
+  }
+}

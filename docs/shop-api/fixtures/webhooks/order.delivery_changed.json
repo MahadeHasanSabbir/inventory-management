@@ -1,0 +1,17 @@
+{
+  "id": "4e064e32-175a-5548-b29b-4805ac09124e",
+  "event": "order.delivery_changed",
+  "created_at": "2026-12-23T08:00:01+00:00",
+  "data": {
+    "order_id": 125,
+    "number": "SO-000125",
+    "delivery": {
+      "status": "shipped",
+      "courier": "Pathao",
+      "tracking_code": "PTH-88213",
+      "tracking_url": "https://merchant.pathao.com/tracking?consignment_id=PTH-88213",
+      "updated_at": "2026-12-23T08:00:00+00:00",
+      "zone": "Inside Dhaka"
+    }
+  }
+}

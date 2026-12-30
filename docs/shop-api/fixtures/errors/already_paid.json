@@ -1,0 +1,9 @@
+{
+  "status": 422,
+  "body": {
+    "error": {
+      "code": "already_paid",
+      "message": "This order is already paid."
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "data": {
+    "slug": "return-policy",
+    "type": "page",
+    "title": "Return policy",
+    "excerpt": "Returns within 7 days.",
+    "image": null,
+    "published_at": "2026-11-01T06:00:00+00:00",
+    "html": "<p>Send it back within <strong>7 days</strong>.</p><ul><li>Unused</li><li>In its box</li></ul>",
+    "seo": {
+      "title": "Return policy",
+      "description": "Returns within 7 days."
+    }
+  }
+}

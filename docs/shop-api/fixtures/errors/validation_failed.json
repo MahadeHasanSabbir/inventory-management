@@ -1,0 +1,17 @@
+{
+  "status": 422,
+  "body": {
+    "error": {
+      "code": "validation_failed",
+      "message": "Some fields are invalid.",
+      "fields": {
+        "customer.phone": [
+          "Enter a Bangladeshi mobile number."
+        ],
+        "address.line": [
+          "The address field is required."
+        ]
+      }
+    }
+  }
+}

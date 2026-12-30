@@ -1,0 +1,12 @@
+{
+  "id": "c8127206-979b-5d22-8152-40a33d3eb076",
+  "event": "product.updated",
+  "created_at": "2026-12-23T08:00:01+00:00",
+  "data": {
+    "product": {
+      "id": 101,
+      "name": "Black Tea"
+    },
+    "deleted": false
+  }
+}

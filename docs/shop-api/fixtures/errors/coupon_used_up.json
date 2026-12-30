@@ -1,0 +1,9 @@
+{
+  "status": 422,
+  "body": {
+    "error": {
+      "code": "coupon_used_up",
+      "message": "This coupon has been used up."
+    }
+  }
+}

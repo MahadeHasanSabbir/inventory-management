@@ -1,0 +1,53 @@
+{
+  "data": {
+    "id": 109,
+    "slug": "gift-card",
+    "name": "Gift Card",
+    "brand": null,
+    "category_id": null,
+    "image": null,
+    "price_from": {
+      "amount": "500.00",
+      "currency": "BDT",
+      "formatted": "BDT 500.00"
+    },
+    "price_to": {
+      "amount": "500.00",
+      "currency": "BDT",
+      "formatted": "BDT 500.00"
+    },
+    "compare_at_from": null,
+    "in_stock": true,
+    "is_featured": false,
+    "default_variant_id": 215,
+    "unit": null,
+    "description": null,
+    "images": [],
+    "specifications": [],
+    "options": [],
+    "variants": [
+      {
+        "id": 215,
+        "sku": "GIFT-500",
+        "barcode": null,
+        "options": {},
+        "price": {
+          "amount": "500.00",
+          "currency": "BDT",
+          "formatted": "BDT 500.00"
+        },
+        "compare_at_price": null,
+        "in_stock": true,
+        "available": null,
+        "max_quantity": "100.000"
+      }
+    ],
+    "seo": {
+      "title": "Gift Card",
+      "description": null
+    },
+    "related": [],
+    "category_path": [],
+    "updated_at": "2026-12-20T09:30:00+00:00"
+  }
+}

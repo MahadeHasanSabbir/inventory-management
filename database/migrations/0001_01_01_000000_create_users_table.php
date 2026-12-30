@@ -15,22 +15,19 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
-            $table->string('business_name');
-            $table->string('business_email')->unique();
             $table->timestamp('email_verified_at')->nullable();
-            $table->string('address')->nullable();
-            $table->string('avatar')->nullable();
-            $table->string('number')->uniqid()->nullable();
-            $table->integer('products')->default(0);
-            $table->integer('sold')->default(0);
-            $table->integer('unsold')->default(0);
-            $table->integer('role')->default(0);
             $table->string('password');
-            $table->boolean('active_status')->default(0);
+            $table->string('locale', 10)->nullable();
+            $table->boolean('is_super_admin')->default(false);
+            $table->text('app_authentication_secret')->nullable();
+            $table->text('app_authentication_recovery_codes')->nullable();
+            $table->boolean('has_email_authentication')->default(false);
+            // Set once companies exist; constrained in the companies migration.
+            $table->unsignedBigInteger('last_company_id')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });
-        
+
         Schema::create('password_reset_tokens', function (Blueprint $table) {
             $table->string('email')->primary();
             $table->string('token');

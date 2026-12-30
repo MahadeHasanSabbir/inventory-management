@@ -1,66 +1,122 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Inventory SaaS
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Inventory, purchasing, sales and point of sale for many companies in one application. Each company has its own catalog, warehouses, team, currency and language (English or Bangla), and pays for a plan. Every screen works on a phone.
 
-## About Laravel
+## What it does
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| Area | Features |
+|---|---|
+| **Catalog** | Products with variants, barcodes and label printing; tracking by batch and expiry date or by serial number |
+| **Stock** | Several warehouses, transfers, adjustments and counts; first-expired-first-out picking, weighted average cost, a full movement history |
+| **Purchasing** | Suppliers, purchase orders, goods receipts, reorder suggestions from the demand forecast |
+| **Sales** | Orders, invoices, payments, returns, several currencies |
+| **Point of sale** | Registers and sessions, scanning by camera or scanner, receipts |
+| **Reports** | Sales and profit, stock value, expiry; export to Excel and CSV |
+| **Online shop** | Storefront settings, banners, pages, coupons and delivery areas; orders paid on delivery or through SSLCommerz, with tracking. The website itself is a separate application that uses the shop API |
+| **API and webhooks** | REST API for online shops, signed webhooks |
+| **Platform** | Plans and billing (Stripe, SSLCommerz), public site, admin panel with system health and IP blocking |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Built with
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+PHP 8.4, Laravel 13, Filament 5 (Livewire 4, Tailwind 4), MySQL 8.4, Pest 4.
 
-## Learning Laravel
+## Getting started
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+You need PHP 8.4 (with `intl`, `gd`, `bcmath`, `zip` and `pdo_mysql`), Composer, Node.js and MySQL 8.4.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+1. Create two databases: `inventory_management` and, for the tests, `inventory_management_test`.
+2. Set up the app. This installs everything, creates `.env`, migrates and builds the assets:
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+   ```bash
+   composer setup
+   ```
 
-## Laravel Sponsors
+   If MySQL needs a password, copy `.env.example` to `.env` and set `DB_USERNAME` and `DB_PASSWORD` first.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+3. Load the demo data. This **empties the database**:
 
-### Premium Partners
+   ```bash
+   php artisan migrate:fresh --seed
+   ```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+   For an online shop to build against, add the company Demo Shop. This empties nothing and can be repeated. It prints the shop's API token, once:
 
-## Contributing
+   ```bash
+   php artisan db:seed --class=ShopDemoSeeder
+   ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+4. Start it, and the scheduler in a second terminal:
 
-## Code of Conduct
+   ```bash
+   composer dev
+   php artisan schedule:work
+   ```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Address | What | Demo login (password `password`) |
+|---|---|---|
+| `http://localhost:8000` | Public site | |
+| `http://localhost:8000/app` | The app, per company | `owner@example.com`, `cashier@example.com` |
+| `http://localhost:8000/admin` | Platform admin | `admin@example.com` |
+| `http://localhost:8000/docs/api` | API documentation | |
 
-## Security Vulnerabilities
+Email is written to `storage/logs/laravel.log`. The admin panel asks for a second factor the first time.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Checks
 
-## License
+```bash
+php artisan test --parallel --processes=4       # all tests, against the test database
+vendor/bin/pint --test                          # code style
+vendor/bin/phpstan analyse --memory-limit=2G    # static analysis
+composer audit && npm audit                     # known vulnerabilities
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Commands
+
+| Command | |
+|---|---|
+| `php artisan app:super-admin` | Make a user a platform admin |
+| `php artisan app:sync-permissions` | Apply changes to roles and permissions |
+| `php artisan app:unblock-ip <ip>` | Let a blocked address in again |
+| `php artisan shop:expire-orders` | Cancel online orders nobody paid for in time (the scheduler runs it every minute) |
+| `php artisan app:record-health` | Take one measurement for the system health page |
+| `php artisan scribe:generate` | Rebuild the API documentation |
+
+## The online shop
+
+A company runs its shop under **Online shop** in the app: look, banners, pages, coupons, delivery areas and payment methods. Which products are in it is set on the products. The plan must include the API.
+
+The website is another application, which reads everything through `/api/v1/shop` and sends orders back. The contract is in [docs/shop-api](docs/shop-api/README.md), with an example of every answer.
+
+- **Orders** show up under Sales Orders. Staff ship them and set the delivery status there, and customers see it when they track the order.
+- **Paying online** uses the company's own SSLCommerz store, entered in the shop settings by the owner or an admin. An order waits 45 minutes for its payment, then is cancelled and its stock released. That needs the scheduler.
+- **Money that comes too late** or twice isn't refunded by itself. The order says so: send the money back in SSLCommerz's panel, then press **Money sent back**.
+- **Test mode** takes no real money. It is on until you turn it off, and orders paid that way are marked.
+
+## Running the platform
+
+**System health** (`/admin/system-health`) shows CPU, memory, disk, the database, the queue, the scheduler, failed jobs, the latest errors and risky settings. The scheduler takes the measurements every minute and keeps them for 7 days.
+
+**Email alerts** go to every super admin, or to the addresses in `MONITORING_ALERT_EMAILS`:
+
+- You get one when a check has been critical for 5 minutes (CPU, memory or disk above 90%, a stopped queue worker, a queue that is behind) or a job failed, again every 24 hours while it lasts, and one when it is fixed.
+- **Test alert email** on the health page shows who gets them and sends a test.
+- They come from the server itself, so they can't tell you that the server, the database or the scheduler is down. Point an outside monitor at `/up` for that.
+
+**Blocked addresses** (`/admin/blocked-ips`):
+
+- An admin can block an address or a range. That shuts out everyone using it.
+- An address is blocked automatically for an hour after 20 failed sign-ins, 30 invalid API tokens or 5 vulnerability probes within 10 minutes. That shuts out guests only: people who are signed in and valid API tokens keep working, because many shops can share one address.
+- The limits and a list of addresses that are never blocked are in `.env` (`IP_BLOCK_*`).
+
+## Deploying
+
+- Set `APP_ENV=production`, `APP_DEBUG=false` and an `https://` `APP_URL`, and use a real mail service.
+- **Behind a load balancer or CDN, set `TRUSTED_PROXIES`.** Otherwise every visitor seems to have the same address, and one attacker can get everyone blocked.
+- Run `composer install --no-dev -o`, `npm ci && npm run build`, `php artisan migrate --force`, `php artisan optimize` and `php artisan queue:restart` on each release.
+- Keep a queue worker running (`php artisan queue:work`), and run `php artisan schedule:run` every minute.
+- Back up the database and `storage/app`.
+- Stripe sends its webhook to `/billing/stripe/webhook` (`STRIPE_*`). SSLCommerz needs `SSLCOMMERZ_*` and a public address.
+- `APP_URL` must be the address the internet reaches. SSLCommerz reports the shops' payments to `/shop/payments/ipn` there.
+- With several servers, use shared storage and set `LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK` to a private shared disk.
+
+The rules the code depends on (tenancy, stock, money, permissions, translations) are in [CLAUDE.md](CLAUDE.md).

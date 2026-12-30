@@ -1,0 +1,90 @@
+{
+  "data": {
+    "id": 123,
+    "number": "SO-000123",
+    "placed_at": "2026-12-22T10:15:00+00:00",
+    "status": "processing",
+    "payment": {
+      "method": "cod",
+      "status": "unpaid",
+      "expires_at": null
+    },
+    "delivery": {
+      "status": "pending",
+      "zone": "ঢাকার ভেতরে",
+      "courier": null,
+      "tracking_code": null,
+      "tracking_url": null,
+      "updated_at": null
+    },
+    "timeline": [
+      {
+        "event": "placed",
+        "at": "2026-12-22T10:15:00+00:00"
+      }
+    ],
+    "lines": [
+      {
+        "name": "ব্ল্যাক টি · 200 g",
+        "image": {
+          "url": "/fixtures/images/black-tea-800.webp",
+          "srcset": "/fixtures/images/black-tea-400.webp 400w, /fixtures/images/black-tea-800.webp 800w, /fixtures/images/black-tea-1200.webp 1200w",
+          "alt": "ব্ল্যাক টি"
+        },
+        "product_slug": "black-tea",
+        "quantity": "2.000",
+        "unit_price": {
+          "amount": "120.00",
+          "currency": "BDT",
+          "formatted": "120.00৳"
+        },
+        "line_total": {
+          "amount": "240.00",
+          "currency": "BDT",
+          "formatted": "240.00৳"
+        }
+      },
+      {
+        "name": "মিনিকেট চাল",
+        "image": {
+          "url": "/fixtures/images/miniket-rice-800.webp",
+          "srcset": "/fixtures/images/miniket-rice-400.webp 400w, /fixtures/images/miniket-rice-800.webp 800w, /fixtures/images/miniket-rice-1200.webp 1200w",
+          "alt": "মিনিকেট চাল"
+        },
+        "product_slug": "miniket-rice",
+        "quantity": "2.500",
+        "unit_price": {
+          "amount": "78.00",
+          "currency": "BDT",
+          "formatted": "78.00৳"
+        },
+        "line_total": {
+          "amount": "195.00",
+          "currency": "BDT",
+          "formatted": "195.00৳"
+        }
+      }
+    ],
+    "subtotal": {
+      "amount": "435.00",
+      "currency": "BDT",
+      "formatted": "435.00৳"
+    },
+    "discount": {
+      "amount": "43.50",
+      "currency": "BDT",
+      "formatted": "43.50৳"
+    },
+    "delivery_charge": {
+      "amount": "60.00",
+      "currency": "BDT",
+      "formatted": "60.00৳"
+    },
+    "total": {
+      "amount": "451.50",
+      "currency": "BDT",
+      "formatted": "451.50৳"
+    },
+    "coupon": "EID10"
+  }
+}

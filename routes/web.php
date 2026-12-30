@@ -1,33 +1,36 @@
 <?php
 
+use App\Http\Controllers\Billing\BillingWebhookController;
+use App\Http\Controllers\Billing\SslCommerzReturnController;
+use App\Http\Controllers\ShopPaymentController;
+use App\Http\Controllers\Site\SiteController;
+use App\Http\Controllers\SwitchLocaleController;
+use App\Http\Middleware\RefuseBlockedGuests;
+use App\Models\Company;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ContactController;
-use App\Http\Controllers\ProductController;
-use App\Http\Controllers\ProfileController;
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+// Public site.
+Route::get('/', [SiteController::class, 'home'])->name('site.home');
+Route::get('/pricing', [SiteController::class, 'pricing'])->name('site.pricing');
+Route::get('/contact', [SiteController::class, 'contact'])->name('site.contact');
+Route::post('/contact', [SiteController::class, 'storeContact'])->middleware('throttle:5,10')->name('site.contact.store');
 
-Route::get('/about', function () {
-    return view('aboutus');
-})->name('about');
+Route::post('/locale/{locale}', SwitchLocaleController::class)->name('locale.switch');
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+// Payment gateways post here without a CSRF token; each gateway verifies what it receives.
+// Customers come back from SSLCommerz without their session, so they look like guests here.
+Route::withoutMiddleware([ValidateCsrfToken::class, RefuseBlockedGuests::class])->middleware('throttle:billing')->group(function (): void {
+    Route::post('/billing/{gateway}/webhook', BillingWebhookController::class)
+        ->whereIn('gateway', array_keys(Company::gatewayOptions()))
+        ->name('billing.webhook');
+    Route::match(['get', 'post'], '/billing/sslcommerz/return/{result}', SslCommerzReturnController::class)
+        ->whereIn('result', ['success', 'fail', 'cancel'])
+        ->name('billing.sslcommerz.return');
 
-Route::resource('product', ProductController::class)->middleware(['auth', 'verified']);
-
-Route::resource('contact', ContactController::class)->only('store');
-Route::resource('contact', ContactController::class)->middleware(['auth', 'verified', 'admin'])->only('index', 'show', 'destroy');
-
-Route::middleware('auth', 'verified')->group(function () {
-    Route::get('/user', [ProfileController::class, 'show'])->name('profile.show');
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::put('/profile', [ProfileController::class, 'contact'])->name('profile.contact');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    // The same for the companies' online shops, each with its own SSLCommerz store.
+    Route::post('/shop/payments/ipn', [ShopPaymentController::class, 'notify'])->name('shop.payments.ipn');
+    Route::match(['get', 'post'], '/shop/payments/return/{result}', [ShopPaymentController::class, 'comeBack'])
+        ->whereIn('result', ['success', 'fail', 'cancel'])
+        ->name('shop.payments.return');
 });
-
-require __DIR__.'/auth.php';
