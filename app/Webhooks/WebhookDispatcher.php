@@ -47,7 +47,7 @@ final class WebhookDispatcher
     {
         $company ??= $this->current->get();
 
-        if ($company === null || ! PlanLimits::hasFeature($company, 'webhooks') || ! $this->listening($company, $event)) {
+        if ($company === null || ! $this->wanted($event, $company)) {
             return;
         }
 
@@ -64,6 +64,14 @@ final class WebhookDispatcher
 
             $this->current->runAs($company, fn () => $this->send($event, $data));
         });
+    }
+
+    /**
+     * Whether the company sends the event to anyone.
+     */
+    public function wanted(WebhookEvent $event, Company $company): bool
+    {
+        return PlanLimits::hasFeature($company, 'webhooks') && $this->listening($company, $event);
     }
 
     /**

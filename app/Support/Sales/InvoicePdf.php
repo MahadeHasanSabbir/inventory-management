@@ -18,7 +18,7 @@ final class InvoicePdf
 {
     public function render(Invoice $invoice, Company $company): string
     {
-        $invoice->loadMissing(['salesOrder.customer', 'salesOrder.items.variant.product']);
+        $invoice->loadMissing(['salesOrder.customer', 'salesOrder.delivery', 'salesOrder.items.variant.product']);
         $order = $invoice->salesOrder;
 
         $html = view('pdf.invoice', [

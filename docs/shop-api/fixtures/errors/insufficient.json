@@ -1,0 +1,9 @@
+{
+  "status": 422,
+  "body": {
+    "error": {
+      "code": "insufficient",
+      "message": "Not enough Black Tea · 200 g at Main warehouse: 1 available, 2 needed."
+    }
+  }
+}

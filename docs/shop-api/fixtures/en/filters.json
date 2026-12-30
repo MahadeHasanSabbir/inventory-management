@@ -1,0 +1,60 @@
+{
+  "data": {
+    "brands": [
+      {
+        "id": 1,
+        "name": "Demo Foods",
+        "count": 2
+      },
+      {
+        "id": 3,
+        "name": "Loom & Lane",
+        "count": 1
+      },
+      {
+        "id": 2,
+        "name": "Nova",
+        "count": 2
+      }
+    ],
+    "price": {
+      "min": {
+        "amount": "78.00",
+        "currency": "BDT",
+        "formatted": "BDT 78.00"
+      },
+      "max": {
+        "amount": "28990.00",
+        "currency": "BDT",
+        "formatted": "BDT 28,990.00"
+      }
+    },
+    "options": [
+      {
+        "name": "Size",
+        "values": [
+          "200 g",
+          "400 g",
+          "M",
+          "L"
+        ]
+      },
+      {
+        "name": "Colour",
+        "values": [
+          "Black",
+          "Blue",
+          "White",
+          "Navy"
+        ]
+      },
+      {
+        "name": "Storage",
+        "values": [
+          "128 GB",
+          "256 GB"
+        ]
+      }
+    ]
+  }
+}

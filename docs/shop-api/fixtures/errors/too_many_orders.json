@@ -1,0 +1,9 @@
+{
+  "status": 422,
+  "body": {
+    "error": {
+      "code": "too_many_orders",
+      "message": "There are already several orders waiting for this phone number. Call the shop to order more."
+    }
+  }
+}

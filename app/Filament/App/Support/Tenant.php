@@ -2,6 +2,7 @@
 
 namespace App\Filament\App\Support;
 
+use App\Billing\PlanLimits;
 use App\Models\Company;
 use App\Models\User;
 use App\Support\Money\MoneyFormatter;
@@ -45,6 +46,14 @@ final class Tenant
     }
 
     /**
+     * Whether the company's plan includes the online shop.
+     */
+    public static function hasShop(): bool
+    {
+        return PlanLimits::hasShop(self::company());
+    }
+
+    /**
      * Whether the signed-in user's role in the current company grants a
      * permission. False outside a tenant request, so it is safe in canAccess().
      */
@@ -54,6 +63,15 @@ final class Tenant
         $company = Filament::getTenant();
 
         return $user instanceof User && $company instanceof Company && $user->hasCompanyPermission($company, $permission);
+    }
+
+    /**
+     * Whether the signed-in user may know what goods were bought for: those who
+     * see purchase orders or profit reports do, cashiers don't.
+     */
+    public static function seesCosts(): bool
+    {
+        return self::allows('purchasing.view') || self::allows('reports.view');
     }
 
     /**

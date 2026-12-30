@@ -13,6 +13,7 @@ There is no Docker, Sail, Redis or Horizon locally, and no SQLite. Don't add the
 ```bash
 composer setup                       # first run: install, .env, key, migrate, scribe, npm build
 php artisan migrate:fresh --seed     # demo data (prints a demo API token)
+php artisan db:seed --class=ShopDemoSeeder   # company Demo Shop for the shop API (repeatable, prints its token once)
 composer dev                         # artisan dev: serve + queue:listen + vite (no pail; it needs pcntl)
 php artisan schedule:work            # scheduler, in a separate terminal when you need it
 ```
@@ -31,7 +32,7 @@ vendor/bin/phpstan analyse --memory-limit=2G    # Larastan
 php artisan scribe:generate                     # regenerate API docs and the Postman collection
 ```
 
-**API end-to-end:** after `migrate:fresh --seed` (it prints a demo token), the generated collection (`/docs.postman`) runs as is: `postman collection run <collection> --env-var token=<token>`. The docs' examples come from `App\Http\Api\ApiExamples`; see its docblock for the details.
+**API end-to-end:** after `migrate:fresh --seed` (it prints a demo token), the generated collection (`/docs.postman`) runs as is, each part with its own company's token: `postman collection run <collection> -i Catalog -i Stock -i Orders -i Customers --env-var token=<token>`, and after `ShopDemoSeeder`, `-i "Online shop"` with Demo Shop's token ("Pay" answers 422: the example order is paid on delivery). The docs' examples come from `App\Http\Api\ApiExamples`; see its docblock for the details.
 
 Feature tests use `RefreshDatabase` and sync permissions before each test. The helpers in `tests/Pest.php` are the way to set up a test: `companyWithMember()`, `useCompany()`, `inAppPanel()`, `asCompany()`, `stockItem()`, `receiveStock()`, `onPlan()`, `apiToken()` and `api()`.
 
@@ -53,6 +54,13 @@ Feature tests use `RefreshDatabase` and sync permissions before each test. The h
 - Money is stored as integer minor units through `MoneyCast` (Brick Money), in the document's currency, with `exchange_rate` and `base_*` totals in the company's base currency. Reports use base currency.
 - An amount with too many decimals is rejected, never rounded.
 - Quantities are `decimal(15,3)`. Use `Quantity`, `Decimal` or BigDecimal for arithmetic, never floats.
+
+**Online shop** (the website is another project; this one has its API and panel):
+- `docs/shop-api/README.md` is the contract, and `docs/shop-api/fixtures` has an example of every answer. Tests compare the API with the fixtures, and `ShopDemoSeeder` and the API docs use them. After 1.0, only add to it, and note it in the changelog.
+- The shop never sends a price. `ShopQuotes` prices a cart, and `PlaceShopOrder` builds the order from that same quote and refuses it if the customer saw another total. Prices include tax.
+- An online order is a `SalesOrder` (channel `shop`) with a `SalesOrderDelivery`. The customer's details stay there: no `Customer` is made, and the API never returns them.
+- `App\Support\Payments\SslCommerz` is the only client for SSLCommerz, for billing and for shops. What a notice or a browser says is a hint: money counts once `validate()` and `pays()` confirm it. Only `ShopPayments` changes a `ShopPayment`.
+- `shop.payments` (owner and admin) guards the SSLCommerz store and the shop's address.
 
 **Layout:**
 - Domain logic lives in `app/Services` and `app/Actions/{Inventory,Purchasing,Sales,Pos,Team}`. Filament resources and API controllers stay thin.
@@ -85,6 +93,7 @@ Feature tests use `RefreshDatabase` and sync permissions before each test. The h
 - `inventory:send-digests`: runs hourly and sends each company its low-stock and expiry digest at 08:00 in the company's timezone.
 - `inventory:compute-metrics`: runs at 01:30 and rebuilds forecasts and reorder suggestions.
 - `billing:renewals`: runs at 06:00 and issues SSLCommerz renewal invoices.
+- `shop:expire-orders`: runs every minute. Cancels online orders not paid within 45 minutes, and looks hourly for payments whose notice was lost.
 - `app:record-health`: runs every minute. Stores CPU, memory and disk use for `/admin/system-health`, proves the scheduler and a queue worker are alive, and emails super admins about lasting problems (`HealthAlerts`, sent without the queue on purpose).
 - `model:prune`: runs daily on webhook deliveries, the activity log, login events, ended IP blocks and health samples.
 
@@ -96,5 +105,5 @@ Behind a proxy, `TRUSTED_PROXIES` must be set, or every visitor has the proxy's 
 
 The code is driver-agnostic. Redis, Horizon, S3 and Supervisor are switched on through `.env` at deploy time.
 - The Stripe webhook is `POST /billing/stripe/webhook` and needs `STRIPE_*` keys.
-- SSLCommerz needs `SSLCOMMERZ_*` and a public URL for IPN.
+- SSLCommerz needs `SSLCOMMERZ_*` and a public URL for IPN. The shops' IPN is `POST /shop/payments/ipn` under `APP_URL`.
 - Outbound webhooks require https on public hosts unless `WEBHOOKS_ALLOW_HTTP` and `WEBHOOKS_ALLOW_PRIVATE_HOSTS` are set.

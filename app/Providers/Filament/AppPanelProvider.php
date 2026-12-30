@@ -80,6 +80,7 @@ class AppPanelProvider extends PanelProvider
             ->navigationGroups([
                 NavigationGroup::make(fn (): string => __('navigation.catalog')),
                 NavigationGroup::make(fn (): string => __('navigation.sales')),
+                NavigationGroup::make(fn (): string => __('navigation.online_shop')),
                 NavigationGroup::make(fn (): string => __('navigation.inventory')),
                 NavigationGroup::make(fn (): string => __('navigation.purchasing')),
                 NavigationGroup::make(fn (): string => __('navigation.reports')),

@@ -47,7 +47,15 @@ class SalesOrderPolicy extends TenantModelPolicy
 
     public function fulfil(User $user, SalesOrder $order): bool
     {
-        return $order->status === SalesOrderStatus::Confirmed && $this->can($user, 'sales.fulfil', $order);
+        return $order->status === SalesOrderStatus::Confirmed && ! $order->delivery?->awaitsPayment() && $this->can($user, 'sales.fulfil', $order);
+    }
+
+    /**
+     * Report where an online order's parcel is.
+     */
+    public function updateDelivery(User $user, SalesOrder $order): bool
+    {
+        return ($order->delivery?->choices() ?? []) !== [] && $this->can($user, 'sales.fulfil', $order);
     }
 
     public function recordPayment(User $user, SalesOrder $order): bool

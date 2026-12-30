@@ -3,6 +3,7 @@
 namespace App\Models\Concerns;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Str;
 
 /**
@@ -31,7 +32,8 @@ trait HasCompanySlug
         $base = $base !== '' ? Str::limit($base, 120, '') : Str::lower(Str::random(8));
         $slug = $base;
 
-        while (static::query()->where('slug', $slug)->whereKeyNot($this->getKey())->exists()) {
+        // Soft-deleted records still hold theirs.
+        while (static::query()->withoutGlobalScope(SoftDeletingScope::class)->where('slug', $slug)->whereKeyNot($this->getKey())->exists()) {
             $slug = $base.'-'.Str::lower(Str::random(4));
         }
 

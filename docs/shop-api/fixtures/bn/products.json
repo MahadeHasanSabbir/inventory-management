@@ -1,0 +1,322 @@
+{
+  "data": [
+    {
+      "id": 109,
+      "slug": "gift-card",
+      "name": "গিফট কার্ড",
+      "brand": null,
+      "category_id": null,
+      "image": null,
+      "price_from": {
+        "amount": "500.00",
+        "currency": "BDT",
+        "formatted": "500.00৳"
+      },
+      "price_to": {
+        "amount": "500.00",
+        "currency": "BDT",
+        "formatted": "500.00৳"
+      },
+      "compare_at_from": null,
+      "in_stock": true,
+      "is_featured": false,
+      "default_variant_id": 215,
+      "unit": null
+    },
+    {
+      "id": 108,
+      "slug": "jamdani-saree",
+      "name": "জামদানি শাড়ি",
+      "brand": null,
+      "category_id": 6,
+      "image": {
+        "url": "/fixtures/images/jamdani-saree-800.webp",
+        "srcset": "/fixtures/images/jamdani-saree-400.webp 400w, /fixtures/images/jamdani-saree-800.webp 800w, /fixtures/images/jamdani-saree-1200.webp 1200w",
+        "alt": "জামদানি শাড়ি"
+      },
+      "price_from": {
+        "amount": "8500.00",
+        "currency": "BDT",
+        "formatted": "8,500.00৳"
+      },
+      "price_to": {
+        "amount": "8500.00",
+        "currency": "BDT",
+        "formatted": "8,500.00৳"
+      },
+      "compare_at_from": null,
+      "in_stock": true,
+      "is_featured": true,
+      "default_variant_id": 214,
+      "unit": {
+        "code": "pcs",
+        "name": "পিস",
+        "allows_decimal": false
+      }
+    },
+    {
+      "id": 107,
+      "slug": "cotton-panjabi",
+      "name": "সুতি পাঞ্জাবি",
+      "brand": {
+        "id": 3,
+        "name": "Loom & Lane"
+      },
+      "category_id": 6,
+      "image": {
+        "url": "/fixtures/images/cotton-panjabi-800.webp",
+        "srcset": "/fixtures/images/cotton-panjabi-400.webp 400w, /fixtures/images/cotton-panjabi-800.webp 800w, /fixtures/images/cotton-panjabi-1200.webp 1200w",
+        "alt": "সুতি পাঞ্জাবি"
+      },
+      "price_from": {
+        "amount": "1850.00",
+        "currency": "BDT",
+        "formatted": "1,850.00৳"
+      },
+      "price_to": {
+        "amount": "1950.00",
+        "currency": "BDT",
+        "formatted": "1,950.00৳"
+      },
+      "compare_at_from": {
+        "amount": "2200.00",
+        "currency": "BDT",
+        "formatted": "2,200.00৳"
+      },
+      "in_stock": true,
+      "is_featured": true,
+      "default_variant_id": null,
+      "unit": {
+        "code": "pcs",
+        "name": "পিস",
+        "allows_decimal": false
+      }
+    },
+    {
+      "id": 106,
+      "slug": "nova-power-bank",
+      "name": "নোভা পাওয়ার ব্যাংক ২০০০০ mAh",
+      "brand": {
+        "id": 2,
+        "name": "Nova"
+      },
+      "category_id": 4,
+      "image": {
+        "url": "/fixtures/images/nova-power-bank-800.webp",
+        "srcset": "/fixtures/images/nova-power-bank-400.webp 400w, /fixtures/images/nova-power-bank-800.webp 800w, /fixtures/images/nova-power-bank-1200.webp 1200w",
+        "alt": "নোভা পাওয়ার ব্যাংক ২০০০০ mAh"
+      },
+      "price_from": {
+        "amount": "2150.00",
+        "currency": "BDT",
+        "formatted": "2,150.00৳"
+      },
+      "price_to": {
+        "amount": "2150.00",
+        "currency": "BDT",
+        "formatted": "2,150.00৳"
+      },
+      "compare_at_from": {
+        "amount": "2500.00",
+        "currency": "BDT",
+        "formatted": "2,500.00৳"
+      },
+      "in_stock": true,
+      "is_featured": false,
+      "default_variant_id": 209,
+      "unit": {
+        "code": "pcs",
+        "name": "পিস",
+        "allows_decimal": false
+      }
+    },
+    {
+      "id": 105,
+      "slug": "nova-x5-smartphone",
+      "name": "নোভা এক্স৫ স্মার্টফোন",
+      "brand": {
+        "id": 2,
+        "name": "Nova"
+      },
+      "category_id": 5,
+      "image": {
+        "url": "/fixtures/images/nova-x5-smartphone-800.webp",
+        "srcset": "/fixtures/images/nova-x5-smartphone-400.webp 400w, /fixtures/images/nova-x5-smartphone-800.webp 800w, /fixtures/images/nova-x5-smartphone-1200.webp 1200w",
+        "alt": "নোভা এক্স৫ স্মার্টফোন"
+      },
+      "price_from": {
+        "amount": "24990.00",
+        "currency": "BDT",
+        "formatted": "24,990.00৳"
+      },
+      "price_to": {
+        "amount": "28990.00",
+        "currency": "BDT",
+        "formatted": "28,990.00৳"
+      },
+      "compare_at_from": {
+        "amount": "27990.00",
+        "currency": "BDT",
+        "formatted": "27,990.00৳"
+      },
+      "in_stock": true,
+      "is_featured": true,
+      "default_variant_id": null,
+      "unit": {
+        "code": "pcs",
+        "name": "পিস",
+        "allows_decimal": false
+      }
+    },
+    {
+      "id": 104,
+      "slug": "red-lentils",
+      "name": "মসুর ডাল",
+      "brand": null,
+      "category_id": 3,
+      "image": {
+        "url": "/fixtures/images/red-lentils-800.webp",
+        "srcset": "/fixtures/images/red-lentils-400.webp 400w, /fixtures/images/red-lentils-800.webp 800w, /fixtures/images/red-lentils-1200.webp 1200w",
+        "alt": "মসুর ডাল"
+      },
+      "price_from": {
+        "amount": "135.00",
+        "currency": "BDT",
+        "formatted": "135.00৳"
+      },
+      "price_to": {
+        "amount": "135.00",
+        "currency": "BDT",
+        "formatted": "135.00৳"
+      },
+      "compare_at_from": null,
+      "in_stock": false,
+      "is_featured": false,
+      "default_variant_id": 205,
+      "unit": {
+        "code": "kg",
+        "name": "কেজি",
+        "allows_decimal": true
+      }
+    },
+    {
+      "id": 103,
+      "slug": "miniket-rice",
+      "name": "মিনিকেট চাল",
+      "brand": null,
+      "category_id": 3,
+      "image": {
+        "url": "/fixtures/images/miniket-rice-800.webp",
+        "srcset": "/fixtures/images/miniket-rice-400.webp 400w, /fixtures/images/miniket-rice-800.webp 800w, /fixtures/images/miniket-rice-1200.webp 1200w",
+        "alt": "মিনিকেট চাল"
+      },
+      "price_from": {
+        "amount": "78.00",
+        "currency": "BDT",
+        "formatted": "78.00৳"
+      },
+      "price_to": {
+        "amount": "78.00",
+        "currency": "BDT",
+        "formatted": "78.00৳"
+      },
+      "compare_at_from": {
+        "amount": "85.00",
+        "currency": "BDT",
+        "formatted": "85.00৳"
+      },
+      "in_stock": true,
+      "is_featured": true,
+      "default_variant_id": 204,
+      "unit": {
+        "code": "kg",
+        "name": "কেজি",
+        "allows_decimal": true
+      }
+    },
+    {
+      "id": 102,
+      "slug": "instant-coffee",
+      "name": "ইনস্ট্যান্ট কফি ১০০ গ্রাম",
+      "brand": {
+        "id": 1,
+        "name": "Demo Foods"
+      },
+      "category_id": 2,
+      "image": {
+        "url": "/fixtures/images/instant-coffee-800.webp",
+        "srcset": "/fixtures/images/instant-coffee-400.webp 400w, /fixtures/images/instant-coffee-800.webp 800w, /fixtures/images/instant-coffee-1200.webp 1200w",
+        "alt": "ইনস্ট্যান্ট কফি ১০০ গ্রাম"
+      },
+      "price_from": {
+        "amount": "320.00",
+        "currency": "BDT",
+        "formatted": "320.00৳"
+      },
+      "price_to": {
+        "amount": "320.00",
+        "currency": "BDT",
+        "formatted": "320.00৳"
+      },
+      "compare_at_from": null,
+      "in_stock": true,
+      "is_featured": false,
+      "default_variant_id": 203,
+      "unit": {
+        "code": "pcs",
+        "name": "পিস",
+        "allows_decimal": false
+      }
+    },
+    {
+      "id": 101,
+      "slug": "black-tea",
+      "name": "ব্ল্যাক টি",
+      "brand": {
+        "id": 1,
+        "name": "Demo Foods"
+      },
+      "category_id": 2,
+      "image": {
+        "url": "/fixtures/images/black-tea-800.webp",
+        "srcset": "/fixtures/images/black-tea-400.webp 400w, /fixtures/images/black-tea-800.webp 800w, /fixtures/images/black-tea-1200.webp 1200w",
+        "alt": "ব্ল্যাক টি"
+      },
+      "price_from": {
+        "amount": "120.00",
+        "currency": "BDT",
+        "formatted": "120.00৳"
+      },
+      "price_to": {
+        "amount": "230.00",
+        "currency": "BDT",
+        "formatted": "230.00৳"
+      },
+      "compare_at_from": {
+        "amount": "140.00",
+        "currency": "BDT",
+        "formatted": "140.00৳"
+      },
+      "in_stock": true,
+      "is_featured": true,
+      "default_variant_id": null,
+      "unit": {
+        "code": "pcs",
+        "name": "পিস",
+        "allows_decimal": false
+      }
+    }
+  ],
+  "links": {
+    "first": "http://127.0.0.1:8000/api/v1/shop/products?locale=bn&page=1",
+    "last": "http://127.0.0.1:8000/api/v1/shop/products?locale=bn&page=1",
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "current_page": 1,
+    "last_page": 1,
+    "per_page": 24,
+    "total": 9
+  }
+}

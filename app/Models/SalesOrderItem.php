@@ -204,6 +204,14 @@ class SalesOrderItem extends Model
     }
 
     /**
+     * What the customer pays for the line, as the online shop shows it.
+     */
+    public function totalWithTax(string $currency): Money
+    {
+        return Money::of($this->net($currency)->plus($this->tax($currency)), $currency);
+    }
+
+    /**
      * Shipped and not yet returned.
      */
     public function returnable(): BigDecimal

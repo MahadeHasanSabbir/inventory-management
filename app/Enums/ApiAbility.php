@@ -19,6 +19,9 @@ enum ApiAbility: string implements HasDescription, HasLabel
     case OrdersRead = 'orders:read';
     case OrdersWrite = 'orders:write';
     case CustomersWrite = 'customers:write';
+    // The online shop's own API (docs/shop-api).
+    case ShopRead = 'shop:read';
+    case ShopWrite = 'shop:write';
 
     public function getLabel(): string
     {

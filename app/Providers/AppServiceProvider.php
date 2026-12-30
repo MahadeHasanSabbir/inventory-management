@@ -49,9 +49,16 @@ class AppServiceProvider extends ServiceProvider
                 return Limit::perMinute(60)->by('api-ip:'.$request->ip());
             }
 
+            // An online shop's carts and orders count apart, so visitors browsing can't keep others from ordering.
+            $part = $request->routeIs('api.v1.shop.quote', 'api.v1.shop.orders.*') ? ':orders' : '';
+
             return Limit::perMinute(PlanLimits::plan($company)->apiRequestsPerMinute())
-                ->by('api-token:'.$company->currentAccessToken()->getKey());
+                ->by('api-token:'.$company->currentAccessToken()->getKey().$part);
         });
+
+        // Paying asks SSLCommerz, which can take a while: per shop order.
+        RateLimiter::for('shop-payment', fn (Request $request): Limit => Limit::perMinute(12)
+            ->by('shop-payment:'.ApiCompany::of($request)?->getKey().':'.$request->route('id')));
 
         WebhookTriggers::register();
     }

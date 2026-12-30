@@ -6,8 +6,8 @@ use App\Actions\Sales\CancelSalesOrder;
 use App\Actions\Sales\PlaceApiOrder;
 use App\Enums\SalesChannel;
 use App\Http\Api\ApiExamples;
-use App\Http\Api\ApiException;
 use App\Http\Api\EagerLoad;
+use App\Http\Api\IdempotencyKey;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\StoreOrderRequest;
 use App\Http\Resources\V1\SalesOrderResource;
@@ -110,13 +110,7 @@ class OrderController extends Controller
     #[Response(['error' => ['code' => 'idempotency_key_reused', 'message' => 'This Idempotency-Key was already used for a different order.']], 409, 'Key reused')]
     public function store(StoreOrderRequest $request, PlaceApiOrder $place): JsonResponse
     {
-        $key = trim((string) $request->header('Idempotency-Key'));
-
-        if ($key === '' || strlen($key) > 100) {
-            throw ApiException::badRequest('idempotency_key_missing', __('api.errors.idempotency_key_missing'));
-        }
-
-        [$order, $created] = $place($request->order(), $key);
+        [$order, $created] = $place($request->order(), IdempotencyKey::of($request));
 
         return (new SalesOrderResource($order->load(self::RELATIONS)))
             ->response()

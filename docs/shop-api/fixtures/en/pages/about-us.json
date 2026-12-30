@@ -1,0 +1,15 @@
+{
+  "data": {
+    "slug": "about-us",
+    "type": "page",
+    "title": "About us",
+    "excerpt": "Who we are.",
+    "image": null,
+    "published_at": "2026-11-01T06:00:00+00:00",
+    "html": "<h2>Our story</h2><p>We started in 2015 with one shop in Dhanmondi.</p>",
+    "seo": {
+      "title": "About us",
+      "description": "Who we are."
+    }
+  }
+}

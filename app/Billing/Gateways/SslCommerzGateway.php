@@ -12,10 +12,8 @@ use App\Enums\BillingInterval;
 use App\Enums\BillingInvoiceStatus;
 use App\Models\Company;
 use App\Models\User;
-use Brick\Math\BigDecimal;
-use Illuminate\Http\Client\ConnectionException;
+use App\Support\Payments\SslCommerz;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -68,41 +66,27 @@ final class SslCommerzGateway implements BillingGateway
         // A new transaction id per attempt; the latest is the one that can pay the invoice.
         $transactionId = $invoice->number.'-'.Str::upper(Str::random(8));
         $invoice->forceFill(['gateway_reference' => $transactionId])->save();
-        $ipn = route('billing.webhook', ['gateway' => Company::GATEWAY_SSLCOMMERZ]);
 
-        try {
-            $response = Http::asForm()->timeout(30)->post($this->baseUrl().'/gwprocess/v4/api.php', [
-                ...$this->credentials(),
-                'total_amount' => (string) $invoice->amount->getAmount(),
-                'currency' => $invoice->currency,
-                'tran_id' => $transactionId,
-                'success_url' => route('billing.sslcommerz.return', ['result' => 'success']),
-                'fail_url' => route('billing.sslcommerz.return', ['result' => 'fail']),
-                'cancel_url' => route('billing.sslcommerz.return', ['result' => 'cancel']),
-                'ipn_url' => $ipn,
-                'cus_name' => $user->name,
-                'cus_email' => $user->email,
-                'cus_phone' => $company->phone ?? 'N/A',
-                'cus_add1' => $company->address ?? 'N/A',
-                'cus_city' => 'N/A',
-                'cus_country' => 'Bangladesh',
-                'shipping_method' => 'NO',
-                'product_name' => config('app.name').' '.$invoice->planLabel(),
-                'product_category' => 'Software subscription',
-                'product_profile' => 'non-physical-goods',
-                'value_a' => (string) $invoice->id,
-            ]);
-        } catch (ConnectionException) {
-            throw BillingException::because('gateway_failed');
-        }
-
-        $url = $response->json('GatewayPageURL');
-
-        if (! $response->successful() || $response->json('status') !== 'SUCCESS' || ! is_string($url) || $url === '') {
-            throw BillingException::because('gateway_failed');
-        }
-
-        return $url;
+        return SslCommerz::forPlatform()->openSession([
+            'total_amount' => (string) $invoice->amount->getAmount(),
+            'currency' => $invoice->currency,
+            'tran_id' => $transactionId,
+            'success_url' => route('billing.sslcommerz.return', ['result' => 'success']),
+            'fail_url' => route('billing.sslcommerz.return', ['result' => 'fail']),
+            'cancel_url' => route('billing.sslcommerz.return', ['result' => 'cancel']),
+            'ipn_url' => route('billing.webhook', ['gateway' => Company::GATEWAY_SSLCOMMERZ]),
+            'cus_name' => $user->name,
+            'cus_email' => $user->email,
+            'cus_phone' => $company->phone ?? 'N/A',
+            'cus_add1' => $company->address ?? 'N/A',
+            'cus_city' => 'N/A',
+            'cus_country' => 'Bangladesh',
+            'shipping_method' => 'NO',
+            'product_name' => config('app.name').' '.$invoice->planLabel(),
+            'product_category' => 'Software subscription',
+            'product_profile' => 'non-physical-goods',
+            'value_a' => (string) $invoice->id,
+        ]) ?? throw BillingException::because('gateway_failed');
     }
 
     /**
@@ -152,18 +136,9 @@ final class SslCommerzGateway implements BillingGateway
             return $invoice;
         }
 
-        try {
-            $validation = Http::timeout(30)->get($this->baseUrl().'/validator/api/validationserverAPI.php', [
-                'val_id' => $validationId,
-                ...$this->credentials(),
-                'format' => 'json',
-                'v' => 1,
-            ])->json();
-        } catch (ConnectionException) {
-            return $invoice;
-        }
+        $validation = SslCommerz::forPlatform()->validate($validationId);
 
-        if (is_array($validation) && $this->pays($validation, $invoice)) {
+        if ($validation !== null && SslCommerz::pays($validation, (string) $invoice->gateway_reference, $invoice->amount)) {
             $this->billing->markPaid(
                 $invoice,
                 (string) ($validation['bank_tran_id'] ?? $validationId),
@@ -172,40 +147,5 @@ final class SslCommerzGateway implements BillingGateway
         }
 
         return $invoice->refresh();
-    }
-
-    /**
-     * A valid transaction for this invoice, for its amount in its currency.
-     *
-     * @param  array<string, mixed>  $validation
-     */
-    private function pays(array $validation, BillingInvoice $invoice): bool
-    {
-        $amount = $validation['currency_amount'] ?? $validation['amount'] ?? null;
-        $currency = $validation['currency_type'] ?? $validation['currency'] ?? null;
-
-        return in_array($validation['status'] ?? null, ['VALID', 'VALIDATED'], true)
-            && ($validation['tran_id'] ?? null) === $invoice->gateway_reference
-            && $currency === $invoice->currency
-            && is_numeric($amount)
-            && BigDecimal::of((string) $amount)->isEqualTo($invoice->amount->getAmount());
-    }
-
-    /**
-     * @return array{store_id: mixed, store_passwd: mixed}
-     */
-    private function credentials(): array
-    {
-        return [
-            'store_id' => config('services.sslcommerz.store_id'),
-            'store_passwd' => config('services.sslcommerz.store_password'),
-        ];
-    }
-
-    private function baseUrl(): string
-    {
-        return config('services.sslcommerz.sandbox')
-            ? 'https://sandbox.sslcommerz.com'
-            : 'https://securepay.sslcommerz.com';
     }
 }

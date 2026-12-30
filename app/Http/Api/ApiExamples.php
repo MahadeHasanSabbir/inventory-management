@@ -15,6 +15,10 @@ namespace App\Http\Api;
  * collection after `migrate:fresh --seed`. Other values in the response
  * examples (prices, stock, totals) are illustrative, not kept in sync.
  *
+ * The SHOP_* values belong to another company, Demo Shop, with a token of its
+ * own: run ShopDemoSeeder after `migrate:fresh --seed` for them. Unlike the
+ * order above, the shop's is first placed by the collection itself.
+ *
  * URL parameter examples are given as strings (''.ApiExamples::PRODUCT_ID):
  * Postman ignores a path variable whose value is a number.
  */
@@ -70,6 +74,30 @@ final class ApiExamples
             'discount_rate' => 0,
         ]],
     ];
+
+    /** Black Tea · 200 g of Demo Shop */
+    public const int SHOP_VARIANT_ID = 5;
+
+    public const string SHOP_PRODUCT = 'black-tea';
+
+    public const string SHOP_CATEGORY = 'tea-coffee';
+
+    /** Inside Dhaka */
+    public const int SHOP_ZONE_ID = 1;
+
+    public const string SHOP_COUPON = 'EID10';
+
+    /** The shop order the collection places (after Demo Traders' orders). */
+    public const int SHOP_ORDER_ID = 8;
+
+    public const string SHOP_ORDER_NUMBER = 'SO-000001';
+
+    public const string SHOP_PHONE = '01711000000';
+
+    public const string SHOP_IDEMPOTENCY_KEY = 'b6a4f0de-52a7-4c0f-9d0c-6f1d2f7a3c11';
+
+    /** What SHOP_VARIANT_ID ×2 costs with the coupon, delivered to the zone. */
+    public const string SHOP_TOTAL = '276.00';
 
     /**
      * ORDER for the given variant: its id is VARIANT_ID only on a fresh database.

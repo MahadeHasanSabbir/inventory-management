@@ -44,6 +44,7 @@ class ProductForm
                 self::details(),
                 self::inventory(),
                 self::variants(),
+                self::shop(),
             ]);
     }
 
@@ -188,6 +189,11 @@ class ProductForm
                             // Built once per request: this field repeats for every variant.
                             ->options(fn (): array => once(fn (): array => Supplier::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all()))
                             ->searchable(),
+                        MoneyInput::make('compare_at_price')
+                            ->label(__('shop.product.compare_at_price'))
+                            ->helperText(__('shop.product.compare_at_price_help'))
+                            ->default(null)
+                            ->visible(Tenant::hasShop(...)),
                         Toggle::make('is_active')
                             ->label(__('catalog.fields.active'))
                             ->default(true)
@@ -196,11 +202,64 @@ class ProductForm
             ]);
     }
 
+    private static function shop(): Section
+    {
+        return Section::make(__('shop.product.section'))
+            ->description(__('shop.product.help'))
+            ->visible(Tenant::hasShop(...))
+            ->collapsible()
+            ->collapsed(fn (?Product $record): bool => $record?->is_online !== true)
+            ->columns(['default' => 1, 'md' => 2])
+            ->schema([
+                Toggle::make('is_online')
+                    ->label(__('shop.product.is_online'))
+                    ->helperText(__('shop.product.is_online_help'))
+                    ->inline(false),
+                Toggle::make('is_featured')
+                    ->label(__('shop.product.is_featured'))
+                    ->helperText(__('shop.product.is_featured_help'))
+                    ->inline(false),
+                TextInput::make('slug')
+                    ->label(__('catalog.fields.slug'))
+                    ->helperText(__('shop.product.slug_help'))
+                    ->maxLength(120)
+                    ->alphaDash()
+                    ->scopedUnique(ignoreRecord: true, modifyQueryUsing: self::includingDeleted(...))
+                    ->columnSpanFull(),
+                ImageUpload::make('gallery')
+                    ->label(__('shop.product.gallery'))
+                    ->helperText(__('shop.product.gallery_help'))
+                    ->directory(fn (): string => Product::imageDirectory(Tenant::company()->id))
+                    ->multiple()
+                    ->reorderable()
+                    ->appendFiles()
+                    ->maxFiles(8)
+                    ->maxSize(2048)
+                    ->columnSpanFull(),
+                Repeater::make('specifications')
+                    ->label(__('shop.product.specifications'))
+                    ->helperText(__('shop.product.specifications_help'))
+                    ->defaultItems(0)
+                    ->maxItems(40)
+                    ->reorderable()
+                    ->collapsible()
+                    ->itemLabel(fn (array $state): ?string => $state['name'][config('app.fallback_locale')] ?? null)
+                    ->addActionLabel(__('shop.product.add_specification'))
+                    ->schema([
+                        TranslatableInput::make('name', __('shop.product.specification_name'), maxLength: 80),
+                        TranslatableInput::make('value', __('shop.product.specification_value'), maxLength: 300),
+                    ])
+                    ->columnSpanFull(),
+                TranslatableInput::make('meta_title', __('shop.fields.meta_title'), required: false, maxLength: 70),
+                TranslatableInput::make('meta_description', __('shop.fields.meta_description'), required: false, multiline: true, maxLength: 160),
+            ]);
+    }
+
     /**
-     * SKUs and barcodes of deleted variants stay taken: stock history still refers to them.
+     * SKUs, barcodes and shop addresses of deleted records stay taken: stock history and old links still refer to them.
      *
-     * @param  Builder<ProductVariant>  $query
-     * @return Builder<ProductVariant>
+     * @param  Builder<ProductVariant|Product>  $query
+     * @return Builder<ProductVariant|Product>
      */
     private static function includingDeleted(Builder $query): Builder
     {

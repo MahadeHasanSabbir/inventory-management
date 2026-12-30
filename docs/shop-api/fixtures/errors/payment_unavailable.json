@@ -1,0 +1,9 @@
+{
+  "status": 422,
+  "body": {
+    "error": {
+      "code": "payment_unavailable",
+      "message": "Online payment is not available right now."
+    }
+  }
+}

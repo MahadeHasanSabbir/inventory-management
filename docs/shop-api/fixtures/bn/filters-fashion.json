@@ -1,0 +1,39 @@
+{
+  "data": {
+    "brands": [
+      {
+        "id": 3,
+        "name": "Loom & Lane",
+        "count": 1
+      }
+    ],
+    "price": {
+      "min": {
+        "amount": "1850.00",
+        "currency": "BDT",
+        "formatted": "1,850.00৳"
+      },
+      "max": {
+        "amount": "8500.00",
+        "currency": "BDT",
+        "formatted": "8,500.00৳"
+      }
+    },
+    "options": [
+      {
+        "name": "Colour",
+        "values": [
+          "White",
+          "Navy"
+        ]
+      },
+      {
+        "name": "Size",
+        "values": [
+          "M",
+          "L"
+        ]
+      }
+    ]
+  }
+}

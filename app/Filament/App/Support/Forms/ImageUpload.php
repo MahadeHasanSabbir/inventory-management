@@ -2,6 +2,7 @@
 
 namespace App\Filament\App\Support\Forms;
 
+use App\Filament\App\Support\Tenant;
 use Filament\Forms\Components\FileUpload;
 
 /**
@@ -14,9 +15,13 @@ final class ImageUpload
 {
     public const array TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
-    public static function make(string $name): FileUpload
+    /**
+     * @param  string|null  $folder  within the company's own; null when the field sets its directory
+     */
+    public static function make(string $name, ?string $folder = null): FileUpload
     {
         return FileUpload::make($name)
+            ->directory($folder === null ? null : fn (): string => 'companies/'.Tenant::company()->id.'/'.$folder)
             ->acceptedFileTypes(self::TYPES)
             ->preventFilePathTampering()
             ->disk('public')

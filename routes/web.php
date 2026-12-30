@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Billing\BillingWebhookController;
 use App\Http\Controllers\Billing\SslCommerzReturnController;
+use App\Http\Controllers\ShopPaymentController;
 use App\Http\Controllers\Site\SiteController;
 use App\Http\Controllers\SwitchLocaleController;
 use App\Http\Middleware\RefuseBlockedGuests;
@@ -26,4 +27,10 @@ Route::withoutMiddleware([ValidateCsrfToken::class, RefuseBlockedGuests::class])
     Route::match(['get', 'post'], '/billing/sslcommerz/return/{result}', SslCommerzReturnController::class)
         ->whereIn('result', ['success', 'fail', 'cancel'])
         ->name('billing.sslcommerz.return');
+
+    // The same for the companies' online shops, each with its own SSLCommerz store.
+    Route::post('/shop/payments/ipn', [ShopPaymentController::class, 'notify'])->name('shop.payments.ipn');
+    Route::match(['get', 'post'], '/shop/payments/return/{result}', [ShopPaymentController::class, 'comeBack'])
+        ->whereIn('result', ['success', 'fail', 'cancel'])
+        ->name('shop.payments.return');
 });

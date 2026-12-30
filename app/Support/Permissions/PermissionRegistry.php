@@ -39,10 +39,15 @@ final class PermissionRegistry
             // fulfil: ship confirmed orders · payments: take payments and give refunds · returns: take goods back
             'sales' => ['view', 'create', 'confirm', 'fulfil', 'payments', 'returns'],
             // sell: open a till session, ring up sales and close one's own session
+            // discount: more off a line than CompletePosSale::MAX_DISCOUNT
             // view: sessions and their takings · manage: registers, and closing anyone's session
-            'pos' => ['sell', 'view', 'manage'],
+            'pos' => ['sell', 'discount', 'view', 'manage'],
             // view: sales, profit and stock value reports and exports, and the dashboard's money figures
             'reports' => ['view'],
+            // view: banners, pages, delivery areas and coupons of the online shop
+            // manage: change them, and the shop's settings (needs the plan's API feature)
+            // payments: the SSLCommerz store the customers' money goes to, and the shop's address
+            'shop' => ['view', 'manage', 'payments'],
             // manage: choose a plan, pay, cancel (kept while the company is read-only for an unpaid bill)
             'billing' => ['manage'],
             // manage: create and revoke the company's API tokens (needs the plan's API feature)
@@ -90,6 +95,7 @@ final class PermissionRegistry
                 ...self::actionsOf('customers'),
                 ...self::actionsOf('sales'),
                 ...self::actionsOf('pos'),
+                'shop.view', 'shop.manage',
                 'reports.view',
             ],
             // Staff prepare stock work and draft orders, receive goods and ship orders; a manager
@@ -104,7 +110,7 @@ final class PermissionRegistry
             CompanyRole::Cashier => ['products.view', 'inventory.view', 'pos.sell'],
             CompanyRole::Viewer => [
                 'products.view', 'exchange_rates.view', 'inventory.view', 'suppliers.view', 'purchasing.view',
-                'customers.view', 'sales.view', 'pos.view',
+                'customers.view', 'sales.view', 'pos.view', 'shop.view',
             ],
         };
     }

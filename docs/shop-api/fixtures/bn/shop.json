@@ -1,0 +1,99 @@
+{
+  "data": {
+    "name": "Demo Traders",
+    "tagline": "আপনার ঘরের সবকিছু",
+    "logo": null,
+    "colors": {
+      "primary": "#0f766e",
+      "accent": "#f59e0b"
+    },
+    "contact": {
+      "phone": "+8801711000000",
+      "email": "shop@example.com",
+      "address": "বাড়ি ১২, রোড ৫, ধানমন্ডি, ঢাকা"
+    },
+    "social": {
+      "facebook": "https://facebook.com/example",
+      "instagram": null,
+      "youtube": null,
+      "whatsapp": "https://wa.me/8801711000000"
+    },
+    "currency": "BDT",
+    "locales": [
+      "en",
+      "bn"
+    ],
+    "default_locale": "bn",
+    "analytics": {
+      "ga4_id": null,
+      "meta_pixel_id": null
+    },
+    "payment_methods": [
+      "cod",
+      "sslcommerz"
+    ],
+    "banners": [
+      {
+        "id": 1,
+        "title": "ঈদ অফার",
+        "text": "EID10 কোডে ১০% ছাড়।",
+        "image": {
+          "url": "/fixtures/images/banner-eid-800.webp",
+          "srcset": "/fixtures/images/banner-eid-400.webp 400w, /fixtures/images/banner-eid-800.webp 800w, /fixtures/images/banner-eid-1200.webp 1200w",
+          "alt": "ঈদ অফার"
+        },
+        "link": "/page/eid-offer",
+        "button": "অফার দেখুন"
+      },
+      {
+        "id": 2,
+        "title": "টাটকা চা",
+        "text": null,
+        "image": {
+          "url": "/fixtures/images/banner-tea-800.webp",
+          "srcset": "/fixtures/images/banner-tea-400.webp 400w, /fixtures/images/banner-tea-800.webp 800w, /fixtures/images/banner-tea-1200.webp 1200w",
+          "alt": "টাটকা চা"
+        },
+        "link": "/category/tea-coffee",
+        "button": null
+      }
+    ],
+    "delivery_zones": [
+      {
+        "id": 1,
+        "name": "ঢাকার ভেতরে",
+        "charge": {
+          "amount": "60.00",
+          "currency": "BDT",
+          "formatted": "60.00৳"
+        },
+        "free_from": {
+          "amount": "2000.00",
+          "currency": "BDT",
+          "formatted": "2,000.00৳"
+        }
+      },
+      {
+        "id": 2,
+        "name": "ঢাকার বাইরে",
+        "charge": {
+          "amount": "120.00",
+          "currency": "BDT",
+          "formatted": "120.00৳"
+        },
+        "free_from": null
+      }
+    ],
+    "menu_pages": [
+      {
+        "slug": "about-us",
+        "title": "আমাদের সম্পর্কে"
+      },
+      {
+        "slug": "return-policy",
+        "title": "ফেরত নীতি"
+      }
+    ],
+    "notice": "২,০০০ টাকার উপরে ঢাকায় ফ্রি ডেলিভারি"
+  }
+}

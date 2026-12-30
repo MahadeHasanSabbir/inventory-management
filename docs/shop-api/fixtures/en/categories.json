@@ -1,0 +1,76 @@
+{
+  "data": [
+    {
+      "id": 1,
+      "parent_id": null,
+      "slug": "grocery",
+      "name": "Grocery",
+      "image": {
+        "url": "/fixtures/images/category-grocery-800.webp",
+        "srcset": "/fixtures/images/category-grocery-400.webp 400w, /fixtures/images/category-grocery-800.webp 800w, /fixtures/images/category-grocery-1200.webp 1200w",
+        "alt": "Grocery"
+      },
+      "layout": "compact",
+      "position": 0,
+      "product_count": 4
+    },
+    {
+      "id": 2,
+      "parent_id": 1,
+      "slug": "tea-coffee",
+      "name": "Tea & Coffee",
+      "image": null,
+      "layout": "compact",
+      "position": 1,
+      "product_count": 2
+    },
+    {
+      "id": 3,
+      "parent_id": 1,
+      "slug": "rice-lentils",
+      "name": "Rice & Lentils",
+      "image": null,
+      "layout": "compact",
+      "position": 2,
+      "product_count": 2
+    },
+    {
+      "id": 4,
+      "parent_id": null,
+      "slug": "electronics",
+      "name": "Electronics",
+      "image": {
+        "url": "/fixtures/images/category-electronics-800.webp",
+        "srcset": "/fixtures/images/category-electronics-400.webp 400w, /fixtures/images/category-electronics-800.webp 800w, /fixtures/images/category-electronics-1200.webp 1200w",
+        "alt": "Electronics"
+      },
+      "layout": "standard",
+      "position": 3,
+      "product_count": 2
+    },
+    {
+      "id": 5,
+      "parent_id": 4,
+      "slug": "mobile-phones",
+      "name": "Mobile Phones",
+      "image": null,
+      "layout": "standard",
+      "position": 4,
+      "product_count": 1
+    },
+    {
+      "id": 6,
+      "parent_id": null,
+      "slug": "fashion",
+      "name": "Fashion",
+      "image": {
+        "url": "/fixtures/images/category-fashion-800.webp",
+        "srcset": "/fixtures/images/category-fashion-400.webp 400w, /fixtures/images/category-fashion-800.webp 800w, /fixtures/images/category-fashion-1200.webp 1200w",
+        "alt": "Fashion"
+      },
+      "layout": "gallery",
+      "position": 5,
+      "product_count": 2
+    }
+  ]
+}

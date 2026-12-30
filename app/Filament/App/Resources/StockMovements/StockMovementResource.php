@@ -5,6 +5,7 @@ namespace App\Filament\App\Resources\StockMovements;
 use App\Enums\StockMovementType;
 use App\Filament\App\Resources\StockMovements\Pages\ListStockMovements;
 use App\Filament\App\Support\Inventory\StockItem;
+use App\Filament\App\Support\Tenant;
 use App\Filament\Support\DateRangeFilter;
 use App\Models\StockMovement;
 use App\Support\Inventory\Quantity;
@@ -83,6 +84,7 @@ class StockMovementResource extends Resource
                     ->label(__('inventory.fields.unit_cost'))
                     ->numeric(decimalPlaces: 2)
                     ->alignEnd()
+                    ->visible(fn (): bool => Tenant::seesCosts())
                     ->visibleFrom('lg'),
                 TextColumn::make('document')
                     ->label(__('inventory.fields.reference'))

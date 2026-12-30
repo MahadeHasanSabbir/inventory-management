@@ -4,6 +4,7 @@ namespace App\Filament\App\Resources\StockMovements\Pages;
 
 use App\Filament\App\Resources\StockMovements\StockMovementResource;
 use App\Filament\App\Support\ExportAction;
+use App\Filament\App\Support\Tenant;
 use App\Models\StockMovement;
 use App\Support\Reports\SpreadsheetExport;
 use Filament\Resources\Pages\ListRecords;
@@ -20,7 +21,7 @@ class ListStockMovements extends ListRecords
             ExportAction::make(fn (string $format): StreamedResponse => SpreadsheetExport::download(
                 'stock-history',
                 $format,
-                [
+                array_filter([
                     'date' => __('inventory.fields.date'),
                     'sku' => __('reports.fields.sku'),
                     'item' => __('inventory.fields.item'),
@@ -30,11 +31,11 @@ class ListStockMovements extends ListRecords
                     'type' => __('inventory.fields.type'),
                     'quantity' => __('inventory.fields.change'),
                     'balance' => __('inventory.fields.balance'),
-                    'unit_cost' => __('inventory.fields.unit_cost'),
+                    'unit_cost' => Tenant::seesCosts() ? __('inventory.fields.unit_cost') : null,
                     'reference' => __('inventory.fields.reference'),
                     'note' => __('reports.fields.note'),
                     'user' => __('inventory.fields.user'),
-                ],
+                ]),
                 $this->exportRows(),
                 ['quantity', 'balance', 'unit_cost'],
             )),

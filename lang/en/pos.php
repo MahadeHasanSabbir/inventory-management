@@ -102,6 +102,7 @@ return [
         'item_not_found' => 'An item in the cart no longer exists.',
         'customer_not_found' => 'The customer no longer exists. Choose another one.',
         'invalid_discount' => 'A discount must be between 0 and 100%.',
+        'discount_limit' => 'You can give at most :max% off. Ask a manager to ring up a bigger discount.',
         'invalid_amount' => 'Enter an amount above zero.',
         'payment_mismatch' => 'Payments add up to :paid, but the sale is :total.',
         'not_found' => 'Nothing found for :code.',

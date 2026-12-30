@@ -7,12 +7,16 @@ return [
         'orders_read' => 'Read orders placed through the API',
         'orders_write' => 'Place and cancel orders (reserves stock)',
         'customers_write' => 'Create and update customers',
+        'shop_read' => 'Read what the online shop shows, price carts and track orders',
+        'shop_write' => 'Place and pay online shop orders',
     ],
 
     'webhook_events' => [
         'stock_changed' => 'Sellable stock of an item changed',
         'product_updated' => 'A product or its variants were added, changed or removed',
         'order_status_changed' => 'An order moved to another status',
+        'order_delivery_changed' => 'The delivery status or tracking of an online shop order changed',
+        'shop_updated' => 'The online shop’s settings, pages, delivery areas or categories changed',
     ],
 
     'delivery_statuses' => [
@@ -38,11 +42,14 @@ return [
         'unknown_customer' => 'No customer has this id or code.',
         'unknown_warehouse' => 'No active warehouse has this id.',
         'unknown_variant' => 'No item has this id or SKU.',
+        'moved' => 'This product has a new address.',
+        'shop_closed' => 'The shop is closed for now.',
     ],
 
     'webhook_url_errors' => [
         'https_required' => 'The URL must start with https://.',
         'invalid' => 'Enter a URL with a host name and no user name or password.',
+        'host_characters' => 'Write the host name with plain letters, digits, dots and hyphens (an international name in its xn-- form).',
         'unresolvable' => 'The host name could not be found.',
         'private' => 'The URL points at a private or local network address, which cannot receive webhooks.',
     ],

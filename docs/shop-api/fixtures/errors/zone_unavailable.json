@@ -1,0 +1,9 @@
+{
+  "status": 422,
+  "body": {
+    "error": {
+      "code": "zone_unavailable",
+      "message": "We do not deliver there right now."
+    }
+  }
+}

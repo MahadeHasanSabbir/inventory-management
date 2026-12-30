@@ -62,6 +62,7 @@ use Illuminate\Support\Carbon;
  * @property-read Warehouse $warehouse
  * @property-read Invoice|null $invoice
  * @property-read PosSession|null $posSession
+ * @property-read SalesOrderDelivery|null $delivery
  */
 #[Fillable(['customer_id', 'warehouse_id', 'currency', 'exchange_rate', 'ordered_on', 'customer_reference', 'note'])]
 class SalesOrder extends Model
@@ -156,6 +157,16 @@ class SalesOrder extends Model
     }
 
     /**
+     * Orders of the company's own online shop.
+     *
+     * @param  Builder<SalesOrder>  $query
+     */
+    public function scopeFromShop(Builder $query): void
+    {
+        $query->where('channel', SalesChannel::Shop);
+    }
+
+    /**
      * @return BelongsTo<Customer, $this>
      */
     public function customer(): BelongsTo
@@ -212,6 +223,39 @@ class SalesOrder extends Model
     public function invoice(): HasOne
     {
         return $this->hasOne(Invoice::class)->chaperone('salesOrder');
+    }
+
+    /**
+     * Online shop orders only.
+     *
+     * @return HasOne<SalesOrderDelivery, $this>
+     */
+    public function delivery(): HasOne
+    {
+        return $this->hasOne(SalesOrderDelivery::class)->chaperone('salesOrder');
+    }
+
+    /**
+     * The delivery of an online order; any other has none, and isn't looked up.
+     */
+    public function shopDelivery(): ?SalesOrderDelivery
+    {
+        return $this->channel === SalesChannel::Shop ? $this->delivery : null;
+    }
+
+    public function customerName(): string
+    {
+        return $this->customer->name ?? $this->delivery->name ?? __('sales.walk_in');
+    }
+
+    /**
+     * Visits to the payment page (online shop orders).
+     *
+     * @return HasMany<ShopPayment, $this>
+     */
+    public function shopPayments(): HasMany
+    {
+        return $this->hasMany(ShopPayment::class);
     }
 
     public function isDraft(): bool

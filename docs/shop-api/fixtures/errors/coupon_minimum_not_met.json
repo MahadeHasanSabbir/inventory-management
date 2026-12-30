@@ -1,0 +1,9 @@
+{
+  "status": 422,
+  "body": {
+    "error": {
+      "code": "coupon_minimum_not_met",
+      "message": "Order for at least BDT 1,000.00 to use this coupon."
+    }
+  }
+}

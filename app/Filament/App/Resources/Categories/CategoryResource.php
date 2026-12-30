@@ -2,12 +2,16 @@
 
 namespace App\Filament\App\Resources\Categories;
 
+use App\Enums\ShopLayout;
 use App\Filament\App\Resources\Categories\Pages\ManageCategories;
+use App\Filament\App\Support\Forms\ImageUpload;
 use App\Filament\App\Support\Forms\TranslatableInput;
+use App\Filament\App\Support\Tenant;
 use App\Models\Category;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -79,6 +83,15 @@ class CategoryResource extends Resource
                 ->label(__('catalog.fields.active'))
                 ->default(true)
                 ->inline(false),
+            Radio::make('shop_layout')
+                ->label(__('shop.fields.layout'))
+                ->options(ShopLayout::class)
+                ->helperText(__('shop.help.layout'))
+                ->visible(Tenant::hasShop(...)),
+            ImageUpload::make('image_path', 'categories')
+                ->label(__('catalog.fields.image'))
+                ->maxSize(2048)
+                ->visible(Tenant::hasShop(...)),
         ];
     }
 

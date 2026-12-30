@@ -97,6 +97,33 @@ it('sells at catalog prices with tax and a line discount, ships the goods and ta
     expect((string) $this->session->expectedCash()->getAmount())->toBe('783.50');
 });
 
+it('lets a cashier take at most 10% off, and a manager more', function (CompanyRole $role, string $discount, bool $allowed) {
+    $soap = stockItem(variant: ['price' => '100']);
+    receiveStock($soap, $this->shop, '5');
+    $user = memberWith($this->company, $role);
+    $register = PosRegister::factory()->create(['warehouse_id' => $this->shop->id]);
+    $session = app(OpenPosSession::class)($register, $user, '0');
+    $total = (string) (100 - (float) $discount);
+    $sell = fn () => app(CompletePosSale::class)(
+        $session, $user, [['variant_id' => $soap->id, 'quantity' => '1', 'discount_rate' => $discount]],
+        $discount === '100' ? [] : [['method' => 'cash', 'amount' => $total]],
+    );
+
+    if ($allowed) {
+        expect($sell()->total->getAmount()->isEqualTo($total))->toBeTrue();
+    } else {
+        expect($sell)->toThrow(PosException::class, __('pos.errors.discount_limit', ['max' => 10]));
+        expect(levelOf($soap, $this->shop))->toBe('5.000')->and(SalesOrder::query()->count())->toBe(0);
+    }
+})->with([
+    'cashier at the limit' => [CompanyRole::Cashier, '10', true],
+    'cashier just over it' => [CompanyRole::Cashier, '10.0001', false],
+    'cashier giving it away' => [CompanyRole::Cashier, '100', false],
+    'staff at the till' => [CompanyRole::Staff, '11', false],
+    'manager' => [CompanyRole::Manager, '50', true],
+    'owner' => [CompanyRole::Owner, '50', true],
+]);
+
 it('splits payment between methods and refuses payments that do not add up, before any stock moves', function () {
     $tea = stockItem(variant: ['price' => '250']);
     receiveStock($tea, $this->shop, '5');

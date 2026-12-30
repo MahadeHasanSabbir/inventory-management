@@ -277,6 +277,23 @@ it('exports the stock history as filtered', function () {
         ->assertFileDownloaded('stock-history-2026-06-15.csv');
 });
 
+it('keeps purchase costs in the stock history from cashiers', function (CompanyRole $role, bool $sees) {
+    $this->actingAs(memberWith($this->company, $role));
+    inAppPanel($this->company);
+
+    $page = Livewire::test(ListStockMovements::class)->assertOk();
+    $sees ? $page->assertTableColumnVisible('unit_cost') : $page->assertTableColumnHidden('unit_cost');
+
+    $page->callAction('export', ['format' => 'csv']);
+    $csv = base64_decode($page->effects['download']['content']);
+    expect(str_contains($csv, __('inventory.fields.unit_cost')))->toBe($sees);
+})->with([
+    'cashier' => [CompanyRole::Cashier, false],
+    'staff' => [CompanyRole::Staff, true],
+    'viewer' => [CompanyRole::Viewer, true],
+    'manager' => [CompanyRole::Manager, true],
+]);
+
 it('keeps money figures to those who may see reports', function () {
     $staff = memberWith($this->company, CompanyRole::Staff);
     $this->actingAs($staff);

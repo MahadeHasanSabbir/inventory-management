@@ -1,0 +1,88 @@
+{
+  "status": 422,
+  "body": {
+    "error": {
+      "code": "price_changed",
+      "message": "The total has changed. Check it and order again.",
+      "quote": {
+        "ok": true,
+        "lines": [
+          {
+            "variant_id": 201,
+            "product_slug": "black-tea",
+            "name": "Black Tea · 200 g",
+            "image": {
+              "url": "/fixtures/images/black-tea-800.webp",
+              "srcset": "/fixtures/images/black-tea-400.webp 400w, /fixtures/images/black-tea-800.webp 800w, /fixtures/images/black-tea-1200.webp 1200w",
+              "alt": "Black Tea"
+            },
+            "quantity": "2.000",
+            "unit_price": {
+              "amount": "120.00",
+              "currency": "BDT",
+              "formatted": "BDT 120.00"
+            },
+            "line_total": {
+              "amount": "240.00",
+              "currency": "BDT",
+              "formatted": "BDT 240.00"
+            },
+            "ok": true,
+            "reason": null,
+            "available": "21.000"
+          },
+          {
+            "variant_id": 204,
+            "product_slug": "miniket-rice",
+            "name": "Miniket Rice",
+            "image": {
+              "url": "/fixtures/images/miniket-rice-800.webp",
+              "srcset": "/fixtures/images/miniket-rice-400.webp 400w, /fixtures/images/miniket-rice-800.webp 800w, /fixtures/images/miniket-rice-1200.webp 1200w",
+              "alt": "Miniket Rice"
+            },
+            "quantity": "2.500",
+            "unit_price": {
+              "amount": "78.00",
+              "currency": "BDT",
+              "formatted": "BDT 78.00"
+            },
+            "line_total": {
+              "amount": "195.00",
+              "currency": "BDT",
+              "formatted": "BDT 195.00"
+            },
+            "ok": true,
+            "reason": null,
+            "available": "145.500"
+          }
+        ],
+        "subtotal": {
+          "amount": "435.00",
+          "currency": "BDT",
+          "formatted": "BDT 435.00"
+        },
+        "discount": {
+          "amount": "0.00",
+          "currency": "BDT",
+          "formatted": "BDT 0.00"
+        },
+        "delivery": {
+          "amount": "60.00",
+          "currency": "BDT",
+          "formatted": "BDT 60.00"
+        },
+        "tax_included": {
+          "amount": "20.71",
+          "currency": "BDT",
+          "formatted": "BDT 20.71"
+        },
+        "total": {
+          "amount": "495.00",
+          "currency": "BDT",
+          "formatted": "BDT 495.00"
+        },
+        "coupon": null
+      }
+    }
+  }
+}

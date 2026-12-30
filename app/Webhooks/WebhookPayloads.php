@@ -3,6 +3,7 @@
 namespace App\Webhooks;
 
 use App\Http\Api\AvailabilityData;
+use App\Http\Api\Shop\OrderData;
 use App\Http\Resources\V1\ProductResource;
 use App\Http\Resources\V1\SalesOrderResource;
 use App\Models\Product;
@@ -76,6 +77,20 @@ final class WebhookPayloads
         return [
             'order' => (new SalesOrderResource($order))->resolve(new Request),
             'previous_status' => $previousStatus,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public static function delivery(int $orderId): ?array
+    {
+        $order = SalesOrder::query()->with('delivery')->find($orderId);
+
+        return $order?->delivery === null ? null : [
+            'order_id' => $order->id,
+            'number' => $order->number,
+            'delivery' => OrderData::delivery($order->delivery),
         ];
     }
 }

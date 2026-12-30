@@ -12,6 +12,7 @@ Inventory, purchasing, sales and point of sale for many companies in one applica
 | **Sales** | Orders, invoices, payments, returns, several currencies |
 | **Point of sale** | Registers and sessions, scanning by camera or scanner, receipts |
 | **Reports** | Sales and profit, stock value, expiry; export to Excel and CSV |
+| **Online shop** | Storefront settings, banners, pages, coupons and delivery areas; orders paid on delivery or through SSLCommerz, with tracking. The website itself is a separate application that uses the shop API |
 | **API and webhooks** | REST API for online shops, signed webhooks |
 | **Platform** | Plans and billing (Stripe, SSLCommerz), public site, admin panel with system health and IP blocking |
 
@@ -36,6 +37,12 @@ You need PHP 8.4 (with `intl`, `gd`, `bcmath`, `zip` and `pdo_mysql`), Composer,
 
    ```bash
    php artisan migrate:fresh --seed
+   ```
+
+   For an online shop to build against, add the company Demo Shop. This empties nothing and can be repeated. It prints the shop's API token, once:
+
+   ```bash
+   php artisan db:seed --class=ShopDemoSeeder
    ```
 
 4. Start it, and the scheduler in a second terminal:
@@ -70,8 +77,20 @@ composer audit && npm audit                     # known vulnerabilities
 | `php artisan app:super-admin` | Make a user a platform admin |
 | `php artisan app:sync-permissions` | Apply changes to roles and permissions |
 | `php artisan app:unblock-ip <ip>` | Let a blocked address in again |
+| `php artisan shop:expire-orders` | Cancel online orders nobody paid for in time (the scheduler runs it every minute) |
 | `php artisan app:record-health` | Take one measurement for the system health page |
 | `php artisan scribe:generate` | Rebuild the API documentation |
+
+## The online shop
+
+A company runs its shop under **Online shop** in the app: look, banners, pages, coupons, delivery areas and payment methods. Which products are in it is set on the products. The plan must include the API.
+
+The website is another application, which reads everything through `/api/v1/shop` and sends orders back. The contract is in [docs/shop-api](docs/shop-api/README.md), with an example of every answer.
+
+- **Orders** show up under Sales Orders. Staff ship them and set the delivery status there, and customers see it when they track the order.
+- **Paying online** uses the company's own SSLCommerz store, entered in the shop settings by the owner or an admin. An order waits 45 minutes for its payment, then is cancelled and its stock released. That needs the scheduler.
+- **Money that comes too late** or twice isn't refunded by itself. The order says so: send the money back in SSLCommerz's panel, then press **Money sent back**.
+- **Test mode** takes no real money. It is on until you turn it off, and orders paid that way are marked.
 
 ## Running the platform
 
@@ -97,6 +116,7 @@ composer audit && npm audit                     # known vulnerabilities
 - Keep a queue worker running (`php artisan queue:work`), and run `php artisan schedule:run` every minute.
 - Back up the database and `storage/app`.
 - Stripe sends its webhook to `/billing/stripe/webhook` (`STRIPE_*`). SSLCommerz needs `SSLCOMMERZ_*` and a public address.
+- `APP_URL` must be the address the internet reaches. SSLCommerz reports the shops' payments to `/shop/payments/ipn` there.
 - With several servers, use shared storage and set `LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK` to a private shared disk.
 
 The rules the code depends on (tenancy, stock, money, permissions, translations) are in [CLAUDE.md](CLAUDE.md).

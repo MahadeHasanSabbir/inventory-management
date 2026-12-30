@@ -7,6 +7,7 @@ use App\Models\StockLevel;
 use App\Models\Warehouse;
 use App\Support\Inventory\Quantity;
 use Brick\Math\BigDecimal;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
@@ -31,16 +32,8 @@ final class SellableStock
             return [];
         }
 
-        $today = Batch::today()->toDateString();
-
-        $rows = StockLevel::query()
-            ->join('warehouses', fn (JoinClause $join) => $join
-                ->on('warehouses.id', '=', 'stock_levels.warehouse_id')
-                ->where('warehouses.is_active', true))
-            ->leftJoin('batches', 'batches.id', '=', 'stock_levels.batch_id')
-            ->where(fn ($query) => $query->whereNull('batches.expires_on')->orWhereDate('batches.expires_on', '>=', $today))
+        $rows = $this->levels($warehouseId)
             ->whereIn('stock_levels.product_variant_id', $ids)
-            ->when($warehouseId !== null, fn ($query) => $query->where('stock_levels.warehouse_id', $warehouseId))
             ->groupBy('stock_levels.product_variant_id', 'stock_levels.warehouse_id')
             ->toBase()
             ->get([
@@ -56,6 +49,24 @@ final class SellableStock
         }
 
         return $result;
+    }
+
+    /**
+     * Stock levels that count as sellable, joined to their warehouse and lot.
+     *
+     * @return Builder<StockLevel>
+     */
+    public function levels(?int $warehouseId = null): Builder
+    {
+        $today = Batch::today()->toDateString();
+
+        return StockLevel::query()
+            ->join('warehouses', fn (JoinClause $join) => $join
+                ->on('warehouses.id', '=', 'stock_levels.warehouse_id')
+                ->where('warehouses.is_active', true))
+            ->leftJoin('batches', 'batches.id', '=', 'stock_levels.batch_id')
+            ->where(fn ($query) => $query->whereNull('batches.expires_on')->orWhereDate('batches.expires_on', '>=', $today))
+            ->when($warehouseId !== null, fn ($query) => $query->where('stock_levels.warehouse_id', $warehouseId));
     }
 
     /**

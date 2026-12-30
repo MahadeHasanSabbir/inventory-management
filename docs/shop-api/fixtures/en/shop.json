@@ -1,0 +1,99 @@
+{
+  "data": {
+    "name": "Demo Traders",
+    "tagline": "Everything for your home",
+    "logo": null,
+    "colors": {
+      "primary": "#0f766e",
+      "accent": "#f59e0b"
+    },
+    "contact": {
+      "phone": "+8801711000000",
+      "email": "shop@example.com",
+      "address": "House 12, Road 5, Dhanmondi, Dhaka"
+    },
+    "social": {
+      "facebook": "https://facebook.com/example",
+      "instagram": null,
+      "youtube": null,
+      "whatsapp": "https://wa.me/8801711000000"
+    },
+    "currency": "BDT",
+    "locales": [
+      "en",
+      "bn"
+    ],
+    "default_locale": "bn",
+    "analytics": {
+      "ga4_id": null,
+      "meta_pixel_id": null
+    },
+    "payment_methods": [
+      "cod",
+      "sslcommerz"
+    ],
+    "banners": [
+      {
+        "id": 1,
+        "title": "Eid offer",
+        "text": "10% off with EID10.",
+        "image": {
+          "url": "/fixtures/images/banner-eid-800.webp",
+          "srcset": "/fixtures/images/banner-eid-400.webp 400w, /fixtures/images/banner-eid-800.webp 800w, /fixtures/images/banner-eid-1200.webp 1200w",
+          "alt": "Eid offer"
+        },
+        "link": "/page/eid-offer",
+        "button": "See the offer"
+      },
+      {
+        "id": 2,
+        "title": "Fresh tea",
+        "text": null,
+        "image": {
+          "url": "/fixtures/images/banner-tea-800.webp",
+          "srcset": "/fixtures/images/banner-tea-400.webp 400w, /fixtures/images/banner-tea-800.webp 800w, /fixtures/images/banner-tea-1200.webp 1200w",
+          "alt": "Fresh tea"
+        },
+        "link": "/category/tea-coffee",
+        "button": null
+      }
+    ],
+    "delivery_zones": [
+      {
+        "id": 1,
+        "name": "Inside Dhaka",
+        "charge": {
+          "amount": "60.00",
+          "currency": "BDT",
+          "formatted": "BDT 60.00"
+        },
+        "free_from": {
+          "amount": "2000.00",
+          "currency": "BDT",
+          "formatted": "BDT 2,000.00"
+        }
+      },
+      {
+        "id": 2,
+        "name": "Outside Dhaka",
+        "charge": {
+          "amount": "120.00",
+          "currency": "BDT",
+          "formatted": "BDT 120.00"
+        },
+        "free_from": null
+      }
+    ],
+    "menu_pages": [
+      {
+        "slug": "about-us",
+        "title": "About us"
+      },
+      {
+        "slug": "return-policy",
+        "title": "Return policy"
+      }
+    ],
+    "notice": "Free delivery inside Dhaka from BDT 2,000"
+  }
+}

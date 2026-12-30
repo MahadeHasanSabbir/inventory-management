@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\ShopLayout;
 use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\HasCompanySlug;
+use App\Models\Concerns\HasImages;
 use App\Models\Concerns\RecordsActivity;
 use App\Models\Concerns\Translatable;
 use Database\Factories\CategoryFactory;
@@ -23,11 +25,13 @@ use InvalidArgumentException;
  * @property string $slug
  * @property int $position
  * @property bool $is_active
+ * @property string|null $image_path
+ * @property ShopLayout|null $shop_layout null: as the parent category
  */
-#[Fillable(['parent_id', 'name', 'slug', 'position', 'is_active'])]
+#[Fillable(['parent_id', 'name', 'slug', 'position', 'is_active', 'image_path', 'shop_layout'])]
 class Category extends Model
 {
-    use BelongsToCompany, HasCompanySlug, RecordsActivity, Translatable;
+    use BelongsToCompany, HasCompanySlug, HasImages, RecordsActivity, Translatable;
 
     /** @use HasFactory<CategoryFactory> */
     use HasFactory;
@@ -46,6 +50,8 @@ class Category extends Model
         'parent_id' => null,
         'position' => 0,
         'is_active' => true,
+        'image_path' => null,
+        'shop_layout' => null,
     ];
 
     protected function casts(): array
@@ -53,6 +59,7 @@ class Category extends Model
         return [
             'position' => 'integer',
             'is_active' => 'boolean',
+            'shop_layout' => ShopLayout::class,
         ];
     }
 
